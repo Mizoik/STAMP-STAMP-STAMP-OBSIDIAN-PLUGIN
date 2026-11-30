@@ -1,0 +1,17 @@
+{
+  "name": "stampstampstamp",
+  "version": "0.1.0",
+  "description": "Convert your checklist from a boring markdown experience into a slot machine.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production"
+  },
+  "dependencies": {
+    "unpdf": "^0.12.1"
+  },
+  "devDependencies": {
+    "builtin-modules": "^4.0.0",
+    "esbuild": "^0.24.0"
+  }
+}
