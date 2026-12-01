@@ -33718,7 +33718,7 @@ var require_dist = __commonJS({
     var resolvedModule;
     var isNode = globalThis.process?.release?.name === "node";
     var isBrowser = typeof window !== "undefined";
-    async function getDocumentProxy2(data, options = {}) {
+    async function getDocumentProxy(data, options = {}) {
       const { getDocument } = await getResolvedPDFJS();
       const pdf = await getDocument({
         data,
@@ -33767,7 +33767,7 @@ var require_dist = __commonJS({
       return resolved.default || resolved;
     }
     async function extractImages$1(data, pageNumber) {
-      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy2(data);
+      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy(data);
       if (pageNumber < 1 || pageNumber > pdf.numPages) {
         throw new Error(`Invalid page number. Must be between 1 and ${pdf.numPages}.`);
       }
@@ -33803,7 +33803,7 @@ var require_dist = __commonJS({
     }
     async function renderPageAsImage$1(data, pageNumber, options = {}) {
       const canvasFactory = await createIsomorphicCanvasFactory(options.canvas);
-      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy2(data, { canvasFactory });
+      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy(data, { canvasFactory });
       const page = await pdf.getPage(pageNumber);
       if (pageNumber < 1 || pageNumber > pdf.numPages) {
         throw new Error(`Invalid page number. Must be between 1 and ${pdf.numPages}.`);
@@ -33872,7 +33872,7 @@ var require_dist = __commonJS({
       };
     }
     async function getMeta$1(data) {
-      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy2(data);
+      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy(data);
       const meta = await pdf.getMetadata();
       return {
         info: meta?.info ?? {},
@@ -33881,7 +33881,7 @@ var require_dist = __commonJS({
     }
     async function extractText$1(data, options = {}) {
       const { mergePages = false } = { ...options };
-      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy2(data);
+      const pdf = isPDFDocumentProxy(data) ? data : await getDocumentProxy(data);
       const texts = await Promise.all(
         Array.from({ length: pdf.numPages }, (_2, i2) => getPageText(pdf, i2 + 1))
       );
@@ -33921,7 +33921,7 @@ var require_dist = __commonJS({
     exports2.createIsomorphicCanvasFactory = createIsomorphicCanvasFactory;
     exports2.extractImages = extractImages;
     exports2.extractText = extractText;
-    exports2.getDocumentProxy = getDocumentProxy2;
+    exports2.getDocumentProxy = getDocumentProxy;
     exports2.getMeta = getMeta;
     exports2.getResolvedPDFJS = getResolvedPDFJS;
     exports2.renderPageAsImage = renderPageAsImage;
@@ -33933,45 +33933,52 @@ var require_dist = __commonJS({
 var { Plugin, Modal, FuzzySuggestModal, PluginSettingTab, Setting, Notice, normalizePath, requestUrl } = require("obsidian");
 var FILE_SYSTEM = require("fs");
 var PATH_MODULE = require("path");
-var { getDocumentProxy } = require_dist();
 var apikeys = ["DEMO_KEY"];
 var SETTINGS = {
-  TICKETS_DIRECTORY: "STAMP/Tickets",
-  TICKET_SELECTION_MODE: "RANDOM",
-  RECEIPTS_DIRECTORY: "STAMP/Receipts",
+  CONTRACTS_DIRECTORY: "STAMP/Contracts",
+  CONTRACT_SELECTION_MODE: "RANDOM",
+  // "RANDOM" | "TOP_TO_BOTTOM"
+  CONTRACT_TEMPLATE_PATH: "",
   IMAGES_DIRECTORY: "STAMP/Wallpapers",
   NASA_ENABLED: false,
   NASA_DIRECTORY: "STAMP/NASA",
   NASA_API_KEY: "DEMO_KEY",
   BOOKS_DIRECTORY: "",
   USE_BOOKS_QUOTES: false,
-  USE_VAULT_QUOTES: true,
+  USE_VAULT_QUOTES: false,
   VAULT_QUOTES_DIRECTORY: "/",
-  USE_RANDOM_FACT_API: true,
-  TICKET_TEMPLATE_PATH: "",
-  RECEIPT_TEMPLATE_PATH: "",
+  USE_RANDOM_FACT_API: false,
   TEMPLATE_BODY_TOKEN: "+++STAMPSTAMPSTAMP+++",
-  CHECKLIST_FENCE_TOKEN: "---STAMPSTAMPSTAMP---",
-  OUTBOUND_TICKETS_PROPERTY_NAME: "OUTBOUND",
-  OUTBOUND_RECEIPTS_PROPERTY_NAME: "OUTBOUND",
-  RECIEPT_LINK_PROPERTY: ["GENERAL"],
-  TICKET_LINK_PROPERTY: ["GENERAL"],
-  ENABLE_RECEIPT_TO_TICKET_BODY_BACKLINK: true,
-  ENABLE_TICKET_TO_RECEIPT_BODY_BACKLINK: true,
-  RECEIPT_TO_TICKET_FRONTMATTER_PROPERTY: "TICKET",
-  TICKET_TO_RECEIPT_FRONTMATTER_PROPERTY: "RECEIPT",
+  CHECKLIST_FENCE_TOKEN: "",
+  OUTBOUND_CONTRACTS_PROPERTY_NAME: "",
+  CONTRACT_LINK_PROPERTY: [],
   STAMPED_COMPLETION_PROPERTY_NAME: "STATUS",
   STAMPED_PROPERTY_VALUE: "STAMPED",
+  GENERATE_REWARDS: false,
   DATETIME_FORMAT: "YYYY-MM-DD_HH-mm-ss",
   VISUAL_INTENSITY: "MIXED",
   // "CALM" | "MIXED" | "HYPER_VIVID"
-  RECEIPT_MEDIA_FORMAT: "SINGLE_VIDEO",
-  SMASH_TARGET_COUNT: 4,
+  FILTER_PROFANITY: true,
+  MAX_STAMPS_CALM: 3,
+  MAX_STAMPS_MIXED: 8,
+  MAX_STAMPS_HYPER: 20,
+  ENABLE_PRINT_ANIMATION: true,
+  ENABLE_PRINT_SOUND: true,
+  ENABLE_STAMPS: true,
+  AUTO_CATCH_CHECKBOX_CHANGES: true,
+  ENABLE_CHECKBOX_SOUND: true,
+  ENABLE_COUNTDOWN: true,
+  ENABLE_HOLD_TO_STAMP: true,
+  ENABLE_JITTER_EFFECT: true,
   HOLD_DURATION_MILLISECONDS: 1600,
-  SOUND_LOUDNESS: 0.35,
+  ENABLE_AUDIO: true,
+  SOUND_LOUDNESS: 0.3,
+  MIN_SONG_DURATION_SECONDS: 4,
+  MAX_SONG_DURATION_SECONDS: 20,
   ANIMATION_SPEED_MULTIPLIER: 1,
   PRINTER_LINE_DELAY_MINIMUM_MILLISECONDS: 150,
   PRINTER_LINE_DELAY_MAXIMUM_MILLISECONDS: 300,
+  ENABLE_SPICETIFY_BRIDGE: false,
   SPOTIFY_PLAYLIST_URI: "",
   SPICETIFY_BRIDGE_PORT: 48912,
   SPOTIFY_NOTICE_ENABLED: true,
@@ -33979,19 +33986,727 @@ var SETTINGS = {
 };
 var SEEDS = {
   STAMP_ART_COMPONENTS: {
-    BARCODE_GLYPHS: ["\u2588", "\u2589", "\u258A", "\u258B", "\u258C", "\u258D", "\u258E", "\u258F", "\u2593", "\u2592", "\u2591", "\u2584", "\u2580", "\u25A0", "\u25AA", "\u25AB", "\u25AC", "\u2503", "\u2551", "\u256C", "\u253C", "|", "\xA6", "\u254F", "\u254E"],
+    BARCODE_GLYPHS: [
+      // ── Full & fractional vertical bars (left-aligned) ──
+      "\u2588",
+      "\u2589",
+      "\u258A",
+      "\u258B",
+      "\u258C",
+      "\u258D",
+      "\u258E",
+      "\u258F",
+      // ── Right-aligned & stepped horizontal height blocks (bottom & top) ──
+      "\u2590",
+      "\u2595",
+      "\u2584",
+      "\u2580",
+      "\u2581",
+      "\u2582",
+      "\u2583",
+      "\u2585",
+      "\u2586",
+      "\u2587",
+      "\u2594",
+      "\u2599",
+      "\u259B",
+      "\u259C",
+      "\u259F",
+      // ── Quadrants & checkerboards ──
+      "\u2596",
+      "\u2597",
+      "\u2598",
+      "\u259D",
+      "\u259A",
+      "\u259E",
+      "\u259E",
+      "\u259A",
+      // ── Shading & geometric rectangles (horizontal & vertical) ──
+      "\u2593",
+      "\u2592",
+      "\u2591",
+      "\u25A0",
+      "\u25A1",
+      "\u25AA",
+      "\u25AB",
+      "\u25AC",
+      "\u25AD",
+      "\u25B0",
+      "\u25B1",
+      "\u25AE",
+      "\u25AF",
+      "\u25A3",
+      "\u25A4",
+      "\u25A5",
+      "\u25A6",
+      "\u25A7",
+      "\u25A8",
+      "\u25A9",
+      "\u25D8",
+      "\u25D9",
+      "\u25E7",
+      "\u25E8",
+      "\u25E9",
+      "\u25EA",
+      "\u25EB",
+      "\u25F0",
+      "\u25F1",
+      "\u25F2",
+      "\u25F3",
+      "\u25F4",
+      "\u25F5",
+      "\u25F6",
+      "\u25F7",
+      // ── Single, double & dashed horizontal lines ──
+      "\u2500",
+      "\u2501",
+      "\u2550",
+      "\u2504",
+      "\u2505",
+      "\u2508",
+      "\u2509",
+      "\u254C",
+      "\u254D",
+      "\u2574",
+      "\u2576",
+      "\u2578",
+      "\u257A",
+      "\u257C",
+      "\u257E",
+      "-",
+      "\u2013",
+      "\u2014",
+      "\u2012",
+      "\u2015",
+      "\u2010",
+      "\u2011",
+      "\u2043",
+      "\uFE49",
+      "\uFE4A",
+      "\uFE4B",
+      "\uFE4C",
+      "\uFE4D",
+      "\uFE4E",
+      "\uFE4F",
+      "_",
+      "\u203E",
+      "\xAF",
+      "\uFFE3",
+      // ── Stacked horizontal bars & trigrams (multi-stripe barcodes) ──
+      "\u2261",
+      "\u2263",
+      "\u2630",
+      "\u2631",
+      "\u2632",
+      "\u2633",
+      "\u2634",
+      "\u2635",
+      "\u2636",
+      "\u2637",
+      "\u268A",
+      "\u268B",
+      "\u268C",
+      "\u268D",
+      "\u268E",
+      "\u268F",
+      "\u26C1",
+      "\u26C0",
+      "\u26C2",
+      "\u26C3",
+      "\u2262",
+      "\u2A6D",
+      "\u2A6A",
+      "\u2A6B",
+      "\u2A6C",
+      "\u2A6E",
+      // ── Single, double & dashed vertical lines ──
+      "\u2503",
+      "\u2502",
+      "\u2551",
+      "\u2506",
+      "\u2507",
+      "\u250A",
+      "\u250B",
+      "\u254E",
+      "\u254F",
+      "\u257D",
+      "\u257F",
+      "|",
+      "\xA6",
+      "\u2016",
+      "\u2758",
+      "\u2759",
+      "\u275A",
+      "\uFF5C",
+      "\uFE31",
+      "\uFE32",
+      "\uFE33",
+      "\uFE34",
+      "\u4E28",
+      "\u4E85",
+      "\u3163",
+      "\u314F",
+      "\u3153",
+      "\u3155",
+      "\u3151",
+      // ── Box-drawing corners, tees, crosses (light / heavy / double / mixed) ──
+      "\u250C",
+      "\u250D",
+      "\u250E",
+      "\u250F",
+      "\u2510",
+      "\u2511",
+      "\u2512",
+      "\u2513",
+      "\u2514",
+      "\u2515",
+      "\u2516",
+      "\u2517",
+      "\u2518",
+      "\u2519",
+      "\u251A",
+      "\u251B",
+      "\u251C",
+      "\u251D",
+      "\u251E",
+      "\u251F",
+      "\u2520",
+      "\u2521",
+      "\u2522",
+      "\u2523",
+      "\u2524",
+      "\u2525",
+      "\u2526",
+      "\u2527",
+      "\u2528",
+      "\u2529",
+      "\u252A",
+      "\u252B",
+      "\u252C",
+      "\u252D",
+      "\u252E",
+      "\u252F",
+      "\u2530",
+      "\u2531",
+      "\u2532",
+      "\u2533",
+      "\u2534",
+      "\u2535",
+      "\u2536",
+      "\u2537",
+      "\u2538",
+      "\u2539",
+      "\u253A",
+      "\u253B",
+      "\u253C",
+      "\u253D",
+      "\u253E",
+      "\u253F",
+      "\u2540",
+      "\u2541",
+      "\u2542",
+      "\u2543",
+      "\u2544",
+      "\u2545",
+      "\u2546",
+      "\u2547",
+      "\u2548",
+      "\u2549",
+      "\u254A",
+      "\u254B",
+      "\u2554",
+      "\u2557",
+      "\u255A",
+      "\u255D",
+      "\u2560",
+      "\u2563",
+      "\u2566",
+      "\u2569",
+      "\u256C",
+      "\u2552",
+      "\u2553",
+      "\u2555",
+      "\u2556",
+      "\u2558",
+      "\u2559",
+      "\u255B",
+      "\u255C",
+      "\u255E",
+      "\u255F",
+      "\u2561",
+      "\u2562",
+      "\u2564",
+      "\u2565",
+      "\u2567",
+      "\u2568",
+      "\u256A",
+      "\u256B",
+      "\u256D",
+      "\u256E",
+      "\u256F",
+      "\u2570",
+      "\u2571",
+      "\u2572",
+      "\u2573",
+      "\uFF0F",
+      "\uFF3C",
+      // ── Braille patterns (dense noise & vertical/horizontal texture) ──
+      "\u28FF",
+      "\u28FE",
+      "\u28F7",
+      "\u28EF",
+      "\u28DF",
+      "\u287F",
+      "\u28BF",
+      "\u28FB",
+      "\u28FD",
+      "\u2847",
+      "\u28B8",
+      "\u2807",
+      "\u2838",
+      "\u2803",
+      "\u2818",
+      "\u2801",
+      "\u2808",
+      "\u281B",
+      "\u2836",
+      "\u2824",
+      "\u2812",
+      "\u2809",
+      "\u28C0",
+      "\u28E4",
+      "\u28F6",
+      "\u283F",
+      "\u283E",
+      "\u283D",
+      "\u283B",
+      "\u282F",
+      "\u2837",
+      "\u2840",
+      "\u2844",
+      "\u2846",
+      "\u2847",
+      "\u2880",
+      "\u28A0",
+      "\u28B0",
+      "\u28B8",
+      "\u2820",
+      "\u2830",
+      "\u2838",
+      "\u28E0",
+      "\u28F0",
+      "\u28F8",
+      "\u28C4",
+      "\u28C6",
+      "\u28C7",
+      "\u28E6",
+      "\u28E7",
+      "\u28F7",
+      "\u2801",
+      "\u2802",
+      "\u2804",
+      "\u2808",
+      "\u2810",
+      "\u2820",
+      "\u2840",
+      "\u2880",
+      "\u28C0",
+      "\u2809",
+      "\u2812",
+      "\u2824",
+      "\u2826",
+      "\u2827",
+      "\u2837",
+      "\u283F",
+      "\u28FF",
+      // ── Math, equivalence & logic texture ──
+      "\u2261",
+      "\u2262",
+      "\u2263",
+      "\u2A6D",
+      "\u2A6A",
+      "\u224B",
+      "\u224C",
+      "\u2237",
+      "\u223A",
+      "\u2239",
+      "\u2234",
+      "\u2235",
+      "\u229E",
+      "\u229F",
+      "\u22A0",
+      "\u22A1",
+      "\u22EE",
+      "\u22F0",
+      "\u22F1",
+      "\u22EF",
+      "\u22F0",
+      "\u2307",
+      "\u2301",
+      "\u237F",
+      "\u237F",
+      "\u2393",
+      "\u2394",
+      "\u2317",
+      "\u2318",
+      "\u2319",
+      "\u2310",
+      // ── Arrows & directional strokes ──
+      "\u2191",
+      "\u2193",
+      "\u2190",
+      "\u2192",
+      "\u2194",
+      "\u2195",
+      "\u21C5",
+      "\u21F5",
+      "\u21C8",
+      "\u21CA",
+      "\u21C7",
+      "\u21C9",
+      "\u2B0D",
+      "\u2B0C",
+      "\u21A8",
+      "\u21F3",
+      "\u219E",
+      "\u21A0",
+      "\u219F",
+      "\u21A1",
+      "\u21DE",
+      "\u21DF",
+      "\u21E0",
+      "\u21E2",
+      "\u21E1",
+      "\u21E3",
+      "\u21B0",
+      "\u21B1",
+      "\u21B2",
+      "\u21B3",
+      // ── Stars, sparkles & dingbats ──
+      "\u2605",
+      "\u2606",
+      "\u2726",
+      "\u2727",
+      "\u2729",
+      "\u272A",
+      "\u272B",
+      "\u272C",
+      "\u272D",
+      "\u272E",
+      "\u272F",
+      "\u2730",
+      "\u235F",
+      "\u2042",
+      "\u2743",
+      "\u274B",
+      "\u2731",
+      "\u2732",
+      "\u2733",
+      "\u2734",
+      "\u2735",
+      "\u2736",
+      "\u2737",
+      "\u2738",
+      "\u2739",
+      "\u273A",
+      // ── Triangles & chevrons ──
+      "\u25B2",
+      "\u25B3",
+      "\u25BC",
+      "\u25BD",
+      "\u25E2",
+      "\u25E3",
+      "\u25E4",
+      "\u25E5",
+      "\u25B6",
+      "\u25B7",
+      "\u25C0",
+      "\u25C1",
+      "\u25C2",
+      "\u25C3",
+      "\u25C4",
+      "\u25BA",
+      "\u29CA",
+      "\u29CB",
+      "\u29E8",
+      "\u29E9",
+      // ── Circles, rings & discs ──
+      "\u25CB",
+      "\u25CF",
+      "\u25C9",
+      "\u25CE",
+      "\u25D0",
+      "\u25D1",
+      "\u25D2",
+      "\u25D3",
+      "\u25D4",
+      "\u25D5",
+      "\u25D6",
+      "\u25D7",
+      "\u25CC",
+      "\u25CD",
+      "\u2742",
+      "\u274D",
+      "\u2B24",
+      "\u2B25",
+      "\u2B26",
+      "\u2B27",
+      "\u2B28",
+      "\u2B29",
+      // ── Diamonds, hexagons & polygons ──
+      "\u25C7",
+      "\u25C6",
+      "\u25C8",
+      "\u2B20",
+      "\u2B21",
+      "\u2302",
+      "\u2302",
+      "\u2B22",
+      "\u2B23",
+      "\u23E3",
+      "\u23E2",
+      "\u23E5",
+      "\u232C",
+      // ── Card suits & floral pips ──
+      "\u2660",
+      "\u2663",
+      "\u2665",
+      "\u2666",
+      "\u2664",
+      "\u2667",
+      "\u2661",
+      "\u2662",
+      "\u2766",
+      "\u2767",
+      "\u2619",
+      "\u269C",
+      // ── Planets, alchemical & astrological seals ──
+      "\u2609",
+      "\u263D",
+      "\u263E",
+      "\u263F",
+      "\u2640",
+      "\u2641",
+      "\u2642",
+      "\u2643",
+      "\u2644",
+      "\u2645",
+      "\u2646",
+      "\u2647",
+      "\u2695",
+      "\u2696",
+      "\u2697",
+      "\u2699",
+      "\u269B",
+      "\u269D",
+      "\u269E",
+      "\u269F",
+      "\u26E2",
+      "\u2BD3",
+      "\u2BD4",
+      "\u2BD5",
+      "\u2BD6",
+      "\u2BD7",
+      "\u2BD8",
+      "\u2BD9",
+      "\u2BDA",
+      "\u26B3",
+      "\u26B4",
+      "\u26B5",
+      "\u26B6",
+      "\u26B7",
+      "\u26B8",
+      // ── Runes (linear, vertical-friendly) ──
+      "\u16A0",
+      "\u16A2",
+      "\u16A6",
+      "\u16A8",
+      "\u16B1",
+      "\u16B2",
+      "\u16B7",
+      "\u16B9",
+      "\u16BA",
+      "\u16BE",
+      "\u16C1",
+      "\u16C3",
+      "\u16C7",
+      "\u16C8",
+      "\u16C9",
+      "\u16CA",
+      "\u16CF",
+      "\u16D2",
+      "\u16D6",
+      "\u16D7",
+      "\u16DA",
+      "\u16DC",
+      "\u16DE",
+      "\u16DF",
+      // ── Music & misc technical ──
+      "\u266A",
+      "\u266B",
+      "\u266C",
+      "\u2669",
+      "\u{1D11E}",
+      "\u{1D122}",
+      "\u2307",
+      "\u2301",
+      "\u2307",
+      "\u237D",
+      "\u237F",
+      "\u2338",
+      "\u2339",
+      "\u233A",
+      "\u233B",
+      "\u233C",
+      // ── CJK strokes (thin / thick / dot / hook) ──
+      "\u4E00",
+      "\u4E28",
+      "\u4E36",
+      "\u4E3F",
+      "\u4E59",
+      "\u4E85",
+      "\u4E8C",
+      "\u4EA0",
+      "\u4E3F",
+      "\u4E40",
+      "\u4E41",
+      "\u4E5A",
+      "\u4E5B",
+      "\u31C0",
+      "\u31C1",
+      "\u31C2",
+      "\u31C3",
+      "\u31C4",
+      "\u31C5",
+      "\u31C6",
+      // ── Misc connectors, tildes & waves ──
+      "~",
+      "\u2248",
+      "\u223C",
+      "\u223D",
+      "\u223E",
+      "\u2240",
+      "\u3030",
+      "\u303D",
+      "\uFF5E",
+      "\u2053",
+      "\u2312",
+      "\u2313",
+      "\u23D1",
+      "\u23D2",
+      "\u23D3",
+      "\u23D4",
+      "\u23D5",
+      "\u23D6",
+      // ── Vertical punctuation & pipe variants ──
+      "\uFF5C",
+      "\u2755",
+      "\u2757",
+      "\u205D",
+      "\u22EE",
+      "\u22F0",
+      "\u22F1",
+      "\u2E3D",
+      "\u2E3E",
+      "\u2E3F",
+      "\u2E40",
+      // ── Hatches, screens & dense fills ──
+      "\u25A4",
+      "\u25A5",
+      "\u25A6",
+      "\u25A7",
+      "\u25A8",
+      "\u25A9",
+      "\u2591",
+      "\u2592",
+      "\u2593",
+      "\u259A",
+      "\u259E",
+      "\u2573",
+      "\u2571",
+      "\u2572",
+      "\u29C4",
+      "\u29C5",
+      "\u29C6",
+      "\u29C7",
+      "\u29C8",
+      // ── Punctuation-as-glyph (punched/thermal feel) ──
+      "!",
+      "\xA1",
+      "?",
+      "\xBF",
+      ":",
+      "\u02D0",
+      "\xB7",
+      "\u2022",
+      "\u2027",
+      "\u2219",
+      "\u22C5",
+      "\u2219",
+      "'",
+      "\u2032",
+      "\u2033",
+      "\u2034",
+      '"',
+      "\u201E",
+      "\u201F",
+      "\u203B",
+      "\u2042",
+      "\u204E",
+      "\u2051",
+      "\u2055"
+    ],
     STAMP_SHAPES: ["CIRCLE_SINGLE", "CIRCLE_DOUBLE", "SQUARE_FRAME", "RECTANGLE_SEAL", "TRIANGLE_SIGIL", "PENTAGRAM_CIRCLE", "STAR_HEXAGON", "COLLECTIBLE_COMBO"],
     RARITY_TIERS: [
+      // ── Bureaucratic / clerical ──
       "STANDARD ISSUE",
       "CARBON DUPLICATE",
       "THERMAL RECEIPT",
       "DRAFT APPROVED",
       "CLERK VERIFIED",
+      "STAMPED IN TRIPLICATE",
+      "NOTARY PUBLIC",
+      "FILED UNDER DURESS",
+      "RED TAPE SUPREME",
+      "FORM 27-B/6",
+      "PENDING REVIEW",
+      "APPROVED IN PERPETUITY",
+      "COPY OF A COPY OF A COPY",
+      "STAPLED TWICE",
+      "HOLE PUNCHED",
+      "LAMINATED",
+      "SHRINK-WRAPPED",
+      "VOID WHERE PROHIBITED",
+      "TERMS AND CONDITIONS APPLY",
+      "SOME ASSEMBLY REQUIRED",
+      "BATTERIES NOT INCLUDED",
+      "NO PURCHASE NECESSARY",
+      "SEE REVERSE SIDE",
+      "DO NOT BEND",
+      "FRAGILE: HANDLE WITH CARE",
+      // ── Material / finish tiers ──
       "CHROME EDITION",
       "BRASS FOLIO",
       "GOLD THERMAL",
       "PLATINUM SEAL",
       "HOLOGRAPHIC SEAL",
+      "MATTE BLACK",
+      "GUNMETAL",
+      "CARBON FIBER",
+      "TITANIUM GRADE 5",
+      "TUNGSTEN HEAVY",
+      "IRIDIUM PLATED",
+      "OBSIDIAN GLOSS",
+      "BRUSHED ALUMINUM",
+      "ANODIZED PURPLE",
+      "PATINA VERDIGRIS",
+      "WAX SEAL",
+      "EMBOSSED LEATHER",
+      "RICE PAPER",
+      "VELLUM",
+      "PAPYRUS",
+      "CLAY TABLET",
+      // ── Mythic / cosmic ──
       "MYTHIC ARCHIVE",
       "THE TRUTH IS OUT THERE",
       "SUPER GREEN",
@@ -33999,7 +34714,7 @@ var SEEDS = {
       "ENLIGHTENED DRAG",
       "CAMP SENSIBILITY",
       "CATEGORY IS REALNESS",
-      "TENs ACROSS THE BOARD",
+      "TENS ACROSS THE BOARD",
       "BE THE CHANGE",
       "HAIL SATAN",
       "WUBBA LUBBA STAMPED",
@@ -34035,6 +34750,7 @@ var SEEDS = {
       "WU WEI HARMONY",
       "AMOR FATI SEAL",
       "AUFHEBUNG COMPLETE",
+      "GONE WITH THE WIND BITCH",
       "ALEA IACTA EST",
       "C'EST MAGNIFIQUE",
       "ROZA MIRA ENROF GLOW",
@@ -34045,7 +34761,89 @@ var SEEDS = {
       "\u4E00\u671F\u4E00\u4F1A\u6975\u4E0A",
       "AT THE MOUNTAINS OF MADNESS",
       "CTHULHU AWAKENED",
-      "COSMIC FOOL OMEGA"
+      "COSMIC FOOL OMEGA",
+      // ── Cartoon / meme tier ──
+      "EMBIGGENED",
+      "CROMULENT",
+      "STEAMED HAM",
+      "PICKLE GRADE",
+      "PLUMBUS INFUSED",
+      "BLOOD OF MY ENEMIES",
+      "TEN THOUSAND YEARS",
+      "HERE COMES THE BOOM",
+      "STONKS",
+      "NICE",
+      "NOICE",
+      "SHEEEESH",
+      "BUSSIN",
+      "RIZZ TIER",
+      "SIGMA GRADE",
+      "BASED AND REDPILLED",
+      "HE'S RIGHT BEHIND ME",
+      "THIS IS FINE",
+      "WOMBO COMBO",
+      "OH BABY A TRIPLE",
+      "QUICK SCOPE",
+      "360 NO SCOPE",
+      "PENTAKILL",
+      "WORLD RECORD",
+      "SPEEDRUN VERIFIED",
+      // ── Occult / divination tiers ──
+      "ACE OF SWORDS",
+      "THE TOWER REVERSED",
+      "WHEEL SPUN GOLD",
+      "MOON IN SCORPIO",
+      "SATURN RETURN",
+      "MERCURY RETROGRADE",
+      "ECLIPSE SURVIVOR",
+      "NINTH HOUSE",
+      "TIPHARETH CROWNED",
+      "DAATH CROSSED",
+      "ABYSS GAZED",
+      "SIGIL CHARGED",
+      "BLACK FLAME LIT",
+      "ASTRAL CERTIFIED",
+      "ORACLE OF DELPHI",
+      "SIBYLLINE",
+      "PENTACLE OF SOLOMON",
+      "ENOCHIAN WATCHTOWER",
+      "LAMED MEDITATED",
+      "GEMATRIA MATCHED",
+      // ── Absurdist / bureaucratic-horror ──
+      "KAFKA TIER",
+      "BUREAUCRACY ETERNAL",
+      "MINISTRY OF LOVE",
+      "DEPARTMENT OF REDUNDANCY DEPARTMENT",
+      "LOSING PROPOSITION",
+      "RATIO'D",
+      "DELETE THIS",
+      "L + NO TAKEBACKS",
+      "TOUCH GRASS CERTIFIED",
+      "CAUGHT IN 4K",
+      "SCREENSHOTTED FOREVER",
+      "PERMANENT RECORD",
+      "SUBJECT TO AUDIT",
+      "YOUR CALL IS IMPORTANT TO US",
+      "PLEASE HOLD",
+      "UNEXPECTED ITEM IN BAGGING AREA",
+      "ERROR 404: TIER NOT FOUND",
+      "UNSANCTIONED",
+      "PROBATIONARY",
+      "EXCOMMUNICATED",
+      // ── Transcendent / final ──
+      "THE LAST STAMP",
+      "BEYOND TIERING",
+      "APOTHEOSIS",
+      "ENLIGHTENED BEYOND MEASURE",
+      "ALREADY DONE, ALWAYS WAS",
+      "THE STAMP STAMPS ITSELF",
+      "YOU ARE THE STAMP",
+      "NOTHING LEFT TO STAMP",
+      "THE VOID APPROVES",
+      "EVERYTHING EVERYWHERE",
+      "ONE OF ONE",
+      "ZERO OF ZERO",
+      "THE OMEGA TIER"
     ],
     ELEMENTAL_STEMS: ["EARTH", "WATER", "WIND", "FIRE", "METAL", "WOOD", "ELECTRICITY", "COSMIC"],
     ART_STYLES: [
@@ -34079,13 +34877,43 @@ var SEEDS = {
       "BOKEH_CONSTELLATION",
       "PIXEL_DRIP_CURTAIN",
       "ASCII_SYMMETRY_TOTEM",
-      "COSMIC_PLANETARY_FIELD"
+      "COSMIC_PLANETARY_FIELD",
+      // ── Cluster 1: Cellular, Bubble & Trabecular (Images 1, 2, 11, 18, 24) ──
+      "POROUS_TAFONI_BONE",
+      "SURFACTANT_FOAM_BUBBLES",
+      "BIOLUMINESCENT_AXON_NET",
+      "OCTOPUS_SUCKER_ARRAY",
+      // ── Cluster 2: Stratified Topography, Scales & Imbrication (Images 1, 2, 11, 17) ──
+      "STRATIFIED_PAPERCUT_STEPS",
+      "IRIDESCENT_DRAGON_SCALES",
+      "DESICCATION_MUD_CRACKS",
+      "BURL_WOOD_CONTOUR",
+      // ── Cluster 3: Orthogonal Tracery, Manifolds & Hard Surface (Images 4, 5, 12, 13, 15, 21) ──
+      "PCB_GOLD_TRACERY",
+      "SCIFI_GREEBLE_PANEL",
+      "BRUTALIST_CONCRETE_RELIEF",
+      "DAMASCENE_FILIGREE_RELIEF",
+      // ── Cluster 4: Refractive Caustics, Fluted Glass & Dispersion (Images 3, 6, 7, 8, 9, 16, 25) ──
+      "FLUTED_REEDED_GLASS",
+      "DIAMOND_PRISM_FACETS",
+      "IRIDESCENT_OIL_SLICK",
+      "WATER_CAUSTIC_RIPPLES",
+      // ── Cluster 5: Spectral Cymatics, Polar Voids & Glitches (Images 6, 10, 19, 20, 23) ──
+      "MACRO_IRIS_TRABECULAE",
+      "CHLADNI_NODAL_CYMATICS",
+      "WARP_LIGHT_CONVERGENCE",
+      "SHATTERED_SCREEN_GLITCH",
+      "RISOGRAPH_GRAIN_SWIRL"
     ],
     CALM_ART_STYLES: [
       "CALM_SOLID_PAPER",
       "CALM_PASTEL_WASH",
       "CALM_BALATRO_SWIRL",
-      "CALM_GEOMETRIC_MINIMAL"
+      "CALM_GEOMETRIC_MINIMAL",
+      "CALM_STRATIFIED_PAPERCUT",
+      "CALM_REEDED_GLASS",
+      "CALM_WATER_RIPPLES",
+      "CALM_JAPANESE_WOODGRAIN"
     ],
     CALM_STAMP_SHAPES: [
       "GOLD_STAR_STICKER",
@@ -34109,12 +34937,87 @@ var SEEDS = {
       "GOOD JOB!",
       "STAR WORK!",
       "COMPLETED!",
-      "BRAVO!"
+      "BRAVO!",
+      "LOVELY!",
+      "PERFECT!",
+      "SPOT ON!",
+      "RIGHT ON!",
+      "BANG ON!",
+      "WONDERFUL!",
+      "FANTASTIC!",
+      "MARVELOUS!",
+      "SPLENDID!",
+      "DELIGHTFUL!",
+      "EXCELLENT!",
+      "OUTSTANDING!",
+      "IMPRESSIVE!",
+      "SUPERB!",
+      "MAGNIFICENT!",
+      "LOOK AT YOU GO!",
+      "PROUD OF YOU!",
+      "YOU DID IT!",
+      "THERE IT IS!",
+      "NAILED IT!",
+      "SMOOTH SAILING",
+      "JUST RIGHT",
+      "ALL GOOD",
+      "NO WORRIES",
+      "TAKE A BOW",
+      "PAT ON THE BACK",
+      "GENTLE APPLAUSE",
+      "QUIETLY EXCELLENT",
+      "SOLID WORK",
+      "STEADY HANDS",
+      "ONE THING AT A TIME",
+      "SMALL WINS COUNT",
+      "THAT'LL DO NICELY",
+      "GOOD ENOUGH IS GREAT",
+      "TINY TRIUMPH",
+      "LITTLE VICTORY",
+      "PROGRESS!",
+      "MOVING FORWARD",
+      "ONWARD!",
+      "CHECK!",
+      "TICK!",
+      "DONE AND DUSTED",
+      "WRAPPED UP",
+      "TIED WITH A BOW",
+      "SOFT LANDING",
+      "DEEP BREATH",
+      "EASY DOES IT",
+      "NICE AND SLOW",
+      "THERE YOU GO",
+      "YES!",
+      "YAY!",
+      "HURRAY!",
+      "WOOHOO!",
+      "HOORAY!",
+      "VERY NICE",
+      "HOW LOVELY",
+      "OH WONDERFUL",
+      "ISN'T THAT NICE",
+      "JUST LOVELY",
+      "CONSIDER IT HANDLED",
+      "CONSIDER IT DONE",
+      "DONEZO!",
+      "FINISHED!",
+      "COMPLETE!",
+      "ALL TUCKED IN",
+      "TIDY!",
+      "SORTED!",
+      "SHIPSHAPE!",
+      "NEAT AND TIDY!",
+      "YOU'RE DOING GREAT",
+      "KEEP GOING",
+      "ALMOST THERE",
+      "RIGHT WHERE YOU NEED TO BE"
     ]
   },
   STAMP_PHRASE_LIST: {
     OPENERS: [
-      // Punchy, Sweary & High-Energy
+      // ═══════════════════════════════════════════════════════════
+      // PUNCHY, SWEARY & HIGH-ENERGY
+      // ═══════════════════════════════════════════════════════════
       "FUCKING DONE!",
       "OBLITERATED",
       "NUKED",
@@ -34173,7 +35076,56 @@ var SEEDS = {
       "CHECKED OFF",
       "DUNKED ON",
       "COOKED TO PERFECTION",
-      // Drag, Camp, Sontag & Butler
+      "GONE",
+      "ABSOLUTELY RAILED",
+      "SENT TO THE SHADOW REALM",
+      "MOGGED",
+      "CLAPPED",
+      "DELETED FROM EXISTENCE",
+      "PUT IN THE GROUND",
+      "SIX FEET UNDER",
+      "CRITICALLY ACCLAIMED",
+      "LEGENDARY DROP",
+      "MYTHIC PULL",
+      "NO DIFF",
+      "GAPPED",
+      "SKILL ISSUE RESOLVED",
+      "PWNED",
+      "REKT",
+      "GET DUNKED",
+      "BONKED",
+      "SMITED",
+      "JUDGEMENT CUT",
+      "EXECUTION STYLE",
+      "FINISHING MOVE",
+      "BLASTED",
+      "DETONATED",
+      "KABOOM",
+      "CLEAN SWEEP",
+      "FLAWLESS VICTORY",
+      "BRUTALITY",
+      "NO SCOPE",
+      "TRIPLE KILL",
+      "ULTRA COMBO",
+      "PERFECT CLEAR",
+      "S RANK",
+      "ABSOLUTELY UNHINGED",
+      "WENT FERAL",
+      "NO THOUGHTS HEAD EMPTY",
+      "FULL CAVEMAN",
+      "GORILLA MODE",
+      "BEAST MODE",
+      "GOBLIN MODE",
+      "FERAL COMPLETION",
+      "UNGA BUNGA DONE",
+      "SLOPPY BUT DONE",
+      "DONE AND DIRTY",
+      "DONE LIKE DINNER",
+      "HANDLED",
+      "SORTED BRUV",
+      // ═══════════════════════════════════════════════════════════
+      // DRAG, CAMP, SONTAG & BUTLER
+      // ═══════════════════════════════════════════════════════════
       "GAG IS SERVED",
       "LEGS FOR DAYS",
       "SHANTAY YOU STAY",
@@ -34221,7 +35173,48 @@ var SEEDS = {
       "STILETTO STAMPED",
       "SEQUIN SEALED",
       "SPOTLIGHT CLAIMED",
-      // Physics, Math, Fluid Dynamics & Info Theory
+      "HAIL",
+      "DIPPED IN GLITTER",
+      "PADDED AND PERFECT",
+      "TUCKED AND TERRIFYING",
+      "SERVING LOOKS",
+      "SERVING BODY",
+      "SERVING FACE",
+      "SERVING CUNT",
+      "MUG SHOT READY",
+      "RUNWAY READY",
+      "CATEGORY IS: DONE",
+      "SHOOT!",
+      "OKURRR",
+      "PERIODT",
+      "AND I OOP",
+      "THE DOLLS ARE DONE",
+      "MOTHER IS DONE",
+      "ICONIC BEHAVIOR",
+      "LEGENDARY BEHAVIOR",
+      "BIMBO SUPREMACY",
+      "HIMBO APPROVED",
+      "TWINK DEVASTATION",
+      "BEAR NECESSITY",
+      "READ TO FILTH AND BACK",
+      "SPILLED THE TEA",
+      "TEA PIPPING HOT",
+      "KIKI COMPLETE",
+      "WORK THE RUNWAY",
+      "POSE STRUCK",
+      "DUCK WALKED",
+      "DIPPED",
+      "SPUN",
+      "CAMP AS A CAMP",
+      "EXAGGERATION ABSOLUTE",
+      "TOO MUCH IS JUST RIGHT",
+      "DRAG RACE FINALE",
+      "ALL STARS SEALED",
+      "SNATCH GAME WON",
+      "READING CHALLENGE PASSED",
+      // ═══════════════════════════════════════════════════════════
+      // PHYSICS, MATH, FLUID DYNAMICS & INFORMATION THEORY
+      // ═══════════════════════════════════════════════════════════
       "PHASE LOCKED",
       "FLIP CONVERGED",
       "VORTICITY SOLVED",
@@ -34273,7 +35266,61 @@ var SEEDS = {
       "NOISE FLOOR CLEARED",
       "REDUNDANCY STRIPPED",
       "GRAMMAR PARSED",
-      // Complexity, Systems, Psych & Care Tasks
+      "NAVIER-TOOK-IT",
+      "STOKES SETTLED",
+      "REYNOLDS NUMBERED",
+      "BOUNDARY CONDITION MET",
+      "DIVERGENCE ZERO",
+      "CURL COMPUTED",
+      "STOKES THEOREM APPLIED",
+      "GAUSS LAW SATISFIED",
+      "FOURIER TRANSFORMED",
+      "LAPLACE SOLVED",
+      "HILBERT SPACE INHABITED",
+      "TENSOR CONTRACTED",
+      "WORLDSHEET INTEGRATED",
+      "PATH SUMMED",
+      "COMMUTATOR VANISHED",
+      "OPERATOR DIAGONALIZED",
+      "BOLTZMANN COUNTED",
+      "PARTITION FUNCTIONED",
+      "FREE ENERGY MINIMIZED",
+      "CHEMICAL POTENTIAL MET",
+      "HIGGS COUPLED",
+      "SPONTANEOUSLY BROKEN",
+      "ASYMPTOTIC FREEDOM",
+      "CONFINED",
+      "DECAYED",
+      "OBSERVABLE MEASURED",
+      "EIGENVALUE FOUND",
+      "GROUND STATE REACHED",
+      "EXCITED THEN CALMED",
+      "SECOND LAW SATISFIED",
+      "REVERSIBILITY BROKEN",
+      "MAXWELL'S DEMON DEFEATED",
+      "BROWNIAN SETTLED",
+      "CHERENKOV GLOWED",
+      "DOPPLER SHIFTED",
+      "REDSHIFTED",
+      "BLUESHIFTED",
+      "DIFFRACTED",
+      "INTERFERED CONSTRUCTIVELY",
+      "POLARIZED",
+      "COLLIMATED",
+      "FOCUSED",
+      "REFRACTED CLEAN",
+      "MASTER EQUATION SOLVED",
+      "LANGEVIN DAMPED",
+      "FOKKER-PLANCK EDGED",
+      "MARKOV MIXED",
+      "ERGODIC HYPOTHESIS KEPT",
+      "LYAPUNOV STABLE",
+      "BIFURCATED",
+      "PERCOLATED",
+      "CRITICALITY HIT",
+      // ═══════════════════════════════════════════════════════════
+      // COMPLEXITY, SYSTEMS, PSYCHOLOGY & CARE TASKS
+      // ═══════════════════════════════════════════════════════════
       "SYSTEM STABILIZED",
       "LEVERAGE PULLED",
       "FEEDBACK CLOSED",
@@ -34312,7 +35359,55 @@ var SEEDS = {
       "CHAOS ORDERED",
       "ENTROPY PUSHED BACK",
       "AUTOPOIESIS LIVE",
-      // Philosophy, Jung, Hegel, Nietzsche, Eastern & Stoic
+      "BOUNDARY SET",
+      "BOUNDARY HELD",
+      "NO SAID POLITELY",
+      "HELP ASKED FOR",
+      "HELP RECEIVED",
+      "REST TAKEN UNGUILTILY",
+      "WATER DRUNK",
+      "MEDS TAKEN",
+      "TEETH BRUSHED",
+      "SHOWERED",
+      "BED MADE (ALLEGEDLY)",
+      "DISHES FOUGHT",
+      "LAUNDRY WON",
+      "FLOOR VISIBLE AGAIN",
+      "TRASH REMOVED",
+      "PLANT WATERED",
+      "INBOX TAMED",
+      "TAB COUNT REDUCED",
+      "DESK CLEARED",
+      "STEP COUNT LOGGED",
+      "SLEEP HYGIENE ATTEMPTED",
+      "SUNLIGHT ABSORBED",
+      "OUTSIDE TOUCHED",
+      "FEELINGS FELT",
+      "TEARS SHED PRODUCTIVELY",
+      "THERAPY HOMEWORK DONE",
+      "JOURNAL ENTRY MADE",
+      "GRATITUDE LISTED",
+      "BREATH COUNTED",
+      "BODY SCANNED",
+      "GROUNDING EXERCISE DONE",
+      "EXECUTIVE FUNCTION BORROWED",
+      "TASK INITIATED",
+      "TASK SUSTAINED",
+      "TASK FINISHED",
+      "SENSORY OVERLOAD MANAGED",
+      "MASK ON",
+      "MASK OFF",
+      "SOCIAL BATTERY SPENT WISELY",
+      "ONE THING AT A TIME EXECUTED",
+      "TWO MINUTE RULE OBEYED",
+      "FROG EATEN FIRST",
+      "POMODORO SURVIVED",
+      "CHECKLIST CHECKED",
+      "STICKER EARNED",
+      "DOPAMINE LEGITIMATELY SOURCED",
+      // ═══════════════════════════════════════════════════════════
+      // PHILOSOPHY: HEGEL, NIETZSCHE, JUNG, EASTERN, STOIC
+      // ═══════════════════════════════════════════════════════════
       "AUFHEBUNG DONE",
       "SYNTHESIS REACHED",
       "THESIS NEGATED",
@@ -34361,7 +35456,58 @@ var SEEDS = {
       "GAY SCIENCE!",
       "MEMENTO MORI",
       "CARPE DIEM",
-      // Esoterica, Tarot, Qabalah, Astrology & LaVey
+      "COGITO ERGO DONE",
+      "TABULA RASA'D",
+      "CATEGORICAL IMPERATIVE MET",
+      "UTILITARIAN CALCULUS SETTLED",
+      "VEIL OF IGNORANCE PIERCED",
+      "ORIGINAL POSITION OCCUPIED",
+      "STATE OF NATURE ESCAPED",
+      "GENERAL WILL ALIGNED",
+      "SPIRIT ABSOLUTE",
+      "PHENOMENON BRACKETED",
+      "EPOCHE ACHIEVED",
+      "LEBENSWELT INHABITED",
+      "DASEIN AUTHENTIC",
+      "THROWN PROJECTION LANDED",
+      "BEING-TOWARD-DEATH MET",
+      "THEY-SELF DISCARDED",
+      "CLEARING LIT",
+      "FOURFOLD SAVED",
+      "POIESIS ENACTED",
+      "DIFFERANCE DEFERRED",
+      "TRACE FOLLOWED",
+      "SUPPLEMENT ADDED",
+      "PHALLOGOCENTRISM SMASHED",
+      "RHIZOME SPROUTED",
+      "ASSEMBLAGE BUILT",
+      "BODY WITHOUT ORGANS FORMED",
+      "DESIRE FLOWED",
+      "SIMULACRUM SURFACED",
+      "HYPERREALITY NAVIGATED",
+      "SPECTACLE PUNCTURED",
+      "FOUCAULDIAN GAZE REVERSED",
+      "PANOPTICON BLINDED",
+      "BIOPOWER REDIRECTED",
+      "DISCIPLINE ESCAPED",
+      "HEGEMONY CONTESTED",
+      "IDEOLOGY CRITIQUED",
+      "FALSE CONSCIOUSNESS DISSOLVED",
+      "RECOGNITION GRANTED",
+      "MASTER SLAVE RESOLVED",
+      "LORD AND BONDSMAN REUNITED",
+      "UNHAPPY CONSCIOUSNESS CHEERED UP",
+      "BEAUTIFUL SOUL GROUNDED",
+      "SENSATION CERTAIN",
+      "PERCEPTION ATTENDED",
+      "UNDERSTANDING REACHED",
+      "REASON OBSERVED",
+      "SPIRIT KNOWN",
+      "RELIGION REVEALED",
+      "ABSOLUTE KNOWLEDGE TASTED",
+      // ═══════════════════════════════════════════════════════════
+      // ESOTERICA, TAROT, QABALAH & LAVEY
+      // ═══════════════════════════════════════════════════════════
       "STARS ALIGNED",
       "CONJUNCTION HIT",
       "TRINE PERFECTED",
@@ -34401,7 +35547,64 @@ var SEEDS = {
       "HOROSCOPE FULFILLED",
       "EPHEMERIS MATCHED",
       "ECLIPSE SURVIVED",
-      // Political Theory, Anarchy, Marxism, Power & Strategic
+      "HEX BROKEN",
+      "CURSE LIFTED",
+      "CROSSED CANDLES UNCROSSED",
+      "SALT CIRCLE DRAWN",
+      "MOON WATER MADE",
+      "MIRROR WORKED",
+      "CHARM BAG SEWN",
+      "CORD CUT",
+      "KNOT TIED",
+      "SPELL CAST CLEANLY",
+      "INTENTION SET",
+      "ENERGY RAISED",
+      "GROUNDED AFTERWARDS",
+      "ELEMENTAL BALANCED",
+      "GNOME SATISFIED",
+      "SYLPH DELIGHTED",
+      "SALAMANDER SOOTHED",
+      "UNDINE PLEASED",
+      "AKASHA READ",
+      "AURA CLEANSED",
+      "CHAKRA SPUN",
+      "THIRD EYE BLINKED",
+      "CROWN CRACKED OPEN",
+      "KUNDALINI CLIMBED",
+      "SHUSHUMNA CLEARED",
+      "IDA AND PINGALA MERGED",
+      "BINDU HELD",
+      "TAROT SHUFFLED RIGHT",
+      "JUMPER PULLED",
+      "CLARITY ACHIEVED",
+      "REVERSAL ACCEPTED",
+      "THE HERMIT RETIRED",
+      "THE CHARIOT PARKED",
+      "JUSTICE WEIGHED",
+      "TEMPERANCE POURED",
+      "THE DEVIL LAUGHED",
+      "DEATH TRANSFORMED",
+      "THE MOON WANED",
+      "THE SUN RISED",
+      "JUDGEMENT CALLED",
+      "THE WORLD DANCED",
+      "ACE DELIVERED",
+      "TWO BALANCED",
+      "THREE GREW",
+      "FOUR STABILIZED",
+      "FIVE FRACTURED",
+      "SIX RESTORED",
+      "SEVEN EVALUATED",
+      "EIGHT ACCELERATED",
+      "NINE NEARED",
+      "TEN CONCLUDED",
+      "PAGE DELIVERED",
+      "KNIGHT CHARGED",
+      "QUEEN NURTURED",
+      "KING RULED",
+      // ═══════════════════════════════════════════════════════════
+      // POLITICS, ANARCHY, MARXISM, POWER & STRATEGY
+      // ═══════════════════════════════════════════════════════════
       "EXPROPRIATED!",
       "BREAD WON",
       "MUTUAL AID GIVEN",
@@ -34440,7 +35643,58 @@ var SEEDS = {
       "SOLIDARITY FOREVER",
       "ANARCHY WORKS",
       "NO GODS NO MASTERS",
-      // Sci-Fi: Egan, Stephenson, Le Guin, Lovecraft & Andreyev
+      "STRIKE JOINED",
+      "PICKET HELD",
+      "BOSS THWARTED",
+      "RENT UNPAID ON PURPOSE",
+      "SQUAT CLAIMED",
+      "CO-OP FOUNDED",
+      "MUTUAL BANK RUN",
+      "TOOL LIBRARY STOCKED",
+      "FREE STORE STOCKED",
+      "ZINE PRINTED",
+      "PAMPHLET DISTRIBUTED",
+      "POSTER WHEATPASTED",
+      "BANNER DROPPED",
+      "STREET MEDIC READY",
+      "JAIL SUPPORT SENT",
+      "COPWATCH LOGGED",
+      "LEGAL OBSERVER PRESENT",
+      "BLACK BLOC SPLIT",
+      "AFFINITY GROUP MET",
+      "CONSENSUS REACHED",
+      "CONSENSUS BLOCKED",
+      "SPOKES COUNCIL FORMED",
+      "GENERAL ASSEMBLY QUORATE",
+      "FACILITATOR THANKED",
+      "SURPLUS REDISTRIBUTED",
+      "RENT STRIKE WON",
+      "DEBT ODIOUS REPUDIATED",
+      "LAND BACKED",
+      "WATER PROTECTED",
+      "COMMONS DEFENDED",
+      "BORDER CROSSED",
+      "PAPERS REFUSED",
+      "ANTIFA UNSURPRISED",
+      "FASCISTS BORED",
+      "RUMOR DEBUNKED",
+      "FACT CHECKED",
+      "UNIONIZED",
+      "BARGAINED COLLECTIVELY",
+      "SOLIDARITY RICHLY",
+      "SOLIDARITY DEEPLY",
+      "PROMETHEUS STILL BOUND",
+      "PROMETHEUS UNBOUND",
+      "SISYPHUS UNIONIZED",
+      "CLASS TRAITOR IDENTIFIED",
+      "PETTY BOURGEOISIE PITTED",
+      "LUMPEN PROLETARIAT PERSUADED",
+      "VANGUARD AVOIDED",
+      "CULT OF PERSONALITY DEFLATED",
+      "PRAGMATISM TACTICALLY DEPLOYED",
+      // ═══════════════════════════════════════════════════════════
+      // SCI-FI: EGAN, STEPHENSON, LE GUIN, LOVECRAFT, ANDREYEV
+      // ═══════════════════════════════════════════════════════════
       "ANATHEM RUNG",
       "MATHIC SEALED",
       "CONCENT CLOSED",
@@ -34471,7 +35725,57 @@ var SEEDS = {
       "ZVENTISVENTANA!",
       "TRANSFIGURATION!",
       "METACULTURE LIT",
-      // Pop Culture: Rick & Morty, Simpsons, Avatar, Twin Peaks, Fifth Element, X-Files, Eva, Disco
+      "FOUNDATION SAVED",
+      "PSYCHOHISTORY COMPUTED",
+      "SPICE COLLECTED",
+      "WORM SIGN RIDDEN",
+      "BENE GESSERIT APPROVED",
+      "MENTAT CALCULATED",
+      "GOM JABBAR SURVIVED",
+      "STILLSUIT SIPPED",
+      "ANSIBLE PINGED",
+      "SHEVEK'S THEORY PROVEN",
+      "SNEAKERNET SYNCED",
+      "ENSEMBLE JOINED",
+      "GLIMMER FOUND",
+      "WORMLING RIDDEN",
+      "PIGS IN SPACE",
+      "SHIPMIND AMUSED",
+      "MILLENNIAL CLOCK WOUND",
+      "PROTOCOL VIOLATED",
+      "AXIS ROTATED",
+      "ELSEWHERE ENGAGED",
+      "SLOW BULLET DODGED",
+      "LOBSTER UPLIFTED",
+      "ROOK ANATOMIZED",
+      "DOCTOR IMAGINED",
+      "CABLE RUN",
+      "REVIVAL COMPLETE",
+      "GHOST IN SHELL PROVEN",
+      "TURING TEST PASSED (BY HER)",
+      "HEART OF GOLD LIT",
+      "SPACETIME CHEWED",
+      "VACUUM DECAYED",
+      "FALSE VACUUM STABILIZED",
+      "ROSETTA STONE TRANSLATED",
+      "LONG NOW HONORED",
+      "SLOW TIDES WAITED OUT",
+      "TRIPOLI COOPERATED",
+      "OYSTER CULT ENTERED",
+      "FIRST CONTACT SURVIVED",
+      "PRIME DIRECTIVE BROKEN",
+      "PRIME DIRECTIVE KEPT",
+      "KESSEL RUN MADE",
+      "DEATH STAR TRENCHED",
+      "HOLONET POSTED",
+      "JEDI MIND TRICKED",
+      "MOTHER PROUD",
+      "BORG BORED",
+      "Q AMUSED",
+      "SPOCK RAISED AN EYEBROW",
+      // ═══════════════════════════════════════════════════════════
+      // POP CULTURE: RICK & MORTY, SIMPSONS, AVATAR, TWIN PEAKS, EVA, DISCO, MISC
+      // ═══════════════════════════════════════════════════════════
       "SUPER GREEN!",
       "CORBIN DALLAS!",
       "MULTIPASS!",
@@ -34536,7 +35840,137 @@ var SEEDS = {
       "KUNG FU KNOWN",
       "SPICE MUST FLOW",
       "FEAR IS MIND KILLER",
-      // Multilingual & Global (Russian, French, German, Chinese, Japanese, Spanish, Latin, Greek, Sanskrit)
+      "THIS IS THE WAY",
+      "MANDO MOVED",
+      "GROGU COOED",
+      "BABY YODA EARNED",
+      "DARK SABER WIELDED",
+      "ONE DOES NOT SIMPLY",
+      "BOROMIR'D IT",
+      "SECOND BREAKFAST HAD",
+      "ELEVENTH HOUR SAVED",
+      "MY PRECIOUS!",
+      "FLY YOU FOOLS",
+      "SHALL NOT PASS",
+      "EAGLES ARRIVED (LATE)",
+      "ROHIRRIM CHARGED",
+      "WINTER CAME",
+      "DRAGON RIDDEN",
+      "IRON THRONE AVOIDED",
+      "RED WEDDING SURVIVED",
+      "NINE NINE!",
+      "COOL COOL COOL",
+      "TITLE OF MY SEX TAPE",
+      "BINGPOT!",
+      "NOICE",
+      "TOIT",
+      "PIVOT!",
+      "CENTRAL PERK'D",
+      "SMEEEE",
+      "WE WERE ON A BREAK",
+      "MOO POINT",
+      "THE OFFICE LAMINATED",
+      "THAT'S WHAT SHE SAID",
+      "WORLD'S BEST BOSS",
+      "SHRUTE PAPERED",
+      "BEAR DANCE DONE",
+      "BELIEVE IT",
+      "PLUS ULTRA",
+      "HIDDEN LEAF VILLAGE SAVED",
+      "TALK NO JUTSU",
+      "BANKAI!",
+      "GETSUGA TENSHO'D",
+      "KAMEHAMEHA'D",
+      "SUPER SAIYAN 2",
+      "OVER 9000!",
+      "JOHN WICKED",
+      "TAKEN (LITERALLY)",
+      "MISSION IMPOSSIBLE MADE POSSIBLE",
+      "BOND, JAMES BOND",
+      "INDY SWAPPED",
+      "ROLLED A NAT 20",
+      "PERCEPTION CHECKED",
+      "INITIATIVE ROLLED",
+      "TPK AVOIDED",
+      "CRITICAL ROLE HONORED",
+      "DICE JAILED",
+      "MINIS PAINTED",
+      "CAMPAIGN SAVED",
+      "HARD DRIVE RECOVERED",
+      "FIREWALL PUNCHED",
+      "HACKERMAN ACTIVATED",
+      "MAINFRAME ENTERED",
+      "MATRIX DODGED",
+      "RED DRESS AVOIDED",
+      "BLUE PILL DECLINED",
+      "GLITCH IN THE MATRIX FIXED",
+      "NEON GENESIS AVOIDED",
+      "STEINS GATE OPENED",
+      "WORLD LINE SHIFTED",
+      "EL PSY KONGROO",
+      "LELOUCH COMMANDED",
+      "GEASS USED",
+      "ALL HAIL BRITANNIA DEFEATED",
+      "KING OF THE BRITS DEPOSED",
+      "FULLMETAL ALCHEMIST EQUIVALENT",
+      "HUMUNCULUS DISPATCHED",
+      "PHILOSOPHER'S STONE CRACKED",
+      "PLUS ULTRA! (AGAIN)",
+      "ANIME ARC COMPLETED",
+      "FILLER EPISODE SKIPPED",
+      "OPENING THEME SKIPPED (CRIME)",
+      "DISCO INFERNO'D",
+      "BOOGIE WONDERLAND",
+      "STAYIN' ALIVE",
+      "SATURDAY NIGHT FEVER",
+      "BEE GEES HARMONIZED",
+      "FUNKADELIC",
+      "P-FUNKED",
+      "GET UP OFF THAT THING",
+      "SLIDE TO THE LEFT",
+      "CRISS CROSS",
+      "CHA CHA NOW",
+      "Y.M.C.A. ARMS FORMED",
+      "MACARENA EXECUTED",
+      "FLOSSED",
+      "DABBED (REGRETTABLY)",
+      "RICKROLLED (INEVITABLY)",
+      "NEVER GONNA GIVE YOU UP",
+      "TROLLED",
+      "TROLLFACE GRINNED",
+      "DOGE TO THE MOON",
+      "STONKS ONLY GO UP",
+      "HODL'D",
+      "DIAMOND HANDS",
+      "PAPER HANDS AVOIDED",
+      "NICE MEME",
+      "MEME REVIEW PASSED",
+      "VIRAL MOMENT",
+      "FYP ALGORITHM PLEASED",
+      "SKIBIDI RIZZ",
+      "GYATT ACQUIRED",
+      "OHIO SURVIVED",
+      "FANUM TAX PAID",
+      "SIGMA GRINDSET MAINTAINED",
+      "GOOFY AHH TASK",
+      "AURA POINTS GAINED",
+      "CHUNGUS LEVEL",
+      "AMOGUS DETECTED",
+      "SUSSY BAKA",
+      "AMONG US VOTED OUT",
+      "EMERGENCY MEETING CALLED",
+      "TASKS (THE VIDEO GAME) DONE",
+      "CALL OF DUTY LOBBY SURVIVED",
+      "MINECRAFT MINED",
+      "REDSTONE WIRED",
+      "NETHER PORTAL LIT",
+      "ENDER DRAGON SLAIN",
+      "SPEEDRUN ROUTED",
+      "WAVE DASHED",
+      "GLITCHLESS ANY PERCENT",
+      // ═══════════════════════════════════════════════════════════
+      // MULTILINGUAL & GLOBAL
+      // ═══════════════════════════════════════════════════════════
       "\u0414\u0415\u041B\u041E \u0421\u0414\u0415\u041B\u0410\u041D\u041E!",
       "\u0412\u0421\u0415 \u041F\u0423\u0422\u0401\u041C!",
       "\u041D\u0418\u0428\u0422\u042F\u041A!",
@@ -34557,6 +35991,16 @@ var SEEDS = {
       "\u041A\u0410\u041F\u0418\u0422\u0410\u041B \u0421\u041D\u042F\u0422!",
       "\u0414\u0410 \u0417\u0414\u0420\u0410\u0412\u0421\u0422\u0412\u0423\u0415\u0422!",
       "\u0427\u0401\u0422\u041A\u041E!",
+      "\u041E\u0422 \u0421\u0418\u0425 \u0414\u041E \u0421\u0418\u0425",
+      "\u041F\u041E\u041B\u041D\u042B\u0419 \u0410\u041B\u041B\u0415\u0421",
+      "\u0412 \u0428\u041E\u041A\u041E\u041B\u0410\u0414\u0415",
+      "\u041A\u0410\u041A \u041F\u041E \u041C\u0410\u0421\u041B\u0423",
+      "\u0411\u0415\u0417 \u0421\u0423\u0415\u0422\u042B",
+      "\u0421\u0414\u0415\u041B\u0410\u041D\u041E \u0418 \u0417\u0410\u0411\u042B\u0422\u041E",
+      "\u041F\u041E\u0420\u0410 \u041F\u041E \u0414\u041E\u041C\u0410\u041C",
+      "\u0412\u0421\u0401, \u041F\u0420\u0418\u0415\u0425\u0410\u041B\u0418",
+      "\u0422\u041E\u0427\u041A\u0410",
+      "\u0413\u0423\u0414\u0411\u0410\u0419",
       "C'EST FAIT!",
       "MAGNIFIQUE!",
       "VOIL\xC0!",
@@ -34567,6 +36011,16 @@ var SEEDS = {
       "PARFAIT!",
       "L'ABSURDE VAINCU",
       "SAVOIR-FAIRE!",
+      "NI VU NI CONNU",
+      "COMME IL FAUT",
+      "D\xC9BROUILL\xC9",
+      "\xC7A VA ALLER",
+      "ON VERRA BIEN",
+      "RIEN \xC0 FAIRE",
+      "D\xC9J\xC0 VU",
+      "JE M'EN FOUS",
+      "\xC7A Y EST",
+      "TERMIN\xC9",
       "ALLES KLAR!",
       "ERLEDIGT!",
       "AUSGEZEICHNET!",
@@ -34577,6 +36031,11 @@ var SEEDS = {
       "GANZ GENAU!",
       "KEIN PROBLEM!",
       "JAWOHL!",
+      "JA, GENAU",
+      "GENAU SO",
+      "WUNDERSCH\xD6N",
+      "GEHT DOCH",
+      "KLAPPT",
       "\u5927\u529F\u544A\u6210\uFF01",
       "\u65E0\u4E3A\u800C\u6CBB",
       "\u9053\u6CD5\u81EA\u7136",
@@ -34587,16 +36046,41 @@ var SEEDS = {
       "\u7834\u8327\u6210\u8776",
       "\u4E00\u4E3E\u6210\u529F",
       "\u592A\u68D2\u4E86\uFF01",
+      "\u9A6C\u5230\u6210\u529F",
+      "\u4E8B\u534A\u529F\u500D",
+      "\u74DC\u719F\u8482\u843D",
+      "\u5F97\u5FC3\u5E94\u624B",
+      "\u6E38\u5203\u6709\u4F59",
+      "\u80F8\u6709\u6210\u7AF9",
+      "\u5B8C\u74A7\u5F52\u8D75",
+      "\u4E00\u9F13\u4F5C\u6C14",
+      "\u7A33\u64CD\u80DC\u5238",
+      "\u65D7\u5F00\u5F97\u80DC",
       "\u5B8C\u5168\u52DD\u5229\uFF01",
       "\u4E00\u671F\u4E00\u4F1A",
       "\u8AF8\u884C\u7121\u5E38",
       "\u5143\u6C17\u6E80\u3005\uFF01",
       "\u304A\u898B\u4E8B\uFF01",
+      "\u3088\u304F\u3067\u304D\u307E\u3057\u305F",
+      "\u4E0A\u51FA\u6765",
+      "\u5B8C\u74A7",
+      "\u7121\u554F\u984C",
+      "\u5927\u4E08\u592B",
+      "\u9811\u5F35\u3063\u305F",
+      "\u3048\u3089\u3044",
+      "\u6700\u9AD8\uFF01",
+      "\u3084\u3063\u305F\uFF01",
+      "\u4ED5\u4E0A\u3052\u305F",
       "HECHO EST\xC1!",
       "SIN PIEDAD!",
       "\xA1LISTO!",
       "\xA1\xC9XITO TOTAL!",
       "VIVA LA VIDA!",
+      "\xA1OLE!",
+      "\xA1VAMOS!",
+      "\xA1PERFECTO!",
+      "\xA1GENIAL!",
+      "\xA1DALE!",
       "ALEA IACTA EST",
       "VENI VIDI VICI",
       "CONSUMMATUM EST",
@@ -34607,10 +36091,57 @@ var SEEDS = {
       "KAIZEN!",
       "NAMASTE",
       "OM SHANTI",
-      "HARI OM!"
+      "HARI OM!",
+      "CARPE JUGULUM",
+      "ERGO BIBAMUS",
+      "QUOD ERAT DEMONSTRANDUM",
+      "EX NIHILO NIHIL",
+      "TEMPUS FUGIT",
+      "CARPE NOCTEM",
+      "ACTA NON VERBA",
+      "FESTINA LENTE",
+      "ARS LONGA VITA BREVIS",
+      "MEMENTO AUDERE SEMPER",
+      "NON DUCOR DUCO",
+      "DOLCE FAR NIENTE",
+      "CHE SAR\xC0 SAR\xC0",
+      "MAGNIFICO",
+      "FATTO!",
+      "BENE BENE",
+      "WUNDERBAR (AGAIN)",
+      "SAUDADE RESOLVIDA",
+      "JEITINHO DEPLOYED",
+      "TUDO CERTO",
+      "HAKUNO MATATA",
+      "POLE POLE",
+      "TUNAKUKU",
+      "KILIMANJARO'D",
+      "SASA",
+      "SHUKRAN",
+      "YALLAH",
+      "HABIBI FINISHED",
+      "MASHALLAH",
+      "INSHALLAH DONE",
+      "BISMILLAH FIRST",
+      "ALHAMDULILLAH",
+      "TAMAM",
+      "KHALAS",
+      "YANI...",
+      "SPASIBO",
+      "POZHALUYSTA DONE",
+      "KONE\u010CN\u011A",
+      "HOTOVO",
+      "GOTOWE",
+      "FERDIG",
+      "KLAR",
+      "F\xC4RDIG",
+      "VALMIS",
+      "GOTOVO"
     ],
     SUBJECTS: [
-      // Core & Everyday Checklist Targets
+      // ═══════════════════════════════════════════════════════════
+      // CORE & EVERYDAY CHECKLIST TARGETS
+      // ═══════════════════════════════════════════════════════════
       "CONTRACT",
       "CHORE",
       "BOUNTY",
@@ -34649,7 +36180,89 @@ var SEEDS = {
       "STRUGGLE",
       "SIDEQUEST",
       "MAIN QUEST",
-      // Physics, Fluids, Relativity & Quantum
+      "GROCERY RUN",
+      "MEDICATION",
+      "APPOINTMENT",
+      "PHONE CALL",
+      "EMAIL THREAD",
+      "FORM TO FILL",
+      "BILL TO PAY",
+      "RENT",
+      "SUBSCRIPTION",
+      "CANCELLATION",
+      "RETURN PACKAGE",
+      "PACKAGE HELD",
+      "DELIVERY WINDOW",
+      "SINK FULL OF DISHES",
+      "MYSTERY TUPPERWARE",
+      "TUPPERWARE LID",
+      "SOCK PAIR",
+      "MISSING SOCK",
+      "FLOOR LAUNDRY",
+      "CHAIR LAUNDRY",
+      "BED LAUNDRY",
+      "THE PILE",
+      "THE OTHER PILE",
+      "TRASH BAG",
+      "RECYCLING",
+      "COMPOST",
+      "CARDBOARD FORTRESS",
+      "EMPTY BOTTLE ARMY",
+      "DESK CLUTTER",
+      "DRAWER OF SHAME",
+      "CABLE NEST",
+      "PHONE CHARGER",
+      "THE ONE MISSING CHARGER",
+      "TAB COUNT",
+      "BROWSER WINDOW",
+      "BOOKMARK FOLDER",
+      "PASSWORD RESET",
+      "TWO FACTOR CODE",
+      "UNREAD MESSAGE",
+      "VOICEMAIL",
+      "GROUP CHAT",
+      "DRAFT REPLY",
+      "LEFTOVER EMAIL",
+      "WATER GLASS BY THE BED",
+      "FORGOTTEN MUG",
+      "COLD TEA",
+      "REHEATED COFFEE",
+      "SKINCARE ROUTINE",
+      "FLOSSING",
+      "SUNSCREEN",
+      "POSTURE",
+      "HYDRATION",
+      "STRETCH BREAK",
+      "WALK AROUND THE BLOCK",
+      "DAYLIGHT EXPOSURE",
+      "SCREEN BREAK",
+      "EYES OFF THE PHONE",
+      "BODY DOUBLING SESSION",
+      "POMODORO",
+      "TIME BLOCK",
+      "CALENDAR ENTRY",
+      "REMINDER",
+      "SPREADSHEET ROW",
+      "BUDGET LINE",
+      "EXPENSE LOG",
+      "RECEIPT SHREDDER",
+      "MED REFILL",
+      "THERAPY HOMEWORK",
+      "GRATITUDE ENTRY",
+      "JOURNAL PAGE",
+      "MOOD TRACKER",
+      "BOUNDARY",
+      "HARD CONVERSATION",
+      "APOLOGY",
+      "FORGIVENESS",
+      "CHECK-IN TEXT",
+      "BIRTHDAY REMEMBERED",
+      "THANK YOU NOTE",
+      "RSVP",
+      "HOST GIFT",
+      // ═══════════════════════════════════════════════════════════
+      // PHYSICS, FLUIDS, RELATIVITY & QUANTUM
+      // ═══════════════════════════════════════════════════════════
       "PHASE FIELD",
       "PARTICLE SPLIT",
       "PARTICLE MERGE",
@@ -34692,7 +36305,82 @@ var SEEDS = {
       "BOLTZMANN BRAIN",
       "STRING MODE",
       "SPIN NETWORK",
-      // Info Theory, Complexity & Cognitive Science
+      "NAVIER-STOKES SOLUTION",
+      "REYNOLDS STRESS",
+      "KOLMOGOROV CASCADE",
+      "ENERGY CASCADE",
+      "POD\xC9 MODE",
+      "GALERKIN PROJECTION",
+      "MESH CELL",
+      "STENCIL OPERATOR",
+      "JACOBIAN",
+      "LAPLACIAN",
+      "GRADIENT FIELD",
+      "HELMHOLTZ DECOMPOSITION",
+      "STREAM FUNCTION",
+      "VORTICITY FILAMENT",
+      "DIFFUSION COEFFICIENT",
+      "VISCOSITY TENSOR",
+      "SURFACE TENSION",
+      "CONTACT ANGLE",
+      "CAPILLARY WAVE",
+      "SOUND SPEED",
+      "MACH NUMBER",
+      "FROUDE NUMBER",
+      "PRANDTL LAYER",
+      "SCHMIDT NUMBER",
+      "LORENTZ TRANSFORM",
+      "MINKOWSKI DIAGRAM",
+      "LIGHT CONE",
+      "PROPER LENGTH",
+      "TIME DILATION",
+      "SCHWARZSCHILD RADIUS",
+      "KERR METRIC",
+      "HAWKING RADIATION",
+      "PENROSE PROCESS",
+      "ERGOSPHERE",
+      "SCHR\xD6DINGER EQUATION",
+      "DIRAC SEA",
+      "PAULI EXCLUSION",
+      "HEISENBERG PAIR",
+      "BELL INEQUALITY",
+      "EPR PAIR",
+      "BLOCH SPHERE",
+      "QUBIT",
+      "DENSITY MATRIX",
+      "PURITY MEASURE",
+      "BOSON CONDENSATE",
+      "FERMI SURFACE",
+      "BAND GAP",
+      "PHONON MODE",
+      "MAGNON",
+      "SUPERCONDUCTING LOOP",
+      "JOSEPHSON JUNCTION",
+      "MEISSNER EFFECT",
+      "HALL VOLTAGE",
+      "CASIMIR PLATE",
+      "LAMB SHIFT",
+      "ANOMALOUS MOMENT",
+      "FINE STRUCTURE",
+      "HYPERFINE SPLIT",
+      "STANDARD MODEL",
+      "GRAND UNIFICATION",
+      "HIGGS VEV",
+      "NEUTRINO OSCILLATION",
+      "MAJORANA FERMION",
+      "NUCLEAR BINDING",
+      "FISSION BARRIER",
+      "FUSION CROSS SECTION",
+      "DECAY CONSTANT",
+      "HALF LIFE",
+      "TURBULENT EDDY",
+      "LAMINAR SHEET",
+      "VON K\xC1RM\xC1N STREET",
+      "SOLITON",
+      "ROGUE WAVE",
+      // ═══════════════════════════════════════════════════════════
+      // INFO THEORY, COMPLEXITY & COGNITIVE SCIENCE
+      // ═══════════════════════════════════════════════════════════
       "STRANGE LOOP",
       "CELLULAR AUTOMATON",
       "CHANNEL NOISE",
@@ -34732,7 +36420,56 @@ var SEEDS = {
       "FREE WILL ACT",
       "INTERNAL DURATION",
       "EXECUTIVE DYSFUNCTION",
-      // Drag, Camp, Identity & Art
+      "WORKING MEMORY",
+      "ATTENTION RESIDUE",
+      "TASK SWITCHING COST",
+      "CONTEXT CLUE",
+      "SCHEMA",
+      "HEURISTIC",
+      "AVAILABILITY CASCADE",
+      "ANCHORING EFFECT",
+      "SUNK COST",
+      "PLANNING FALLACY",
+      "HYPERBOLIC DISCOUNT",
+      "DOPAMINE PREDICTION ERROR",
+      "HABIT LOOP",
+      "CUE ROUTINE REWARD",
+      "NEURAL NETWORK",
+      "BACKPROPAGATION",
+      "LOSS LANDSCAPE",
+      "GRADIENT DESCENT",
+      "OVERFIT MODEL",
+      "TRAINING SET",
+      "HOLDOUT SET",
+      "GROUND TRUTH",
+      "EMBEDDING SPACE",
+      "ATTENTION HEAD",
+      "TRANSFORMER BLOCK",
+      "SOFTMAX LAYER",
+      "CHECKPOINT WEIGHT",
+      "HALLUCINATION",
+      "ALIGNMENT PROBLEM",
+      "TURING MACHINE",
+      "HALTING PROBLEM",
+      "BUSY BEAVER",
+      "KOLMOGOROV COMPLEXITY",
+      "SOLOMONOFF INDUCTION",
+      "ALGORITHMIC INFORMATION",
+      "COMPRESSION RATIO",
+      "ERROR CORRECTION",
+      "REED-SOLOMON CODE",
+      "BINARY SYMMETRIC CHANNEL",
+      "MUTUAL INFORMATION",
+      "RELATIVE ENTROPY",
+      "KL DIVERGENCE",
+      "SOURCE CODING",
+      "CHANNEL CODING",
+      "NYQUIST RATE",
+      "SAMPLING THEOREM",
+      "ALIASING ARTIFACT",
+      // ═══════════════════════════════════════════════════════════
+      // DRAG, CAMP, IDENTITY & ART
+      // ═══════════════════════════════════════════════════════════
       "CAMP PERFORMANCE",
       "SUBVERSIVE CITATION",
       "GENDER MATRIX",
@@ -34758,7 +36495,64 @@ var SEEDS = {
       "SPOTLIGHT",
       "APPLAUSE METER",
       "CROWN JEWEL",
-      // Philosophy, Jung & Metaphysics
+      "FOUNDATION SHADE",
+      "BROW ARCH",
+      "LASH LINE",
+      "CUT CREASE",
+      "SETTING SPRAY",
+      "PADDED HIP",
+      "BREAST PLATE",
+      "TUCK TAPE",
+      "DUCK WALK",
+      "DIP",
+      "SPIN",
+      "DEATH DROP",
+      "HAIR WHIP",
+      "STUNT",
+      "REVEAL",
+      "READ",
+      "SHADE",
+      "KI KI",
+      "TEA",
+      "GAG",
+      "SERVER",
+      "HOUSE MOTHER",
+      "FATHER",
+      "CHILD",
+      "LEGEND",
+      "BALL CATEGORY",
+      "TROPHY",
+      "TEN",
+      "CHOP",
+      "SCORE CARD",
+      "MANIFESTO",
+      "ZINE",
+      "PAMPHLET",
+      "PROTEST SIGN",
+      "STICKER SHEET",
+      "COLLAGE",
+      "MIXTAPE",
+      "MASHUP",
+      "FAN EDIT",
+      "BOOTLEG",
+      "SCREEN PRINT",
+      "LINOCUT",
+      "RISograph",
+      "GLITCH ART",
+      "VAPORWAVE",
+      "PALETTE",
+      "LINE WEIGHT",
+      "NEGATIVE SPACE",
+      "GESTURE DRAWING",
+      "LIFE STUDY",
+      "STORYBOARD",
+      "PANEL LAYOUT",
+      "SPEECH BUBBLE",
+      "HALFTONE DOT",
+      "INK WASH",
+      // ═══════════════════════════════════════════════════════════
+      // PHILOSOPHY, JUNG & METAPHYSICS
+      // ═══════════════════════════════════════════════════════════
       "HYPEROBJECT",
       "DIALECTIC TENSION",
       "COLLECTIVE UNCONSCIOUS",
@@ -34798,7 +36592,83 @@ var SEEDS = {
       "ELIXIR",
       "THRESHOLD GUARDIAN",
       "MENTOR SHADOW",
-      // Esoterica, Tarot, Qabalah & Satanism
+      "PERSONA",
+      "ANIMUS",
+      "SELF ARCHETYPE",
+      "PUER AETERNUS",
+      "SENEX",
+      "TRICKSTER FIGURE",
+      "GREAT MOTHER",
+      "WISE OLD MAN",
+      "DOPPELG\xC4NGER",
+      "SHADOW PROJECTION",
+      "INDIVIDUATION PROCESS",
+      "ACTIVE IMAGINATION",
+      "DREAM FIGURE",
+      "SYMBOL FORMATION",
+      "ARCHETYPAL IMAGE",
+      "NUMINOUS EXPERIENCE",
+      "ENANTIODROMIA",
+      "CONIUNCTIO",
+      "NIGREDO",
+      "ALBEDO",
+      "CITRINITAS",
+      "RUBEDO",
+      "PRIMA MATERIA",
+      "PRIMA MATERIA",
+      "OUROBOROS",
+      "AXIS MUNDI",
+      "COSMIC EGG",
+      "WORLD TREE",
+      "WELL OF WYRD",
+      "LINGAM",
+      "YONI",
+      "MUDRA",
+      "MANTRA",
+      "YANTRA",
+      "KOAN",
+      "ZAZEN",
+      "MU",
+      "SATORI",
+      "KENSHO",
+      "TAO",
+      "TE",
+      "WU WEI",
+      "ZIRAN",
+      "PU",
+      "YIN AND YANG",
+      "FIVE PHASES",
+      "QI",
+      "JING",
+      "SHEN",
+      "DHARMA",
+      "SUNYATA",
+      "PRATITYASAMUTPADA",
+      "SKANDHA",
+      "NIRVANA",
+      "AGAPE",
+      "EROS",
+      "PHILIA",
+      "STORGE",
+      "XENIA",
+      "LOGOS",
+      "MYTHOS",
+      "PATHOS",
+      "ETHOS",
+      "KAIROS",
+      "SUBSTANCE",
+      "ACCIDENT",
+      "ESSENCE",
+      "EXISTENCE",
+      "CAUSALITY",
+      "TELEOLOGY",
+      "ENTELECHY",
+      "HYPOKEIMENON",
+      "PHYSIS",
+      "NOMOS",
+      // ═══════════════════════════════════════════════════════════
+      // ESOTERICA, TAROT, QABALAH & SATANISM
+      // ═══════════════════════════════════════════════════════════
       "MAJOR ARCANA",
       "TAROT SPREAD",
       "FOOL'S STEP",
@@ -34834,7 +36704,89 @@ var SEEDS = {
       "TALISMAN",
       "DIVINATION",
       "ORACLE",
-      // Politics, Anarchy, Marxism & Power
+      "MINOR ARCANA",
+      "COURT CARD",
+      "ACE OF WANDS",
+      "TWO OF CUPS",
+      "THREE OF PENTACLES",
+      "FOUR OF SWORDS",
+      "FIVE OF WANDS",
+      "SIX OF CUPS",
+      "SEVEN OF SWORDS",
+      "EIGHT OF WANDS",
+      "NINE OF CUPS",
+      "TEN OF PENTACLES",
+      "PAGE OF CUPS",
+      "KNIGHT OF WANDS",
+      "QUEEN OF SWORDS",
+      "KING OF PENTACLES",
+      "REVERSED CARD",
+      "JUMPER CARD",
+      "CLARIFIER",
+      "SHADOW CARD",
+      "MOON PHASE",
+      "NEW MOON",
+      "WAXING CRESCENT",
+      "FULL MOON",
+      "WANING GIBBOUS",
+      "ECLIPSE",
+      "SOLSTICE",
+      "EQUINOX",
+      "RETROGRADE",
+      "SUN SIGN",
+      "RISING SIGN",
+      "HOUSE CUSP",
+      "PLANETARY HOUR",
+      "SABBAT",
+      "ESBAT",
+      "ALTAR",
+      "ATHAME",
+      "CHALICE",
+      "PENTACLE TOOL",
+      "WAND",
+      "SALT",
+      "SAGE",
+      "PALO SANTO",
+      "MOON WATER",
+      "BLACK CANDLE",
+      "CHARGED CRYSTAL",
+      "AMETHYST",
+      "OBSIDIAN",
+      "SELENITE",
+      "CLEAR QUARTZ",
+      "BONE SET",
+      "TAROT CLOTH",
+      "SCRYING MIRROR",
+      "PENDULUM",
+      "RUNES SET",
+      "LESSER RITUAL",
+      "GREATER RITUAL",
+      "BANISHING",
+      "INVOCATION",
+      "EVOCATION",
+      "OFFERING",
+      "LIBATION",
+      "INCENSE",
+      "CHARGED SIGIL",
+      "SERVITOR",
+      "EGREGORE",
+      "THOUGHTFORM",
+      "AETHER BODY",
+      "CHAKRA SYSTEM",
+      "KUNDALINI",
+      "SATANIC BIBLE",
+      "NINE SINS",
+      "ELEVEN RULES",
+      "AEON",
+      "INFERNAL NAMES",
+      "BAPHOMET",
+      "PENTAGRAM",
+      "HEXAGRAM",
+      "SEAL OF SOLOMON",
+      "ENOCHIAN CALL",
+      // ═══════════════════════════════════════════════════════════
+      // POLITICS, ANARCHY, MARXISM & POWER
+      // ═══════════════════════════════════════════════════════════
       "MUTUAL AID PROTOCOL",
       "BREAD COMMUNE",
       "ANARCHIST FEDERATION",
@@ -34875,7 +36827,78 @@ var SEEDS = {
       "CRITICAL MASS",
       "LOS ALAMOS TEST",
       "HOPES RECLAIMED",
-      // Sci-Fi & Andreyev
+      "STRIKE FUND",
+      "PICKET LINE",
+      "UNION HALL",
+      "SHOP STEWARD",
+      "WILDCAT ACTION",
+      "AFFINITY GROUP",
+      "SPOKES COUNCIL",
+      "CONSENSUS PROCESS",
+      "FACILITATION TEAM",
+      "STACK",
+      "FREE STORE",
+      "TOOL LIBRARY",
+      "COMMUNITY GARDEN",
+      "FOOD NOT BOMBS",
+      "MUTUAL CREDIT",
+      "TENANT UNION",
+      "RENT STRIKE",
+      "HOUSING CO-OP",
+      "SQUAT",
+      "LAND TRUST",
+      "BIOPOWER",
+      "PANOPTICON",
+      "DISCIPLINARY APPARATUS",
+      "STATE FORM",
+      "SOVEREIGNTY",
+      "HEGEMON",
+      "SUBALTERN",
+      "COUNTERPUBLIC",
+      "OVERTOON WINDOW",
+      "MANUFACTURED CONSENT",
+      "PROPAGANDA MODEL",
+      "AGENDA SETTING",
+      "FRAMING DEVICE",
+      "PRIMING EFFECT",
+      "SPIRAL OF SILENCE",
+      "MANAGED DEMOCRACY",
+      "PERMANENT CAMPAIGN",
+      "DEEP STATE",
+      "MILITARY INDUSTRIAL",
+      "POLICY WONK",
+      "VANGUARD PARTY",
+      "DEMOCRATIC CENTRALISM",
+      "COUNCIL COMMUNISM",
+      "LEFT COMMUNISM",
+      "AUTONOMISM",
+      "SYNDICALISM",
+      "MUTUALISM",
+      "AGORISM",
+      "ILLEGALISM",
+      "INSURRECTIONARY",
+      "EGOIST UNION",
+      "SPOOK",
+      "GHOST OF THE STATE",
+      "PROPERTY TITLE",
+      "ENCLOSURE ACT",
+      "COMMONS",
+      "GIFT ECONOMY",
+      "POTLATCH",
+      "RECIPROCITY",
+      "SOLIDARITY ECONOMY",
+      "STIGMERGIC SWARM",
+      "SELF ORGANIZATION",
+      "PARTICIPATORY BUDGET",
+      "LIQUID DEMOCRACY",
+      "REPUTATION SYSTEM",
+      "SORTITION",
+      "DELIBERATIVE POLL",
+      "CITIZENS ASSEMBLY",
+      "HORIZONTALISM",
+      // ═══════════════════════════════════════════════════════════
+      // SCI-FI & ANDREYEV
+      // ═══════════════════════════════════════════════════════════
       "ANATHEM MATHIC RULE",
       "AVOUT",
       "CALCA",
@@ -34911,7 +36934,58 @@ var SEEDS = {
       "EGREGRORE",
       "TRANSFIGURATION SEED",
       "ROSE PETAL",
-      // Pop Culture & Animated Classics
+      "SPICE MELANGE",
+      "SANDWORM",
+      "STILLSUIT",
+      "CRYSKNIFE",
+      "HOLTZMAN SHIELD",
+      "FOUNDATION PSYCHOHISTORY",
+      "PRIME RADIANT",
+      "SPACER GUILD",
+      "MENTAT",
+      "BENE GESSERIT",
+      "STARSHIP",
+      "WARP CORE",
+      "HOLODECK",
+      "TRANSPORTER PAD",
+      "REPLICATOR",
+      "ANDROID",
+      "REPLICANT",
+      "CYBORG",
+      "UPLOADED MIND",
+      "MINDSCAN",
+      "NEURAL LACE",
+      "CORTICAL STACK",
+      "BACKUP CORTEX",
+      "RESLEEVING",
+      "SLEEVE",
+      "HYPERDRIVE",
+      "JUMP GATE",
+      "WORMHOLE STATION",
+      "DYSON SWARM",
+      "MATRIOSHKA BRAIN",
+      "TERRAFORM SEED",
+      "GENERATION SHIP",
+      "CRYO POD",
+      "SLEEPER SHIP",
+      "LIGHTSAIL",
+      "FERMI PARADOX",
+      "DRAKE EQUATION",
+      "GREAT FILTER",
+      "DARK FOREST",
+      "ZOO HYPOTHESIS",
+      "COMPUTRONIUM",
+      "ORACLE MACHINE",
+      "TURING CATHEDRAL",
+      "BASILISK",
+      "ROKO'S BASILISK",
+      "PAPERCLIP MAXIMIZER",
+      "ALIGNMENT TARGET",
+      "CORRIGIBLE AGENT",
+      "ORTHOGONALITY THESIS",
+      // ═══════════════════════════════════════════════════════════
+      // POP CULTURE & ANIMATED CLASSICS
+      // ═══════════════════════════════════════════════════════════
       "PORTAL GUN",
       "PLUMBUS",
       "MEESEEKS BOX",
@@ -34966,7 +37040,94 @@ var SEEDS = {
       "SANDWORM",
       "GOM JABBAR",
       "WATER OF LIFE",
-      // Multilingual Subjects (Russian, French, German, Chinese, Japanese, Spanish, Latin, Greek)
+      "ONE RING",
+      "PALANT\xCDR",
+      "MITHRIL VEST",
+      "LEMBAS BREAD",
+      "ANGRY ENT",
+      "DEATH STAR",
+      "LIGHTSABER",
+      "HOLOCRON",
+      "JEDI TRIAL",
+      "PADAWAN TEST",
+      "IRON THRONE",
+      "DRAGON EGG",
+      "VALYRIAN STEEL",
+      "WILDLING CLAN",
+      "NIGHT WATCH VOW",
+      "FLUX CAPACITOR",
+      "DELOREAN",
+      "HOVERBOARD",
+      "PLUTONIUM CASE",
+      "GIGAWATT",
+      "TARDIS",
+      "SONIC SCREWDRIVER",
+      "PSYCHIC PAPER",
+      "JELLY BABY",
+      "FEZ",
+      "DALEK",
+      "CYBERMAN",
+      "WEEPING ANGEL",
+      "SILENCE",
+      "CRACK IN THE WALL",
+      "SHRINK RAY",
+      "TIME MACHINE",
+      "MAD SCIENTIST LAB",
+      "FRANKENSTEIN MONSTER",
+      "INVISIBLE MAN",
+      "TOTEM",
+      "SPINNING TOP",
+      "SAFE",
+      "PASSPORT",
+      "TOTEM POLE",
+      "POTION",
+      "SWORD",
+      "SHIELD",
+      "MAP",
+      "KEY",
+      "BOSS FIGHT",
+      "FINAL BOSS",
+      "SECRET BOSS",
+      "NEW GAME PLUS",
+      "ACHIEVEMENT",
+      "SAVE POINT",
+      "CHECKPOINT FLAG",
+      "INVENTORY",
+      "CRAFTING TABLE",
+      "RESPAWN",
+      "SIDE QUEST",
+      "FETCH QUEST",
+      "ESCORT MISSION",
+      "TIMED CHALLENGE",
+      "DAILY",
+      "LADDER",
+      "RANKED MATCH",
+      "ELO HELL",
+      "TOXIC LOBBY",
+      "AFK PLAYER",
+      "HIGH SCORE",
+      "COMBO METER",
+      "HEALTH BAR",
+      "MANA POOL",
+      "COOLDOWN",
+      "SPEEDRUN SPLIT",
+      "FRAME PERFECT",
+      "PIXEL PERFECT",
+      "TAS RUN",
+      "RNG JESUS",
+      "ANIME ARC",
+      "FILLER EPISODE",
+      "BEACH EPISODE",
+      "TOURNAMENT ARC",
+      "TRAINING MONTAGE",
+      "OPENING THEME",
+      "CLOSING THEME",
+      "POWER UP",
+      "FINAL FORM",
+      "TRANSFORMATION SEQUENCE",
+      // ═══════════════════════════════════════════════════════════
+      // MULTILINGUAL SUBJECTS
+      // ═══════════════════════════════════════════════════════════
       "\u0414\u0415\u041B\u041E",
       "\u0417\u0410\u0414\u0410\u0427\u0410",
       "\u041F\u041E\u0414\u0412\u0418\u0413",
@@ -34985,6 +37146,11 @@ var SEEDS = {
       "\u041A\u041E\u0421\u041C\u041E\u0421",
       "\u0421\u041C\u042B\u0421\u041B",
       "\u0418\u0421\u041A\u0420\u0410",
+      "\u0421\u0412\u0415\u0420\u0425\u0427\u0415\u041B\u041E\u0412\u0415\u041A",
+      "\u0412\u0415\u0427\u041D\u042B\u0419 \u0412\u041E\u0417\u0412\u0420\u0410\u0422",
+      "\u041F\u041E\u0414\u0421\u041E\u0417\u041D\u0410\u041D\u0418\u0415",
+      "\u0410\u0420\u0425\u0415\u0422\u0418\u041F",
+      "\u041C\u0410\u0421\u041A\u0410",
       "CONTRAT",
       "DESTIN",
       "CHEF-D'\u0152UVRE",
@@ -34992,6 +37158,11 @@ var SEEDS = {
       "R\xC9VOLTE",
       "LUMI\xC8RE",
       "MYST\xC8RE",
+      "D\xC9SIR",
+      "VOLONT\xC9",
+      "N\xC9ANT",
+      "ABSURDE",
+      "TOTALIT\xC9",
       "AUFGABE",
       "GEIST",
       "SCHATTEN",
@@ -34999,6 +37170,11 @@ var SEEDS = {
       "SYSTEM",
       "FREIHEIT",
       "WELTANSCHAUUNG",
+      "DIALEKTIK",
+      "AUFHEBUNG",
+      "WILLE",
+      "EWIGE WIEDERKUNFT",
+      "\xDCBERMENSCH",
       "\u4EFB\u52A1",
       "\u5951\u7EA6",
       "\u5927\u9053",
@@ -35009,6 +37185,16 @@ var SEEDS = {
       "\u56E0\u679C",
       "\u661F\u8FB0",
       "\u5149\u660E",
+      "\u65E0\u4E3A",
+      "\u81EA\u7136",
+      "\u9053\u5FB7",
+      "\u5929\u547D",
+      "\u5F7C\u5CB8",
+      "\u7A7A",
+      "\u7985",
+      "\u6C14",
+      "\u5F62",
+      "\u795E",
       "\u8AB2\u984C",
       "\u5BBF\u547D",
       "\u9B42",
@@ -35017,12 +37203,25 @@ var SEEDS = {
       "\u7D46",
       "\u865A\u7121",
       "\u5B87\u5B99",
+      "\u6B66\u58EB\u9053",
+      "\u4F98\u5BC2",
+      "\u7269\u54C0",
+      "\u5E7D\u7384",
+      "\u82B1\u9053",
+      "\u8336\u9053",
+      "\u5263\u9053",
+      "\u5FCD\u6CD5",
       "CONTRATO",
       "DESTINO",
       "MILAGRO",
       "FUEGO",
       "ALMA",
       "CAMINO",
+      "VOLUNTAD",
+      "ABISMO",
+      "ETERNO RETORNO",
+      "LUCHA",
+      "SUE\xD1O",
       "OPUS",
       "FATUM",
       "LOGOS",
@@ -35031,10 +37230,37 @@ var SEEDS = {
       "NOUS",
       "PRAXIS",
       "TELOS",
-      "AETHER"
+      "AETHER",
+      "ANIMA MUNDI",
+      "PRIMA MATERIA",
+      "MAGNUM OPUS",
+      "NIGREDO",
+      "CONIUNCTIO",
+      "KARMA",
+      "DHARMA",
+      "MAYA",
+      "ATMAN",
+      "BRAHMAN",
+      "SAMSARA",
+      "NIRVANA",
+      "SUNYATA",
+      "BODHICITTA",
+      "MUDRA",
+      "AGAPE",
+      "EROS",
+      "KAIROS",
+      "LOGOS",
+      "MYTHOS",
+      "ANANKE",
+      "HUBRIS",
+      "NEMESIS",
+      "CATHARSIS",
+      "HAMARTIA"
     ],
     ENDINGS: [
-      // Punchy, Sweary & Finality
+      // ═══════════════════════════════════════════════════════════
+      // PUNCHY, SWEARY & FINALITY
+      // ═══════════════════════════════════════════════════════════
       "NO REFUNDS",
       "GET WRECKED TASK",
       "AS-IS FOREVER",
@@ -35070,7 +37296,39 @@ var SEEDS = {
       "STRETCH YOUR BACK",
       "UNCLENCH YOUR JAW",
       "BREATHE OUT",
-      // Drag, Camp & Butler
+      "AND STAY OUT",
+      "DON'T COME BACK NOW",
+      "OFF MY DESK",
+      "IN THE BIN",
+      "TO THE PILE",
+      "SEALED WITH SPITE",
+      "PETTY AND DONE",
+      "SPITEFUL COMPLETION",
+      "WITNESS ME",
+      "MEDIOCRE!",
+      "ABSOLUTE CINEMA",
+      "PEAK FICTION",
+      "WRAPPED AND SEALED",
+      "SET IN STONE",
+      "ETCHED IN",
+      "NO NOTES",
+      "NOTHING TO SEE HERE",
+      "MOVE ALONG",
+      "NOTHING BUT NET",
+      "SWISH",
+      "BANKED",
+      "IN THE BAG",
+      "IN THE CAN",
+      "NAILED AND SEALED",
+      "LOCK IT UP",
+      "THAT'S ALL FOLKS",
+      "THAT'S THE SHOW",
+      "CURTAIN CALL",
+      "THE END (REAL)",
+      "FIN",
+      // ═══════════════════════════════════════════════════════════
+      // DRAG, CAMP & BUTLER
+      // ═══════════════════════════════════════════════════════════
       "CATEGORY CLOSED",
       "WORK THAT RUNWAY",
       "CONDONE YOURSELF",
@@ -35086,7 +37344,29 @@ var SEEDS = {
       "TOO MUCH IS JUST RIGHT",
       "GLITTER IN THE VEINS",
       "SICKENING WORK",
-      // Physics, Math, Fluids & Shannon
+      "THE LIBRARY IS OPEN",
+      "READ TO FILTH",
+      "SERVED AND DELIVERED",
+      "MOTHER HAS SPOKEN",
+      "ICON SECURED",
+      "LEGENDARY CLOSED",
+      "ALL STARS SEALED",
+      "SNATCHED PERMANENTLY",
+      "MUG SECURED",
+      "BODY SECURED",
+      "THE DOLLS ARE DONE",
+      "PERIODT, THE END",
+      "AND THAT'S THE TEA",
+      "THE TEA IS COLD",
+      "SPILLED AND GONE",
+      "DEATH DROPPED FINAL",
+      "SPUN OUT",
+      "DIPPED FOREVER",
+      "POSE HELD",
+      "PHOTO TAKEN",
+      // ═══════════════════════════════════════════════════════════
+      // PHYSICS, MATH, FLUIDS & SHANNON
+      // ═══════════════════════════════════════════════════════════
       "REST FRAME ATTAINED",
       "LIGHT CONE PRESERVED",
       "ZERO ENTROPY LEAKED",
@@ -35111,7 +37391,47 @@ var SEEDS = {
       "WAVE COLLAPSED",
       "TIME DILATION ENDED",
       "PHOTON CAUGHT",
-      // Complexity, Systems, Psych & KC Davis
+      "ENERGY CONSERVED",
+      "MOMENTUM TRANSFERRED",
+      "ACTION MINIMIZED",
+      "PRINCIPLE SATISFIED",
+      "EQUATION BALANCED",
+      "PROOF COMPLETE",
+      "Q.E.D. APPENDED",
+      "THEOREM SEALED",
+      "LEMMA DISCHARGED",
+      "INDUCTION CLOSED",
+      "CONTRADICTION AVOIDED",
+      "AXIOM CHOSEN",
+      "MODEL SATISFIED",
+      "SAT SOLVER HALTED",
+      "TURING COMPLETE",
+      "FIXED POINT FOUND",
+      "NORMAL FORM REACHED",
+      "REDUCTION COMPLETE",
+      "FOURIER DECOMPOSED",
+      "SPECTRUM FLAT",
+      "EIGENBASIS CHOSEN",
+      "OPERATOR HERMITIAN",
+      "COMMUTATOR ZERO",
+      "UNCERTAINTY MINIMIZED",
+      "ENTANGLEMENT CUT",
+      "BELL TEST PASSED",
+      "LATTICE THERMALIZED",
+      "GROUND STATE ENTERED",
+      "EXCITATION RELAXED",
+      "QUASIPARTICLE SETTLED",
+      "FLOW ATTACHED",
+      "FLOW SEPARATED",
+      "TRANSITION TRIGGERED",
+      "STABILITY REGAINED",
+      "EQUILIBRIUM RESTORED",
+      "STEADY STATE REACHED",
+      "OSCILLATION CEASED",
+      "DAMPING APPLIED",
+      // ═══════════════════════════════════════════════════════════
+      // COMPLEXITY, SYSTEMS, PSYCH & KC DAVIS
+      // ═══════════════════════════════════════════════════════════
       "HOMEOSTASIS PRESERVED",
       "GALL'S LAW CIRCUMVENTED",
       "FEEDBACK BALANCED",
@@ -35135,7 +37455,37 @@ var SEEDS = {
       "CONSISTENCY HONORED",
       "FRICTION DEFEATED",
       "CHAOS HARNESSED",
-      // Philosophy, Eastern, Jung & Stoic
+      "REST IS PRODUCTIVE",
+      "DONE IS BETTER THAN PERFECT",
+      "PROGRESS NOT PERFECTION",
+      "PERFECTIONISM DECLINED",
+      "SHAME RETURNED TO SENDER",
+      "SELF-COMPASSION DEPLOYED",
+      "TASK NEUTRALIZED",
+      "MORAL WEIGHT REMOVED",
+      "CARE GIVEN FREELY",
+      "HELP ACCEPTED",
+      "BOUNDARY RESPECTED",
+      "NO EXPLAINED",
+      "YES SAID CAREFULLY",
+      "BATTERY RECHARGED",
+      "SPOONS COUNTED",
+      "SPOONS ALLOCATED",
+      "SPOONS SPENT WISELY",
+      "SPOON DEBT AVOIDED",
+      "SYSTEM RESTARTED",
+      "CACHE CLEARED",
+      "BUFFER FLUSHED",
+      "QUEUE DRAINED",
+      "LOG ROTATED",
+      "BACKUP VERIFIED",
+      "FAILOVER TESTED",
+      "REDUNDANCY ADDED",
+      "MONITORING SET",
+      "ALERT SILENCED",
+      // ═══════════════════════════════════════════════════════════
+      // PHILOSOPHY, EASTERN, JUNG & STOIC
+      // ═══════════════════════════════════════════════════════════
       "BE THE CHANGE",
       "AMOR FATI SEALED",
       "SISYPHUS IS HAPPY",
@@ -35163,7 +37513,53 @@ var SEEDS = {
       "OBSTACLE BECAME PATH",
       "MIND UNSHAKEN",
       "CONSILIENCE SEALED",
-      // Esoterica, Tarot, Qabalah & Satanism
+      "VIRTUE PRACTICED",
+      "VICE OBSERVED",
+      "JUDGEMENT SUSPENDED",
+      "EQUANIMITY MAINTAINED",
+      "PREFERRED INDIFFERENT",
+      "DICHOTOMY RESPECTED",
+      "IMPRESSION ASSENTED",
+      "PASSION CURED",
+      "CITADEL UNBREACHED",
+      "VIEW FROM ABOVE",
+      "MEMENTO MORI KEPT",
+      "CARPE DIEM SEIZED",
+      "ETERNAL RETURN AFFIRMED",
+      "DIONYSUS LAUGHED",
+      "APOLLO FORMALIZED",
+      "TRAGEDY EMBRACED",
+      "RESENTMENT REFUSED",
+      "SLAVE MORALITY REFUSED",
+      "MASTER MORALITY CHOSEN",
+      "VALUES REVALUED",
+      "SPIRIT ABSOLUTE",
+      "IDEA REALIZED",
+      "NOTION COMPREHENDED",
+      "BEING RETURNED",
+      "DIFFERANCE SUSPENDED",
+      "TRACE ERASED",
+      "PRESENCE DECONSTRUCTED",
+      "BINARY DISSOLVED",
+      "TAO FOLLOWED",
+      "WU WEI PRACTICED",
+      "ZIRAN ALLOWED",
+      "PU SIMPLIFIED",
+      "KOAN SAT WITH",
+      "MU ANSWERED",
+      "SATORI GLIMPSED",
+      "ZAZEN COMPLETED",
+      "DHARMA PRACTICED",
+      "KARMA RELEASED",
+      "SAMSARA NAVIGATED",
+      "NIRVANA APPROACHED",
+      "COMPASSION EXTENDED",
+      "METTA RADIATED",
+      "MUDITA CELEBRATED",
+      "UPEKKHA HELD",
+      // ═══════════════════════════════════════════════════════════
+      // ESOTERICA, TAROT, QABALAH & SATANISM
+      // ═══════════════════════════════════════════════════════════
       "INDULGE YOUR FLESH",
       "THE STARS ARE RIGHT",
       "AS ABOVE SO BELOW",
@@ -35182,7 +37578,37 @@ var SEEDS = {
       "VITALITY HONORED",
       "MAGIC WORKED",
       "ARCANA MASTERED",
-      // Political Theory, Anarchy, Ego & Power
+      "THE CIRCLE CLOSED",
+      "THE CANDLE SNUFFED",
+      "THE SALT SWEPT",
+      "THE MIRROR COVERED",
+      "MOON WATER SPENT",
+      "CHARM BAG HUNG",
+      "CORD BURIED",
+      "SPELL LANDED",
+      "AXIS MUNDI STABLE",
+      "WORLD TREE ROOTED",
+      "OUROBOROS SATIATED",
+      "COSMIC EGG HATCHED",
+      "TAROT DECK RETURNED",
+      "QUERENT SATISFIED",
+      "ORACLE SILENT",
+      "PROPHECY FOLDED",
+      "SATURN SATISFIED",
+      "MERCURY DELIVERED",
+      "VENUS BLESSED",
+      "MARS AVERTED",
+      "JUPITER EXPANDED",
+      "SOL ILLUMINATED",
+      "LUNA REFLECTED",
+      "PLUTO TRANSFORMED",
+      "NINE SINS ACKNOWLEDGED",
+      "ELEVEN RULES KEPT",
+      "AEON ADVANCED",
+      "BAPHOMET NODDED",
+      // ═══════════════════════════════════════════════════════════
+      // POLITICS, ANARCHY, EGO & POWER
+      // ═══════════════════════════════════════════════════════════
       "ANARRES WILL BE FREE",
       "THE BREAD IS WON",
       "THE EGO RECLAIMS OWN",
@@ -35202,7 +37628,33 @@ var SEEDS = {
       "HEGEMONY SHIFTED",
       "PROMETHEUS UNBOUND",
       "HOPE AUDACIOUS",
-      // Sci-Fi & Andreyev
+      "STRIKE SETTLED",
+      "PICKET DISPERSED VICTORIOUS",
+      "UNION RECOGNIZED",
+      "CONTRACT ENFORCED",
+      "COMMUNE FED",
+      "TOOL LIBRARY FULL",
+      "FREE STORE STOCKED",
+      "GARDEN GROWING",
+      "NO GODS NO MASTERS",
+      "NO BOSSES NO RENT",
+      "TENANT STAYS",
+      "LAND RETURNED",
+      "BORDER CROSSED FREELY",
+      "PAPERS IGNORED",
+      "SOLIDARITY EXTENDED",
+      "SOLIDARITY DEEPENED",
+      "CONSENT MANUFACTURED NO MORE",
+      "PROPAGANDA SPENT",
+      "SPIRAL CLIMBED",
+      "LEVERAGE PULLED",
+      "THE COMMONS HELD",
+      "ENCLOSURE UNDONE",
+      "PRECEDENT SET",
+      "TACTIC EVOLVED",
+      // ═══════════════════════════════════════════════════════════
+      // SCI-FI & ANDREYEV
+      // ═══════════════════════════════════════════════════════════
       "DUST EMULATION HALTED",
       "COPY THRIVING",
       "POLIS EXPANDED",
@@ -35217,7 +37669,33 @@ var SEEDS = {
       "ENROF TRANSCENDED",
       "SHADANAKAR ILLUMINED",
       "ROSE BLOOMED",
-      // Pop Culture & Classics
+      "MATHIC RULE UPHELD",
+      "CONCENT CLOSED OUT",
+      "THEOR PROVEN",
+      "AVOUT ABSOLVED",
+      "ORBIT ACHIEVED",
+      "FLARE DODGED",
+      "HULL INTACT",
+      "LIFE SUPPORT STABLE",
+      "WARP FIELD STABLE",
+      "DILITHIUM CHARGED",
+      "SHIELDS UP",
+      "PHASERS COLD",
+      "SLEEVE INTACT",
+      "CORTICAL STACK CLEAN",
+      "BACKUP SECURE",
+      "RESLEEVE COMPLETE",
+      "TERRAFORM STABLE",
+      "ECOSYSTEM BALANCED",
+      "GENERATION ARRIVED",
+      "PROMISE KEPT",
+      "ELDRITCH SIGIL FILED",
+      "NECRONOMICON SHELVED",
+      "MADNESS LOGGED",
+      "SANITY CHECK PASSED",
+      // ═══════════════════════════════════════════════════════════
+      // POP CULTURE & CLASSICS
+      // ═══════════════════════════════════════════════════════════
       "MULTIPASS APPROVED",
       "BREATHE IN THE STEAM",
       "WUBBA LUBBA DONE",
@@ -35242,7 +37720,70 @@ var SEEDS = {
       "FEAR CONQUERED",
       "SPICE FLOWS FREE",
       "SPOON NEVER EXISTED",
-      // Multilingual Endings (Russian, French, German, Chinese, Japanese, Spanish, Latin, Greek, Sanskrit)
+      "TIMEY~WIMEY",
+      "THE WAY FOLLOWED",
+      "THIS IS THE WAY",
+      "SO SAY WE ALL",
+      "MAKE IT SO",
+      "ENGAGE",
+      "THAT'S NO MOON",
+      "USE THE FORCE",
+      "MAY THE FORCE BE WITH YOU",
+      "LIVE LONG AND PROSPER",
+      "RESISTANCE PERSISTS",
+      "REBELLION BUILT",
+      "HOPE REKINDLED",
+      "EMPIRE FALLS",
+      "WINTER IS COMING (AND WENT)",
+      "THE NIGHT IS DARK",
+      "WORDS ARE WIND",
+      "VALAR MORGHULIS",
+      "ALL MEN MUST DIE (TASK DONE)",
+      "FIRE AND BLOOD",
+      "DRACARYS",
+      "THE NORTH REMEMBERS",
+      "GG EZ CLAP",
+      "GL HF",
+      "WP",
+      "NO RE",
+      "REPORTED",
+      "ACHIEVEMENT UNLOCKED",
+      "TROPHY EARNED",
+      "PLATINUM TROPHY",
+      "100% COMPLETION",
+      "TRUE ENDING",
+      "CREDITS ROLLED",
+      "NEW GAME PLUS",
+      "SAVE FILE SECURED",
+      "QUICKSAVE MADE",
+      "NO DEATH RUN",
+      "AMONG US ELIMINATED",
+      "TASK BAR FULL",
+      "SUSSY NO MORE",
+      "MEETING ADJOURNED",
+      "SKILL ISSUE RESOLVED",
+      "GIT GUD",
+      "GIT COMMITTED",
+      "MAIN BRANCH MERGED",
+      "PR APPROVED",
+      "BUILD PASSING",
+      "TESTS GREEN",
+      "CI GREEN",
+      "DEPLOYED TO PROD",
+      "NO ROLLBACK NEEDED",
+      "IT COMPILES",
+      "SHIP IT",
+      "LGTM",
+      "MERGE CONFLICT RESOLVED",
+      "REBASE COMPLETE",
+      "STACK OVERFLOW ANSWERED",
+      "DOCS UPDATED",
+      "CHANGELOG WRITTEN",
+      "SEMVER BUMPED",
+      "TAG PUSHED",
+      // ═══════════════════════════════════════════════════════════
+      // MULTILINGUAL ENDINGS
+      // ═══════════════════════════════════════════════════════════
       "\u0411\u0415\u0417 \u0412\u041E\u0417\u0412\u0420\u0410\u0422\u0410",
       "\u041F\u0415\u0420\u0415\u041C\u041E\u0413\u0410!",
       "\u0412\u0421\u0401 \u0418\u0414\u0415\u0422 \u041F\u041E \u041F\u041B\u0410\u041D\u0423",
@@ -35253,16 +37794,35 @@ var SEEDS = {
       "\u0421\u0412\u0415\u0422 \u041F\u041E\u0411\u0415\u0416\u0414\u0410\u0415\u0422",
       "\u041F\u0423\u0422\u042C \u041F\u0420\u041E\u0419\u0414\u0415\u041D",
       "\u0412\u0421\u0415 \u0411\u0423\u0414\u0415\u0422 \u0425\u041E\u0420\u041E\u0428\u041E",
+      "\u0410\u0410\u0410\u0410\u0410",
+      "\u0411\u041B\u042F\u042F\u042F\u042F\u042F\u0422\u042C",
+      "\u0431\u043B\u044F",
+      "\u041F\u0418\u0417\u0414\u041E\u0425\u0423\u0419",
+      "\u0417\u0415\u041C\u041B\u042F \u0418 \u0412\u041E\u041B\u042F",
+      "\u0412\u0415\u0427\u041D\u042B\u0419 \u0412\u041E\u0417\u0412\u0420\u0410\u0422",
+      "\u0421\u0412\u0415\u0420\u0425\u0427\u0415\u041B\u041E\u0412\u0415\u041A \u0416\u0414\u0415\u0422",
+      "\u0422\u041E\u0427\u041A\u0410 \u041E\u0422\u0421\u0427\u0415\u0422\u0410",
+      "\u0411\u0415\u0417 \u041A\u041E\u041C\u041F\u0420\u041E\u041C\u0418\u0421\u0421\u041E\u0412",
       "C'EST LA VIE!",
       "SANS REGRETS",
       "FIN DE MISSION",
       "\xC0 LA PERFECTION",
       "TOUT EST DIT",
+      "RIEN NE VA PLUS",
+      "COMME CONVENU",
+      "SANS D\xC9TOUR",
+      "VOIL\xC0 TOUT",
+      "C'EST COMME \xC7A",
       "OHNE GNADE",
       "VOLLBRACHT!",
       "SO SEI ES",
       "MEISTERHAFT",
       "AM ENDE GUT",
+      "FERTIG UND GUT",
+      "NUN ABER",
+      "GENAU RICHTIG",
+      "ALLES ERLEDIGT",
+      "SCHLUSS DAMIT",
       "\u5927\u529F\u544A\u6210",
       "\u5706\u6EE1\u6536\u5B98",
       "\u987A\u5176\u81EA\u7136",
@@ -35273,15 +37833,30 @@ var SEEDS = {
       "\u6C34\u843D\u77F3\u51FA",
       "\u529F\u5FB7\u5706\u6EE1",
       "\u5929\u4E0B\u592A\u5E73",
+      "\u5C18\u57C3\u843D\u5B9A",
+      "\u5927\u529F\u544A\u7AE3",
+      "\u4E00\u9524\u5B9A\u97F3",
+      "\u5C18\u57C3\u5F52\u571F",
+      "\u4E07\u8C61\u66F4\u65B0",
       "\u4EFB\u52D9\u5B8C\u4E86",
       "\u4E00\u5200\u4E21\u65AD",
       "\u5B8C\u74A7\u306A\u308A",
       "\u4E07\u6B73\uFF01",
       "\u304A\u75B2\u308C\u69D8",
+      "\u4E00\u4EF6\u843D\u7740",
+      "\u3053\u308C\u306B\u3066\u7D42\u4E86",
+      "\u3081\u3067\u305F\u3057\u3081\u3067\u305F\u3057",
+      "\u9759\u304B\u306B\u5B8C\u4E86",
+      "\u898B\u4E8B\u306A\u308A",
       "SIN REEMBOLSOS",
       "HASTA LA VICTORIA",
       "TODO CUMPLIDO",
       "NI UN PASO ATR\xC1S",
+      "QUE VIVA",
+      "YA EST\xC1",
+      "ASUNTO CERRADO",
+      "PUNTO FINAL",
+      "NADA M\xC1S",
       "PER ASPERA AD ASTRA",
       "FINIS CORONAT OPUS",
       "MEMENTO VIVERE",
@@ -35289,29 +37864,102 @@ var SEEDS = {
       "PANTA RHEI",
       "GNOSIS COMPLETE",
       "SHANTI SHANTI",
-      "TAT SAT"
+      "TAT SAT",
+      "ACTA EST FABULA",
+      "PLAUDITE",
+      "EXEUNT OMNES",
+      "VALETE",
+      "DIXI",
+      "FECI",
+      "SATIS EST",
+      "NIL ULTRA",
+      "SOLVITUR AMBULANDO",
+      "QUOD ERAT FACIENDUM",
+      "OM MANI PADME HUM",
+      "TAT TVAM ASI",
+      "NETI NETI",
+      "AHAM BRAHMASMI",
+      "SO HAM",
+      "L'CHAIM",
+      "MAZEL TOV",
+      "SHALOM",
+      "KEN",
+      "DAYENU",
+      "TAMAM KHLAS",
+      "YALLAH BYE",
+      "MASHI MASHI",
+      "SAWA SAWA",
+      "HALAS",
+      "AU REVOIR (AND GOOD RIDDANCE)",
+      "TSCH\xDCSS",
+      "ARRIVEDERCI",
+      "ADI\xD3S",
+      "\u0414\u041E \u0421\u0412\u0418\u0414\u0410\u041D\u0418\u042F"
     ]
   }
 };
 function computeSeedHash(inputText) {
-  let h2 = 2166136261;
-  for (let i2 = 0; i2 < inputText.length; i2++) {
-    h2 ^= inputText.charCodeAt(i2);
-    h2 = Math.imul(h2, 16777619);
+  const MASK_64 = (1n << 64n) - 1n;
+  let LANE_LOW = 0xCBF29CE484222325n;
+  let LANE_HIGH = 0x84222325CBF29CE4n;
+  const INPUT_STRING = String(inputText || "");
+  for (let INDEX = 0; INDEX < INPUT_STRING.length; INDEX++) {
+    const CHARACTER_CODE = BigInt(INPUT_STRING.charCodeAt(INDEX));
+    LANE_LOW = (LANE_LOW ^ CHARACTER_CODE) * 0x100000001B3n & MASK_64;
+    LANE_HIGH = (LANE_HIGH ^ CHARACTER_CODE + BigInt(INDEX * 131)) * 0x100000001B3n & MASK_64;
   }
-  h2 ^= h2 >>> 16;
-  h2 = Math.imul(h2, 2246822507);
-  h2 ^= h2 >>> 13;
-  h2 = Math.imul(h2, 3266489909);
-  return (h2 ^ h2 >>> 16) >>> 0;
+  LANE_LOW = (LANE_LOW ^ LANE_HIGH >> 29n) & MASK_64;
+  LANE_LOW = (LANE_LOW ^ LANE_LOW >> 30n) * 0xBF58476D1CE4E5B9n & MASK_64;
+  LANE_LOW = (LANE_LOW ^ LANE_LOW >> 27n) * 0x94D049BB133111EBn & MASK_64;
+  LANE_LOW = (LANE_LOW ^ LANE_LOW >> 31n) & MASK_64;
+  LANE_HIGH = (LANE_HIGH ^ LANE_LOW >> 31n) & MASK_64;
+  LANE_HIGH = (LANE_HIGH ^ LANE_HIGH >> 30n) * 0xBF58476D1CE4E5B9n & MASK_64;
+  LANE_HIGH = (LANE_HIGH ^ LANE_HIGH >> 27n) * 0x94D049BB133111EBn & MASK_64;
+  LANE_HIGH = (LANE_HIGH ^ LANE_HIGH >> 31n) & MASK_64;
+  return LANE_HIGH << 64n | LANE_LOW;
 }
-function createPrng(seed) {
-  let s2 = seed >>> 0 || 1;
+function createPrng(seed, salt = 0n) {
+  const MASK_64 = (1n << 64n) - 1n;
+  let BASE_SEED = 1n;
+  if (typeof seed === "bigint") {
+    BASE_SEED = seed;
+  } else if (typeof seed === "number" && Number.isFinite(seed)) {
+    BASE_SEED = BigInt(Math.trunc(seed));
+  }
+  let SALT_VALUE = 0n;
+  if (typeof salt === "bigint") {
+    SALT_VALUE = salt;
+  } else if (typeof salt === "number" && Number.isFinite(salt)) {
+    SALT_VALUE = BigInt(Math.trunc(salt));
+  }
+  const MIXED_128 = (BASE_SEED ^ SALT_VALUE) & (1n << 128n) - 1n;
+  let SPLIT_A = (MIXED_128 & MASK_64 ^ MIXED_128 >> 64n) & MASK_64;
+  let SPLIT_B = (MIXED_128 >> 64n) + 0x9E3779B97F4A7C15n & MASK_64;
+  SPLIT_A = (SPLIT_A ^ SPLIT_A >> 30n) * 0xBF58476D1CE4E5B9n & MASK_64;
+  SPLIT_A = (SPLIT_A ^ SPLIT_A >> 27n) * 0x94D049BB133111EBn & MASK_64;
+  SPLIT_A = (SPLIT_A ^ SPLIT_A >> 31n) & MASK_64;
+  SPLIT_B = (SPLIT_B ^ SPLIT_B >> 30n) * 0xBF58476D1CE4E5B9n & MASK_64;
+  SPLIT_B = (SPLIT_B ^ SPLIT_B >> 27n) * 0x94D049BB133111EBn & MASK_64;
+  SPLIT_B = (SPLIT_B ^ SPLIT_B >> 31n) & MASK_64;
+  let STATE_0 = Number(SPLIT_A & 0xFFFFFFFFn) >>> 0;
+  let STATE_1 = Number(SPLIT_A >> 32n & 0xFFFFFFFFn) >>> 0;
+  let STATE_2 = Number(SPLIT_B & 0xFFFFFFFFn) >>> 0;
+  let STATE_3 = Number(SPLIT_B >> 32n & 0xFFFFFFFFn) >>> 0;
+  if ((STATE_0 | STATE_1 | STATE_2 | STATE_3) === 0) {
+    STATE_0 = 2654435769;
+    STATE_2 = 2246822507;
+  }
   return () => {
-    s2 = s2 + 1831565813 >>> 0;
-    let t2 = Math.imul(s2 ^ s2 >>> 15, 1 | s2);
-    t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2;
-    return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296;
+    const SUM_TERM = STATE_0 + STATE_3 >>> 0;
+    const RESULT = (SUM_TERM << 7 | SUM_TERM >>> 25) + STATE_0 >>> 0;
+    const TEMP_SHIFT = STATE_1 << 9 >>> 0;
+    STATE_2 ^= STATE_0;
+    STATE_3 ^= STATE_1;
+    STATE_1 ^= STATE_2;
+    STATE_0 ^= STATE_3;
+    STATE_2 ^= TEMP_SHIFT;
+    STATE_3 = (STATE_3 << 11 | STATE_3 >>> 21) >>> 0;
+    return RESULT / 4294967296;
   };
 }
 function sanitizePathSegment(text, maxLen = 40) {
@@ -35356,23 +38004,6 @@ ${bodyContent}`;
   await app.vault.modify(created, finalText);
   return created;
 }
-async function waitForMetadataCache(app, file, maxAttempts = 20) {
-  for (let a2 = 0; a2 < maxAttempts && !app.metadataCache.getFileCache(file); a2++) await new Promise((r2) => setTimeout(r2, 50));
-}
-async function syncSiblingFrontmatter(app, sourceFile, targetFile, outboundLinks, linkProperties) {
-  const link = `[[${targetFile.basename}]]`;
-  for (const str of outboundLinks) {
-    const clean = String(str).replace(/^\[\[/, "").replace(/\]\]$/, "").split("|")[0];
-    const sib = app.metadataCache.getFirstLinkpathDest(clean, sourceFile.path);
-    if (!sib) continue;
-    await app.fileManager.processFrontMatter(sib, (fm) => {
-      for (const p2 of linkProperties) {
-        if (!Array.isArray(fm[p2])) fm[p2] = [];
-        if (!fm[p2].includes(link)) fm[p2].push(link);
-      }
-    });
-  }
-}
 function getVisualMixProfile(seedHash) {
   const mode = SETTINGS.VISUAL_INTENSITY || "MIXED";
   if (mode === "HYPER_VIVID") {
@@ -35399,7 +38030,7 @@ function getVisualMixProfile(seedHash) {
       AUDIO_STYLE: "CALM"
     };
   }
-  const mr2 = createPrng(seedHash >>> 0 ^ 1821285621);
+  const mr2 = createPrng(seedHash, 0x6C8E9CF5n);
   const roll = mr2();
   let BG_STYLE = "HYBRID";
   let STAMP_STYLE = "HYPER";
@@ -35456,7 +38087,7 @@ function buildThemeAndBarcode(seedHash) {
       PAPER_BACKGROUND: `hsl(${baseHue}, 16%, 13%)`,
       TEXT_INK_COLOR: `hsl(${inkHue}, 14%, 89%)`,
       BORDER_COLOR: `hsl(${accentHue}, 42%, 56%)`,
-      CARD_BACKGROUND: `hsla(${baseHue}, 16%, 16%, 0.90)`,
+      CARD_BACKGROUND: `hsla(${baseHue}, 16%, 16%, 0.65)`,
       ACCENT_BACKGROUND: `hsl(${accentHue}, 48%, 62%)`,
       ACCENT_INK: "#111318",
       BUTTON_TEXT: "#111318",
@@ -35470,7 +38101,7 @@ function buildThemeAndBarcode(seedHash) {
       PAPER_BACKGROUND: `hsl(${baseHue}, 28%, 94%)`,
       TEXT_INK_COLOR: `hsl(${inkHue}, 20%, 19%)`,
       BORDER_COLOR: `hsl(${accentHue}, 42%, 44%)`,
-      CARD_BACKGROUND: `hsla(${baseHue}, 28%, 98%, 0.92)`,
+      CARD_BACKGROUND: `hsla(${baseHue}, 28%, 98%, 0.65)`,
       ACCENT_BACKGROUND: `hsl(${accentHue}, 50%, 52%)`,
       ACCENT_INK: "#ffffff",
       BUTTON_TEXT: "#ffffff",
@@ -35487,7 +38118,7 @@ function buildThemeAndBarcode(seedHash) {
       PAPER_BACKGROUND: `hsl(${baseHue}, 26%, 10%)`,
       TEXT_INK_COLOR: `hsl(${inkHue}, 22%, 92%)`,
       BORDER_COLOR: `hsl(${accentHue}, 68%, 58%)`,
-      CARD_BACKGROUND: `hsla(${baseHue}, 24%, 12%, 0.85)`,
+      CARD_BACKGROUND: `hsla(${baseHue}, 24%, 12%, 0.55)`,
       ACCENT_BACKGROUND: `hsl(${accentHue}, 70%, 54%)`,
       ACCENT_INK: "#0b0c10",
       BUTTON_TEXT: "#0b0c10",
@@ -35501,7 +38132,7 @@ function buildThemeAndBarcode(seedHash) {
       PAPER_BACKGROUND: `hsl(${baseHue}, 34%, 93%)`,
       TEXT_INK_COLOR: `hsl(${inkHue}, 28%, 14%)`,
       BORDER_COLOR: `hsl(${accentHue}, 64%, 40%)`,
-      CARD_BACKGROUND: `hsla(${baseHue}, 34%, 97%, 0.87)`,
+      CARD_BACKGROUND: `hsla(${baseHue}, 34%, 97%, 0.55)`,
       ACCENT_BACKGROUND: `hsl(${accentHue}, 68%, 46%)`,
       ACCENT_INK: "#ffffff",
       BUTTON_TEXT: "#ffffff",
@@ -35517,7 +38148,7 @@ function buildThemeAndBarcode(seedHash) {
       PAPER_BACKGROUND: `hsl(${baseHue}, 34%, 6%)`,
       TEXT_INK_COLOR: `hsl(${inkHue}, 28%, 94%)`,
       BORDER_COLOR: `hsl(${accentHue}, 86%, 62%)`,
-      CARD_BACKGROUND: `hsla(${baseHue}, 30%, 8%, 0.78)`,
+      CARD_BACKGROUND: `hsla(${baseHue}, 30%, 8%, 0.48)`,
       ACCENT_BACKGROUND: `hsl(${accentHue}, 84%, 56%)`,
       ACCENT_INK: "#0b0c10",
       BUTTON_TEXT: "#0b0c10",
@@ -35531,7 +38162,7 @@ function buildThemeAndBarcode(seedHash) {
       PAPER_BACKGROUND: `hsl(${baseHue}, 36%, 94%)`,
       TEXT_INK_COLOR: `hsl(${inkHue}, 38%, 10%)`,
       BORDER_COLOR: `hsl(${accentHue}, 78%, 34%)`,
-      CARD_BACKGROUND: `hsla(${baseHue}, 38%, 97%, 0.80)`,
+      CARD_BACKGROUND: `hsla(${baseHue}, 38%, 97%, 0.48)`,
       ACCENT_BACKGROUND: `hsl(${accentHue}, 80%, 40%)`,
       ACCENT_INK: "#ffffff",
       BUTTON_TEXT: "#ffffff",
@@ -35542,8 +38173,41 @@ function buildThemeAndBarcode(seedHash) {
       STAMP_ELEMENT
     };
   }
-  const seedStr = String(seedHash);
-  const glyphs = mix.THEME_STYLE === "HYPER" ? SEEDS.STAMP_ART_COMPONENTS.BARCODE_GLYPHS : mix.THEME_STYLE === "MIXED" ? ["\u2588", "\u2589", "\u258C", "\u258E", "\u2593", "\u2592", "\u2551", "|"] : ["\u2588", "\u258C", "\u258E", "|"];
+  const CHECKED_COLOR_PRNG = createPrng(seedHash, 0x4E6B1A2Fn);
+  const CHECKED_HUE = Math.floor(CHECKED_COLOR_PRNG() * 360);
+  let CHECKED_SATURATION = 66 + Math.floor(CHECKED_COLOR_PRNG() * 16);
+  let CHECKED_FILL_ALPHA = 0.28;
+  let CHECKED_FILL_LIGHTNESS = 48;
+  let CHECKED_BORDER_LIGHTNESS = 38;
+  if (isDark) {
+    CHECKED_FILL_LIGHTNESS = 56;
+    CHECKED_BORDER_LIGHTNESS = 64;
+  }
+  if (mix.THEME_STYLE === "CALM") {
+    CHECKED_SATURATION = 46 + Math.floor(CHECKED_COLOR_PRNG() * 16);
+    CHECKED_FILL_ALPHA = 0.24;
+    if (isDark) {
+      CHECKED_FILL_LIGHTNESS = 52;
+      CHECKED_BORDER_LIGHTNESS = 60;
+    } else {
+      CHECKED_FILL_LIGHTNESS = 54;
+      CHECKED_BORDER_LIGHTNESS = 42;
+    }
+  } else if (mix.THEME_STYLE === "HYPER") {
+    CHECKED_SATURATION = 78 + Math.floor(CHECKED_COLOR_PRNG() * 20);
+    CHECKED_FILL_ALPHA = 0.32;
+    if (isDark) {
+      CHECKED_FILL_LIGHTNESS = 58;
+      CHECKED_BORDER_LIGHTNESS = 66;
+    } else {
+      CHECKED_FILL_LIGHTNESS = 46;
+      CHECKED_BORDER_LIGHTNESS = 34;
+    }
+  }
+  theme.CHECKED_BACKGROUND = `hsla(${CHECKED_HUE}, ${CHECKED_SATURATION}%, ${CHECKED_FILL_LIGHTNESS}%, ${CHECKED_FILL_ALPHA})`;
+  theme.CHECKED_BORDER_COLOR = `hsl(${CHECKED_HUE}, ${CHECKED_SATURATION}%, ${CHECKED_BORDER_LIGHTNESS}%)`;
+  const seedStr = seedHash.toString(10);
+  const glyphs = SEEDS.STAMP_ART_COMPONENTS.BARCODE_GLYPHS;
   const barcodeItems = [];
   let htmlSpans = "";
   for (let i2 = 0; i2 < (mix.THEME_STYLE === "CALM" ? 22 : 28); i2++) {
@@ -35558,7 +38222,7 @@ function buildThemeAndBarcode(seedHash) {
     htmlSpans += `<span style="color:${color};">${seg}</span>`;
   }
   const seedLabel = `SEED: ${seedStr}`;
-  const markdownHtml = `<code style="background: transparent; font-size: 1.05em;">${htmlSpans}<span style="color: #a1a1aa;">  ${seedLabel}</span></code>`;
+  const markdownHtml = `<div style="font-family: 'Fira Code', Consolas, monospace;"><code style="background: transparent; font-size: 1.05em;">${htmlSpans}</code><div style="color: #a1a1aa; font-size: 0.78em; margin-top: 4px; word-break: break-all; overflow-wrap: anywhere;">${seedLabel}</div></div>`;
   return { theme, barcodeItems, seedLabel, markdownHtml, nextPrng: rnd };
 }
 function appendWikilinkText(app, containerEl, fullText, sourcePath) {
@@ -35644,7 +38308,7 @@ function getMeasuredUnicodeLib() {
 }
 function createNoiseLibrary(seed) {
   const perm = new Uint8Array(512);
-  const rnd = createPrng(seed ^ 1367130551);
+  const rnd = createPrng(seed, 0x517CC1B7n);
   const p2 = new Uint8Array(256);
   for (let i2 = 0; i2 < 256; i2++) p2[i2] = i2;
   for (let i2 = 255; i2 > 0; i2--) {
@@ -35653,7 +38317,7 @@ function createNoiseLibrary(seed) {
   }
   for (let i2 = 0; i2 < 512; i2++) perm[i2] = p2[i2 & 255];
   const fade = (t2) => t2 * t2 * t2 * (t2 * (t2 * 6 - 15) + 10);
-  const lerp = (a2, b2, t2) => a2 + (b2 - a2) * t2;
+  const lerp2 = (a2, b2, t2) => a2 + (b2 - a2) * t2;
   const grad = (h2, x2, y2) => {
     const g2 = h2 & 7, u2 = g2 < 4 ? x2 : y2, v2 = g2 < 4 ? y2 : x2;
     return (g2 & 1 ? -u2 : u2) + (g2 & 2 ? -2 * v2 : 2 * v2);
@@ -35662,7 +38326,7 @@ function createNoiseLibrary(seed) {
     const xi2 = Math.floor(x2) & 255, yi2 = Math.floor(y2) & 255, xf = x2 - Math.floor(x2), yf = y2 - Math.floor(y2);
     const u2 = fade(xf), v2 = fade(yf);
     const aa2 = perm[perm[xi2] + yi2], ab = perm[perm[xi2] + yi2 + 1], ba2 = perm[perm[xi2 + 1] + yi2], bb = perm[perm[xi2 + 1] + yi2 + 1];
-    return Math.max(0, Math.min(1, 0.5 + 0.25 * lerp(lerp(grad(aa2, xf, yf), grad(ba2, xf - 1, yf), u2), lerp(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u2), v2)));
+    return Math.max(0, Math.min(1, 0.5 + 0.25 * lerp2(lerp2(grad(aa2, xf, yf), grad(ba2, xf - 1, yf), u2), lerp2(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u2), v2)));
   };
   const fbm = (x2, y2, oct = 3) => {
     let v2 = 0, a2 = 0.5, f2 = 1, n2 = 0;
@@ -35721,7 +38385,7 @@ function createNoiseLibrary(seed) {
   return { perlin, fbm, billow, ridge, worley, curl, bayer };
 }
 function buildMultiStopGradient(seed, isDark, theme = null) {
-  const rnd = createPrng(seed ^ 2712847316);
+  const rnd = createPrng(seed, 0xA1B2C3D4n);
   let h0 = Math.floor(rnd() * 360);
   let h1 = (h0 + 35 + Math.floor(rnd() * 75)) % 360;
   let h2 = (h0 + 135 + Math.floor(rnd() * 80)) % 360;
@@ -35792,7 +38456,7 @@ function buildMultiStopGradient(seed, isDark, theme = null) {
   return { stops, sample, sampleRgb, hues: [h0, h1, h2, h3] };
 }
 function computeScalarFields(fw, fh2, seed) {
-  const rnd = createPrng(seed ^ 1123082731);
+  const rnd = createPrng(seed, 0x42F0E1EBn);
   const nlib = createNoiseLibrary(seed);
   const freq = 0.014 + rnd() * 0.036;
   const ang = rnd() * Math.PI * 2;
@@ -35825,7 +38489,7 @@ function computeScalarFields(fw, fh2, seed) {
   return { fw, fh: fh2, warp, ridge, cell, nlib, sampleArr, freq, ox, oy };
 }
 function drawCalmStyleLayer(ctx, w2, h2, styleKey, seed, fields, grad, isDark, options = {}) {
-  const rnd = createPrng(seed ^ hashStrCompat(`CALM_${styleKey}`));
+  const rnd = createPrng(seed, hashStrCompat(`CALM_${styleKey}`));
   ctx.save();
   if (styleKey === "CALM_SOLID_PAPER") {
     ctx.fillStyle = grad.sample(0.14, 1);
@@ -36092,6 +38756,84 @@ function drawCalmStyleLayer(ctx, w2, h2, styleKey, seed, fields, grad, isDark, o
     ctx.beginPath();
     ctx.arc(px, py, pr2, 0, Math.PI * 2);
     ctx.fill();
+  } else if (styleKey === "CALM_STRATIFIED_PAPERCUT" || styleKey === "STRATIFIED_PAPERCUT_STEPS" || styleKey === "DESICCATION_MUD_CRACKS" || styleKey === "IRIDESCENT_DRAGON_SCALES") {
+    ctx.fillStyle = grad.sample(0.12, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const LEVELS = 5 + Math.floor(rnd() * 4);
+    for (let lv = 0; lv < LEVELS; lv++) {
+      const t2 = lv / LEVELS;
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.12)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = grad.sample(0.22 + t2 * 0.65, 0.95);
+      ctx.beginPath();
+      ctx.moveTo(0, h2);
+      for (let px = 0; px <= w2; px += 24) {
+        const py = h2 * (1 - t2 * 0.8) + Math.sin(px * 6e-3 + lv) * 22;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(w2, h2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (styleKey === "CALM_REEDED_GLASS" || styleKey === "FLUTED_REEDED_GLASS" || styleKey === "DIAMOND_PRISM_FACETS") {
+    ctx.fillStyle = grad.sample(0.1, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const RIBS = 18 + Math.floor(rnd() * 12);
+    const RW = w2 / RIBS;
+    for (let i2 = 0; i2 < RIBS; i2++) {
+      const rx = i2 * RW;
+      const lg2 = ctx.createLinearGradient(rx, 0, rx + RW, 0);
+      lg2.addColorStop(0, grad.sample(0.15, 0.4));
+      lg2.addColorStop(0.5, grad.sample(0.45, 0.65));
+      lg2.addColorStop(1, grad.sample(0.15, 0.4));
+      ctx.fillStyle = lg2;
+      ctx.fillRect(rx, 0, RW + 0.5, h2);
+    }
+  } else if (styleKey === "CALM_WATER_RIPPLES" || styleKey === "WATER_CAUSTIC_RIPPLES" || styleKey === "IRIDESCENT_OIL_SLICK") {
+    ctx.fillStyle = grad.sample(0.12, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const DROPS = 3 + Math.floor(rnd() * 3);
+    for (let d2 = 0; d2 < DROPS; d2++) {
+      const dx = w2 * (0.2 + rnd() * 0.6), dy = h2 * (0.2 + rnd() * 0.6);
+      for (let r2 = 1; r2 <= 6; r2++) {
+        ctx.strokeStyle = grad.sample(0.35 + r2 * 0.08, 0.42);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(dx, dy, r2 * 28, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  } else if (styleKey === "CALM_JAPANESE_WOODGRAIN" || styleKey === "BURL_WOOD_CONTOUR") {
+    ctx.fillStyle = grad.sample(0.12, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    ctx.lineCap = "round";
+    for (let y2 = 14; y2 < h2; y2 += 22) {
+      ctx.strokeStyle = grad.sample(0.32 + y2 / h2 * 0.4, 0.45);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, y2);
+      for (let x2 = 0; x2 <= w2; x2 += 28) {
+        const ny = y2 + Math.sin(x2 * 8e-3 + fields.ox) * 16 + (fields.sampleArr(fields.warp, x2, y2, w2, h2) - 0.5) * 18;
+        ctx.lineTo(x2, ny);
+      }
+      ctx.stroke();
+    }
+  } else if (styleKey === "POROUS_TAFONI_BONE" || styleKey === "SURFACTANT_FOAM_BUBBLES" || styleKey === "OCTOPUS_SUCKER_ARRAY") {
+    drawCalmStyleLayer(ctx, w2, h2, "CALM_PASTEL_WASH", seed, fields, grad, isDark, options);
+    const PORES = 24 + Math.floor(rnd() * 24);
+    for (let p2 = 0; p2 < PORES; p2++) {
+      ctx.fillStyle = grad.sample(0.28 + rnd() * 0.35, 0.35);
+      ctx.beginPath();
+      ctx.arc(rnd() * w2, rnd() * h2, 14 + rnd() * 42, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (styleKey === "PCB_GOLD_TRACERY" || styleKey === "SCIFI_GREEBLE_PANEL" || styleKey === "BRUTALIST_CONCRETE_RELIEF" || styleKey === "DAMASCENE_FILIGREE_RELIEF") {
+    drawCalmStyleLayer(ctx, w2, h2, "CALM_GEOMETRIC_MINIMAL", seed, fields, grad, isDark, options);
+  } else if (styleKey === "MACRO_IRIS_TRABECULAE" || styleKey === "CHLADNI_NODAL_CYMATICS" || styleKey === "WARP_LIGHT_CONVERGENCE" || styleKey === "SHATTERED_SCREEN_GLITCH" || styleKey === "RISOGRAPH_GRAIN_SWIRL" || styleKey === "BIOLUMINESCENT_AXON_NET") {
+    drawCalmStyleLayer(ctx, w2, h2, "CALM_BALATRO_SWIRL", seed, fields, grad, isDark, options);
   } else {
     drawCalmStyleLayer(ctx, w2, h2, "CALM_BALATRO_SWIRL", seed, fields, grad, isDark, options);
   }
@@ -36101,7 +38843,7 @@ function drawVfxStyleLayer(ctx, w2, h2, styleKey, seed, fields, grad, isDark, op
   if (styleKey.startsWith("CALM_") || options.forceCalm || SETTINGS.VISUAL_INTENSITY === "CALM") {
     return drawCalmStyleLayer(ctx, w2, h2, styleKey, seed, fields, grad, isDark, options);
   }
-  const rnd = createPrng(seed ^ hashStrCompat(styleKey));
+  const rnd = createPrng(seed, hashStrCompat(styleKey));
   const frames = options.frames || Math.floor(150 + rnd() * 2200);
   const gridScale = options.gridScale || 0.35 + rnd() * 1.85;
   const fillOpacity = options.fillOpacity ?? 0.35 + rnd() * 0.65;
@@ -37407,6 +40149,973 @@ function drawVfxStyleLayer(ctx, w2, h2, styleKey, seed, fields, grad, isDark, op
       }
       ctx.restore();
     }
+  } else if (styleKey === "POROUS_TAFONI_BONE") {
+    ctx.fillStyle = grad.sample(0.04, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const PORE_COUNT = 45 + Math.floor(rnd() * 110);
+    const PORES = [];
+    for (let i2 = 0; i2 < PORE_COUNT; i2++) {
+      PORES.push({
+        x: rnd() * w2,
+        y: rnd() * h2,
+        rx: (16 + rnd() * 75) * (1 / Math.sqrt(gridScale)),
+        ry: (14 + rnd() * 65) * (1 / Math.sqrt(gridScale)),
+        angle: rnd() * Math.PI
+      });
+    }
+    for (let i2 = 0; i2 < PORES.length; i2++) {
+      const p1 = PORES[i2];
+      for (let j2 = i2 + 1; j2 < Math.min(POORES ? PORES.length : 0, i2 + 6); j2++) {
+        const p2 = PORES[j2];
+        const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        if (dist < (p1.rx + p2.rx) * 2.2) {
+          ctx.strokeStyle = grad.sample(0.45 + rnd() * 0.35, 0.55);
+          ctx.lineWidth = Math.max(2, (p1.rx + p2.rx) * 0.18);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo((p1.x + p2.x) * 0.5 + (rnd() - 0.5) * 40, (p1.y + p2.y) * 0.5 + (rnd() - 0.5) * 40, p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+    }
+    for (let i2 = 0; i2 < PORES.length; i2++) {
+      const p2 = PORES[i2];
+      ctx.save();
+      ctx.translate(p2.x, p2.y);
+      ctx.rotate(p2.angle);
+      const g2 = ctx.createRadialGradient(0, 0, p2.rx * 0.15, 0, 0, p2.rx);
+      g2.addColorStop(0, "rgba(4, 5, 8, 0.95)");
+      g2.addColorStop(0.65, grad.sample(0.18, 0.92));
+      g2.addColorStop(0.92, grad.sample(0.75, 0.85));
+      g2.addColorStop(1, grad.sample(0.95, 0.98));
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p2.rx, p2.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = grad.sample(0.92, 0.78);
+      ctx.lineWidth = Math.max(1.5, p2.rx * 0.08);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p2.rx, p2.ry, 0, 0, Math.PI * 1.3);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const STIPPLE = 240 + Math.floor(rnd() * 320);
+    for (let s2 = 0; s2 < STIPPLE; s2++) {
+      const sx = rnd() * w2, sy = rnd() * h2, sr2 = 1.2 + rnd() * 2.8;
+      ctx.fillStyle = grad.sample(0.08, 0.65);
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (styleKey === "SURFACTANT_FOAM_BUBBLES") {
+    ctx.fillStyle = grad.sample(0.03, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const BUBBLE_COUNT = 70 + Math.floor(rnd() * 140);
+    const BUBBLES = [];
+    for (let i2 = 0; i2 < BUBBLE_COUNT; i2++) {
+      BUBBLES.push({
+        x: rnd() * w2,
+        y: rnd() * h2,
+        r: (12 + rnd() * 70) * (1 / Math.sqrt(gridScale)),
+        hueShift: rnd()
+      });
+    }
+    for (const b2 of BUBBLES) {
+      const rg2 = ctx.createRadialGradient(b2.x - b2.r * 0.25, b2.y - b2.r * 0.25, b2.r * 0.1, b2.x, b2.y, b2.r);
+      rg2.addColorStop(0, grad.sample((b2.hueShift + 0.15) % 1, 0.42));
+      rg2.addColorStop(0.7, grad.sample(0.08, 0.88));
+      rg2.addColorStop(0.95, grad.sample(b2.hueShift, 0.95));
+      rg2.addColorStop(1, grad.sample((b2.hueShift + 0.45) % 1, 0.98));
+      ctx.fillStyle = rg2;
+      ctx.beginPath();
+      ctx.arc(b2.x, b2.y, b2.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = grad.sample((b2.hueShift + 0.3) % 1, 0.85);
+      ctx.lineWidth = Math.max(1.2, 3.2 * (b2.r / 70));
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = Math.max(1, 2.4 * (b2.r / 70));
+      ctx.beginPath();
+      ctx.arc(b2.x, b2.y, b2.r * 0.82, -2.4, -0.8);
+      ctx.stroke();
+    }
+    for (let i2 = 0; i2 < BUBBLE_COUNT * 2; i2++) {
+      const b2 = BUBBLES[i2 % BUBBLES.length];
+      const ang = rnd() * Math.PI * 2;
+      const dist = b2.r + 3 + rnd() * 8;
+      const mx = b2.x + Math.cos(ang) * dist;
+      const my = b2.y + Math.sin(ang) * dist;
+      const mr2 = 2.5 + rnd() * 7;
+      ctx.strokeStyle = grad.sample(rnd(), 0.92);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (styleKey === "BIOLUMINESCENT_AXON_NET") {
+    ctx.fillStyle = grad.sample(0.02, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const SOMA_COUNT = 4 + Math.floor(rnd() * 6);
+    const SOMAS = Array.from({ length: SOMA_COUNT }, () => ({
+      x: w2 * (0.12 + rnd() * 0.76),
+      y: h2 * (0.12 + rnd() * 0.76),
+      r: 12 + rnd() * 26
+    }));
+    for (const s2 of SOMAS) {
+      const rg2 = ctx.createRadialGradient(s2.x, s2.y, 0, s2.x, s2.y, s2.r * 3.5);
+      rg2.addColorStop(0, grad.sample(0.95, 0.95));
+      rg2.addColorStop(0.35, grad.sample(0.72, 0.45));
+      rg2.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg2;
+      ctx.beginPath();
+      ctx.arc(s2.x, s2.y, s2.r * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.lineCap = "round";
+    for (const s2 of SOMAS) {
+      const TRUNK_COUNT = 8 + Math.floor(rnd() * 12);
+      for (let tr2 = 0; tr2 < TRUNK_COUNT; tr2++) {
+        let curX = s2.x, curY = s2.y;
+        let ang = tr2 / TRUNK_COUNT * Math.PI * 2 + (rnd() - 0.5) * 0.5;
+        let lw = 3.5 + rnd() * 2.5;
+        ctx.save();
+        ctx.shadowColor = grad.sample(0.92, 0.95);
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = grad.sample(0.85, 0.88);
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(curX, curY);
+        const STEPS = 36 + Math.floor(rnd() * 50);
+        for (let st2 = 0; st2 < STEPS; st2++) {
+          const [cx, cy] = fields.nlib.curl(curX * 35e-4 + fields.ox, curY * 35e-4 + fields.oy);
+          ang += (cx * 1.5 + (rnd() - 0.5) * 0.35) * 0.22;
+          curX += Math.cos(ang) * 9 + cx * 6;
+          curY += Math.sin(ang) * 9 + cy * 6;
+          ctx.lineTo(curX, curY);
+          if (rnd() < 0.08 && lw > 1.2) {
+            const sideAng = ang + (rnd() < 0.5 ? 0.78 : -0.78);
+            let sx = curX, sy = curY;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineWidth = lw * 0.6;
+            for (let b2 = 0; b2 < 14; b2++) {
+              sx += Math.cos(sideAng) * 7;
+              sy += Math.sin(sideAng) * 7;
+              ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(curX, curY);
+            ctx.lineWidth = lw;
+          }
+          lw = Math.max(0.6, lw * 0.975);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    const PARTICLES = 180 + Math.floor(rnd() * 220);
+    for (let p2 = 0; p2 < PARTICLES; p2++) {
+      const px = rnd() * w2, py = rnd() * h2, pr2 = 1 + rnd() * 3.5;
+      ctx.fillStyle = grad.sample(0.7 + rnd() * 0.3, 0.65 + rnd() * 0.35);
+      ctx.beginPath();
+      ctx.arc(px, py, pr2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (styleKey === "OCTOPUS_SUCKER_ARRAY") {
+    ctx.fillStyle = grad.sample(0.12, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const COLUMNS = 3 + Math.floor(rnd() * 4);
+    const COL_W = w2 / COLUMNS;
+    for (let c2 = 0; c2 < COLUMNS; c2++) {
+      const colCenterX = c2 * COL_W + COL_W * 0.5;
+      const tg2 = ctx.createLinearGradient(c2 * COL_W, 0, (c2 + 1) * COL_W, 0);
+      tg2.addColorStop(0, grad.sample(0.08, 0.85));
+      tg2.addColorStop(0.5, grad.sample(0.38, 0.72));
+      tg2.addColorStop(1, grad.sample(0.08, 0.85));
+      ctx.fillStyle = tg2;
+      ctx.fillRect(c2 * COL_W, 0, COL_W, h2);
+      const ROWS = 6 + Math.floor(rnd() * 6);
+      const ROW_H = h2 / ROWS;
+      for (let r2 = 0; r2 < ROWS; r2++) {
+        const sy = r2 * ROW_H + ROW_H * 0.5 + (rnd() - 0.5) * (ROW_H * 0.2);
+        const PAIRS = [colCenterX - COL_W * 0.22, colCenterX + COL_W * 0.22];
+        for (const sx of PAIRS) {
+          const sRadius = Math.min(COL_W * 0.24, ROW_H * 0.38) * (0.85 + rnd() * 0.3);
+          const rg2 = ctx.createRadialGradient(sx, sy, sRadius * 0.2, sx, sy, sRadius);
+          rg2.addColorStop(0, grad.sample(0.2, 0.95));
+          rg2.addColorStop(0.65, grad.sample(0.72, 0.9));
+          rg2.addColorStop(0.9, grad.sample(0.85, 0.95));
+          rg2.addColorStop(1, grad.sample(0.15, 0.95));
+          ctx.fillStyle = rg2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sRadius, 0, Math.PI * 2);
+          ctx.fill();
+          const RIDGES = 18 + Math.floor(rnd() * 16);
+          ctx.strokeStyle = grad.sample(0.12, 0.55);
+          ctx.lineWidth = 1.2;
+          for (let i2 = 0; i2 < RIDGES; i2++) {
+            const a2 = i2 / RIDGES * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(a2) * (sRadius * 0.36), sy + Math.sin(a2) * (sRadius * 0.36));
+            ctx.lineTo(sx + Math.cos(a2) * (sRadius * 0.88), sy + Math.sin(a2) * (sRadius * 0.88));
+            ctx.stroke();
+          }
+          ctx.fillStyle = "rgba(10, 10, 14, 0.95)";
+          ctx.beginPath();
+          ctx.arc(sx, sy, sRadius * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+          ctx.beginPath();
+          ctx.arc(sx - sRadius * 0.1, sy - sRadius * 0.1, sRadius * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  } else if (styleKey === "STRATIFIED_PAPERCUT_STEPS") {
+    ctx.fillStyle = grad.sample(0.04, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const LEVELS = 8 + Math.floor(rnd() * 16);
+    const SUN_ANG = (rnd() - 0.5) * 1.2 + Math.PI * 0.25;
+    const SHADOW_DIST = 8 + rnd() * 14;
+    const SOX = Math.cos(SUN_ANG) * SHADOW_DIST;
+    const SOY = Math.sin(SUN_ANG) * SHADOW_DIST;
+    for (let lv = 0; lv < LEVELS; lv++) {
+      const t2 = lv / LEVELS;
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetX = SOX;
+      ctx.shadowOffsetY = SOY;
+      ctx.fillStyle = grad.sample(0.15 + t2 * 0.8, 0.96);
+      ctx.beginPath();
+      const STEP_X = Math.max(16, Math.floor(w2 / 36));
+      ctx.moveTo(0, h2);
+      for (let px = 0; px <= w2; px += STEP_X) {
+        const nv = fields.sampleArr(fields.warp, px, h2 * (1 - t2), w2, h2);
+        const py = h2 * (1 - t2 * 0.85) + (nv - 0.5) * (h2 * 0.35);
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(w2, h2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = grad.sample(Math.min(1, 0.25 + t2 * 0.8), 0.75);
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else if (styleKey === "IRIDESCENT_DRAGON_SCALES") {
+    ctx.fillStyle = grad.sample(0.05, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const SCALE_W = (28 + rnd() * 45) * (1 / Math.sqrt(gridScale));
+    const SCALE_H = SCALE_W * (1.2 + rnd() * 0.5);
+    const COLS = Math.ceil(w2 / SCALE_W) + 2;
+    const ROWS = Math.ceil(h2 / (SCALE_H * 0.52)) + 2;
+    for (let r2 = 0; r2 < ROWS; r2++) {
+      const isStagger = r2 % 2 === 1;
+      const rowY = r2 * (SCALE_H * 0.52) - SCALE_H * 0.3;
+      for (let c2 = 0; c2 < COLS; c2++) {
+        const colX = c2 * SCALE_W + (isStagger ? SCALE_W * 0.5 : 0) - SCALE_W * 0.5;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.48)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+        const normY = Math.min(1, Math.max(0, rowY / h2));
+        const normX = Math.min(1, Math.max(0, colX / w2));
+        const sg2 = ctx.createLinearGradient(colX, rowY, colX + SCALE_W, rowY + SCALE_H);
+        sg2.addColorStop(0, grad.sample((normX * 0.5 + normY * 0.5) % 1, 0.95));
+        sg2.addColorStop(0.5, grad.sample((normX * 0.5 + normY * 0.5 + 0.25) % 1, 0.95));
+        sg2.addColorStop(1, grad.sample((normX * 0.5 + normY * 0.5 + 0.5) % 1, 0.95));
+        ctx.fillStyle = sg2;
+        ctx.beginPath();
+        ctx.moveTo(colX, rowY);
+        ctx.quadraticCurveTo(colX + SCALE_W * 0.5, rowY + SCALE_H * 0.3, colX + SCALE_W * 0.5, rowY + SCALE_H);
+        ctx.quadraticCurveTo(colX + SCALE_W * 0.5, rowY + SCALE_H * 0.3, colX + SCALE_W, rowY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        const RIBS = 7 + Math.floor(rnd() * 6);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 1;
+        for (let i2 = 1; i2 < RIBS; i2++) {
+          const fx = colX + i2 / RIBS * SCALE_W;
+          ctx.beginPath();
+          ctx.moveTo(fx, rowY);
+          ctx.lineTo(colX + SCALE_W * 0.5, rowY + SCALE_H);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(colX + SCALE_W * 0.5, rowY + SCALE_H * 0.15);
+        ctx.lineTo(colX + SCALE_W * 0.5, rowY + SCALE_H * 0.9);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  } else if (styleKey === "DESICCATION_MUD_CRACKS") {
+    const underG = ctx.createLinearGradient(0, 0, w2, h2);
+    underG.addColorStop(0, grad.sample(0.92, 1));
+    underG.addColorStop(0.5, grad.sample(0.75, 1));
+    underG.addColorStop(1, grad.sample(0.98, 1));
+    ctx.fillStyle = underG;
+    ctx.fillRect(0, 0, w2, h2);
+    const COLS = 8 + Math.floor(rnd() * 12);
+    const ROWS = 6 + Math.floor(rnd() * 9);
+    const CW = w2 / COLS, CH = h2 / ROWS;
+    const CRACK_GAP = 5 + rnd() * 10;
+    for (let r2 = 0; r2 < ROWS; r2++) {
+      for (let c2 = 0; c2 < COLS; c2++) {
+        const bx = c2 * CW + CRACK_GAP * 0.5;
+        const by = r2 * CH + CRACK_GAP * 0.5;
+        const bw = CW - CRACK_GAP;
+        const bh2 = CH - CRACK_GAP;
+        const pg2 = ctx.createRadialGradient(bx + bw * 0.5, by + bh2 * 0.5, Math.min(bw, bh2) * 0.15, bx + bw * 0.5, by + bh2 * 0.5, Math.max(bw, bh2) * 0.65);
+        pg2.addColorStop(0, grad.sample(0.35, 0.98));
+        pg2.addColorStop(0.7, grad.sample(0.18, 0.98));
+        pg2.addColorStop(1, grad.sample(0.06, 0.98));
+        ctx.fillStyle = pg2;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        const P0 = [bx + (rnd() - 0.5) * 8, by + (rnd() - 0.5) * 8];
+        const P1 = [bx + bw + (rnd() - 0.5) * 8, by + (rnd() - 0.5) * 8];
+        const P2 = [bx + bw + (rnd() - 0.5) * 8, by + bh2 + (rnd() - 0.5) * 8];
+        const P3 = [bx + (rnd() - 0.5) * 8, by + bh2 + (rnd() - 0.5) * 8];
+        ctx.moveTo(P0[0], P0[1]);
+        ctx.lineTo(P1[0], P1[1]);
+        ctx.lineTo(P2[0], P2[1]);
+        ctx.lineTo(P3[0], P3[1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        if (rnd() < 0.65) {
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(bx + bw * 0.5, by + bh2 * 0.5);
+          ctx.lineTo(P1[0], P1[1]);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  } else if (styleKey === "BURL_WOOD_CONTOUR") {
+    ctx.fillStyle = grad.sample(0.12, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const KNOTS = Array.from({ length: 3 + Math.floor(rnd() * 5) }, () => ({
+      x: w2 * (0.15 + rnd() * 0.7),
+      y: h2 * (0.15 + rnd() * 0.7),
+      swirl: 1.5 + rnd() * 3.5,
+      rad: 40 + rnd() * 120
+    }));
+    const RINGS = 80 + Math.floor(rnd() * 80);
+    ctx.lineCap = "round";
+    for (let r2 = 0; r2 < RINGS; r2++) {
+      const t2 = r2 / RINGS;
+      const isLatewood = r2 % 2 === 0;
+      ctx.strokeStyle = isLatewood ? grad.sample(0.08, 0.85) : grad.sample(0.45 + t2 * 0.45, 0.72);
+      ctx.lineWidth = isLatewood ? 1.4 : 2.8;
+      ctx.beginPath();
+      const STEPS = 90;
+      for (let s2 = 0; s2 <= STEPS; s2++) {
+        const ang = s2 / STEPS * Math.PI * 2;
+        let rad = t2 * Math.max(w2, h2) * 0.75;
+        for (const k2 of KNOTS) {
+          const dx = Math.cos(ang) * rad - (k2.x - w2 * 0.5);
+          const dy = Math.sin(ang) * rad - (k2.y - h2 * 0.5);
+          const dist = Math.hypot(dx, dy);
+          if (dist < k2.rad * 2) {
+            rad += Math.sin(dist * 0.08) * 16 * k2.swirl;
+          }
+        }
+        const px = w2 * 0.5 + Math.cos(ang) * rad;
+        const py = h2 * 0.5 + Math.sin(ang) * rad;
+        if (s2 === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    for (const k2 of KNOTS) {
+      const kg2 = ctx.createRadialGradient(k2.x, k2.y, 2, k2.x, k2.y, 22);
+      kg2.addColorStop(0, "rgba(10, 8, 6, 0.98)");
+      kg2.addColorStop(0.7, grad.sample(0.1, 0.9));
+      kg2.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = kg2;
+      ctx.beginPath();
+      ctx.arc(k2.x, k2.y, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (styleKey === "PCB_GOLD_TRACERY") {
+    ctx.fillStyle = grad.sample(0.03, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const POURS = 5 + Math.floor(rnd() * 8);
+    for (let p2 = 0; p2 < POURS; p2++) {
+      ctx.fillStyle = grad.sample(0.18, 0.45);
+      const px = rnd() * w2 * 0.8, py = rnd() * h2 * 0.8, pw = 80 + rnd() * 220, ph2 = 60 + rnd() * 180;
+      ctx.fillRect(px, py, pw, ph2);
+    }
+    const BUS_COUNT = 24 + Math.floor(rnd() * 30);
+    for (let b2 = 0; b2 < BUS_COUNT; b2++) {
+      let tx = rnd() * w2, ty = rnd() * h2;
+      const isHorizFirst = rnd() < 0.5;
+      const segs = 3 + Math.floor(rnd() * 5);
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+      ctx.lineWidth = 7;
+      ctx.lineCap = "square";
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      let curX = tx, curY = ty;
+      const PATH = [[curX, curY]];
+      for (let s2 = 0; s2 < segs; s2++) {
+        const len = (30 + rnd() * 90) * (1 / Math.sqrt(gridScale));
+        const dir = s2 % 2 === 0 ? isHorizFirst : !isHorizFirst;
+        if (dir) {
+          curX += (rnd() < 0.5 ? 1 : -1) * len;
+        } else {
+          curY += (rnd() < 0.5 ? 1 : -1) * len;
+        }
+        if (rnd() < 0.7) {
+          const cLen = 14;
+          curX += (rnd() < 0.5 ? 1 : -1) * cLen;
+          curY += (rnd() < 0.5 ? 1 : -1) * cLen;
+        }
+        PATH.push([curX, curY]);
+        ctx.lineTo(curX, curY);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = grad.sample(0.85 + b2 % 3 * 0.05, 0.95);
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.restore();
+      for (const pt2 of PATH) {
+        if (rnd() < 0.35) {
+          ctx.fillStyle = grad.sample(0.95, 1);
+          ctx.beginPath();
+          ctx.arc(pt2[0], pt2[1], 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#000000";
+          ctx.beginPath();
+          ctx.arc(pt2[0], pt2[1], 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.font = "bold 9px 'Fira Code', Consolas, monospace";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    for (let k2 = 0; k2 < 18; k2++) {
+      const label = ["C" + (k2 + 12), "R" + (k2 + 40), "U" + (k2 + 1), "TP" + k2, "GND"][k2 % 5];
+      ctx.fillText(label, rnd() * (w2 - 60), rnd() * (h2 - 20));
+    }
+  } else if (styleKey === "SCIFI_GREEBLE_PANEL") {
+    ctx.fillStyle = grad.sample(0.08, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const COLS = 2 + Math.floor(rnd() * 2), ROWS = 2 + Math.floor(rnd() * 2);
+    const PW = w2 / COLS, PH = h2 / ROWS;
+    for (let r2 = 0; r2 < ROWS; r2++) {
+      for (let c2 = 0; c2 < COLS; c2++) {
+        const px = c2 * PW + 10, py = r2 * PH + 10, pw = PW - 20, ph2 = PH - 20;
+        const pg2 = ctx.createLinearGradient(px, py, px + pw, py + ph2);
+        pg2.addColorStop(0, grad.sample(0.42, 0.95));
+        pg2.addColorStop(1, grad.sample(0.22, 0.95));
+        ctx.fillStyle = pg2;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(px, py, pw, ph2, 14);
+        else ctx.rect(px, py, pw, ph2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pw, ph2);
+        for (const [bx, by] of [[px + 14, py + 14], [px + pw - 14, py + 14], [px + pw - 14, py + ph2 - 14], [px + 14, py + ph2 - 14]]) {
+          ctx.fillStyle = "rgba(10, 10, 15, 0.85)";
+          ctx.beginPath();
+          ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+          ctx.beginPath();
+          ctx.arc(bx - 1, by - 1, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (rnd() < 0.65) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+          const LOUVRES = 5 + Math.floor(rnd() * 8);
+          const lx = px + 24, ly = py + 30, lw = pw * 0.4, lh2 = 3;
+          for (let l2 = 0; l2 < LOUVRES; l2++) {
+            ctx.fillRect(lx, ly + l2 * 7, lw, lh2);
+          }
+        }
+      }
+    }
+    const CABLES = 4 + Math.floor(rnd() * 6);
+    ctx.lineCap = "round";
+    for (let cb = 0; cb < CABLES; cb++) {
+      ctx.strokeStyle = grad.sample(0.85, 0.85);
+      ctx.lineWidth = 5 + rnd() * 6;
+      ctx.beginPath();
+      let cx = rnd() * w2 * 0.3, cy = 0;
+      ctx.moveTo(cx, cy);
+      for (let st2 = 0; st2 < 6; st2++) {
+        cx += (rnd() - 0.5) * 60;
+        cy += h2 / 6;
+        ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  } else if (styleKey === "BRUTALIST_CONCRETE_RELIEF") {
+    ctx.fillStyle = grad.sample(0.12, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const COLS = 8 + Math.floor(rnd() * 8);
+    const ROWS = 6 + Math.floor(rnd() * 6);
+    const TW = w2 / COLS, TH = h2 / ROWS;
+    for (let r2 = 0; r2 < ROWS; r2++) {
+      for (let c2 = 0; c2 < COLS; c2++) {
+        const tx = c2 * TW, ty = r2 * TH;
+        const apexX = tx + TW * (0.35 + rnd() * 0.3);
+        const apexY = ty + TH * (0.35 + rnd() * 0.3);
+        ctx.fillStyle = grad.sample(0.75, 0.95);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + TW, ty);
+        ctx.lineTo(apexX, apexY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = grad.sample(0.55, 0.95);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx, ty + TH);
+        ctx.lineTo(apexX, apexY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = grad.sample(0.32, 0.95);
+        ctx.beginPath();
+        ctx.moveTo(tx + TW, ty);
+        ctx.lineTo(tx + TW, ty + TH);
+        ctx.lineTo(apexX, apexY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = grad.sample(0.14, 0.95);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty + TH);
+        ctx.lineTo(tx + TW, ty + TH);
+        ctx.lineTo(apexX, apexY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(apexX, apexY);
+        ctx.moveTo(tx + TW, ty);
+        ctx.lineTo(apexX, apexY);
+        ctx.moveTo(tx + TW, ty + TH);
+        ctx.lineTo(apexX, apexY);
+        ctx.moveTo(tx, ty + TH);
+        ctx.lineTo(apexX, apexY);
+        ctx.stroke();
+      }
+    }
+  } else if (styleKey === "DAMASCENE_FILIGREE_RELIEF") {
+    ctx.fillStyle = grad.sample(0.06, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    ctx.strokeStyle = grad.sample(0.25, 0.22);
+    ctx.lineWidth = 1;
+    for (let d2 = -h2; d2 < w2 + h2; d2 += 16) {
+      ctx.beginPath();
+      ctx.moveTo(d2, 0);
+      ctx.lineTo(d2 + h2, h2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(d2, h2);
+      ctx.lineTo(d2 + h2, 0);
+      ctx.stroke();
+    }
+    const SPIRALS = 4 + Math.floor(rnd() * 5);
+    for (let sp = 0; sp < SPIRALS; sp++) {
+      const cx = w2 * (0.15 + rnd() * 0.7), cy = h2 * (0.15 + rnd() * 0.7);
+      const maxR = Math.min(w2, h2) * (0.18 + rnd() * 0.28);
+      const dir = rnd() < 0.5 ? 1 : -1;
+      ctx.save();
+      ctx.translate(cx, cy);
+      const TURNS = 3.5;
+      const STEPS = 140;
+      ctx.lineCap = "round";
+      for (let i2 = 0; i2 < STEPS; i2++) {
+        const theta = i2 / STEPS * TURNS * Math.PI * 2 * dir;
+        const r2 = i2 / STEPS * maxR;
+        const px = Math.cos(theta) * r2, py = Math.sin(theta) * r2;
+        if (i2 % 6 === 0 && i2 > 12) {
+          const lobeLen = 14 + i2 / STEPS * 36;
+          const lobeAng = theta + dir * 0.9;
+          const lx = px + Math.cos(lobeAng) * lobeLen;
+          const ly = py + Math.sin(lobeAng) * lobeLen;
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.quadraticCurveTo((px + lx) * 0.5 + 8, (py + ly) * 0.5 + 8, lx, ly);
+          ctx.stroke();
+          ctx.strokeStyle = grad.sample(0.85, 0.95);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.quadraticCurveTo((px + lx) * 0.5 - 2, (py + ly) * 0.5 - 2, lx, ly);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  } else if (styleKey === "FLUTED_REEDED_GLASS") {
+    ctx.fillStyle = grad.sample(0.1, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const COLS = 3 + Math.floor(rnd() * 3);
+    const ROWS = 2 + Math.floor(rnd() * 3);
+    const BW = w2 / COLS, BH = h2 / ROWS;
+    for (let r2 = 0; r2 < ROWS; r2++) {
+      for (let c2 = 0; c2 < COLS; c2++) {
+        const bx = c2 * BW, by = r2 * BH;
+        const PATTERN_TYPE = (r2 + c2) % 3;
+        if (PATTERN_TYPE === 0) {
+          const RIBS = 10 + Math.floor(rnd() * 8);
+          const RW = (BW - 8) / RIBS;
+          for (let i2 = 0; i2 < RIBS; i2++) {
+            const rx = bx + 4 + i2 * RW;
+            const rg2 = ctx.createLinearGradient(rx, by, rx + RW, by);
+            rg2.addColorStop(0, grad.sample(0.18, 0.9));
+            rg2.addColorStop(0.3, grad.sample(0.85, 0.95));
+            rg2.addColorStop(0.65, grad.sample(0.55, 0.85));
+            rg2.addColorStop(1, grad.sample(0.12, 0.9));
+            ctx.fillStyle = rg2;
+            ctx.fillRect(rx, by + 4, RW, BH - 8);
+          }
+        } else if (PATTERN_TYPE === 1) {
+          const DW = 18;
+          for (let dy = by + 4; dy < by + BH - 18; dy += DW) {
+            for (let dx = bx + 4; dx < bx + BW - 18; dx += DW) {
+              ctx.fillStyle = grad.sample(0.85, 0.9);
+              ctx.beginPath();
+              ctx.moveTo(dx, dy);
+              ctx.lineTo(dx + DW * 0.5, dy + DW * 0.5);
+              ctx.lineTo(dx + DW, dy);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = grad.sample(0.2, 0.9);
+              ctx.beginPath();
+              ctx.moveTo(dx, dy + DW);
+              ctx.lineTo(dx + DW * 0.5, dy + DW * 0.5);
+              ctx.lineTo(dx + DW, dy + DW);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+        } else {
+          for (let y2 = by + 4; y2 < by + BH - 4; y2 += 8) {
+            const nv = fields.nlib.fbm(y2 * 0.02 + fields.ox, fields.oy, 2);
+            ctx.fillStyle = grad.sample(nv, 0.65);
+            ctx.fillRect(bx + 4, y2, BW - 8, 5);
+          }
+        }
+        ctx.strokeStyle = "rgba(180, 190, 200, 0.85)";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(bx, by, BW, BH);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx + 3, by + 3, BW - 6, BH - 6);
+      }
+    }
+  } else if (styleKey === "DIAMOND_PRISM_FACETS") {
+    ctx.fillStyle = grad.sample(0.05, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const POINTS = [];
+    const COUNT = 35 + Math.floor(rnd() * 35);
+    const cx = w2 * 0.5, cy = h2 * 0.5;
+    POINTS.push([cx, cy]);
+    for (let i2 = 0; i2 < COUNT; i2++) {
+      POINTS.push([rnd() * w2, rnd() * h2]);
+    }
+    for (let i2 = 1; i2 < POINTS.length - 1; i2++) {
+      const p1 = POINTS[i2], p2 = POINTS[i2 + 1];
+      const fg2 = ctx.createLinearGradient(cx, cy, (p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5);
+      fg2.addColorStop(0, grad.sample(0.95, 0.92));
+      fg2.addColorStop(0.6, grad.sample(i2 / COUNT % 1, 0.82));
+      fg2.addColorStop(1, grad.sample(0.12, 0.95));
+      ctx.fillStyle = fg2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.closePath();
+      ctx.fill();
+      const DISP = 3.5;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 40, 80, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(p1[0] + DISP, p1[1]);
+      ctx.lineTo(p2[0] + DISP, p2[1]);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(p1[0] - DISP, p1[1]);
+      ctx.lineTo(p2[0] - DISP, p2[1]);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    }
+    for (let s2 = 0; s2 < 12; s2++) {
+      const pt2 = POINTS[s2 % POINTS.length];
+      const flareLen = 14 + rnd() * 24;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pt2[0] - flareLen, pt2[1]);
+      ctx.lineTo(pt2[0] + flareLen, pt2[1]);
+      ctx.moveTo(pt2[0], pt2[1] - flareLen);
+      ctx.lineTo(pt2[0], pt2[1] + flareLen);
+      ctx.stroke();
+    }
+  } else if (styleKey === "IRIDESCENT_OIL_SLICK") {
+    const pw = 420, ph2 = 294;
+    const off = document.createElement("canvas");
+    off.width = pw;
+    off.height = ph2;
+    const octx = off.getContext("2d");
+    const img = octx.createImageData(pw, ph2);
+    for (let y2 = 0; y2 < ph2; y2++) {
+      for (let x2 = 0; x2 < pw; x2++) {
+        const nx = x2 / pw * 3.5 + fields.ox;
+        const ny = y2 / ph2 * 3.5 + fields.oy;
+        const curl = fields.nlib.curl(nx, ny);
+        const nv = fields.nlib.fbm(nx + curl[0] * 1.8, ny + curl[1] * 1.8, 3);
+        const phi = nv * 4.2 + x2 / pw * 2;
+        const cr2 = Math.floor(Math.pow(Math.cos(Math.PI * 2 * phi), 2) * 255);
+        const cg2 = Math.floor(Math.pow(Math.cos(Math.PI * 2 * (phi - 0.33)), 2) * 255);
+        const cb = Math.floor(Math.pow(Math.cos(Math.PI * 2 * (phi - 0.66)), 2) * 255);
+        const idx = (y2 * pw + x2) * 4;
+        img.data[idx] = cr2;
+        img.data[idx + 1] = cg2;
+        img.data[idx + 2] = cb;
+        img.data[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, 0, 0, w2, h2);
+  } else if (styleKey === "WATER_CAUSTIC_RIPPLES") {
+    ctx.fillStyle = grad.sample(0.08, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const DROPS = Array.from({ length: 4 + Math.floor(rnd() * 5) }, () => ({
+      x: w2 * (0.15 + rnd() * 0.7),
+      y: h2 * (0.15 + rnd() * 0.7),
+      maxR: 60 + rnd() * 180
+    }));
+    for (const d2 of DROPS) {
+      const RINGS = 8 + Math.floor(rnd() * 8);
+      for (let r2 = 1; r2 <= RINGS; r2++) {
+        const rad = r2 / RINGS * d2.maxR;
+        const alpha = (1 - r2 / RINGS) * 0.55;
+        ctx.strokeStyle = grad.sample(0.7 + r2 / RINGS * 0.3, alpha);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(d2.x, d2.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.save();
+    ctx.shadowColor = "rgba(255, 255, 255, 0.85)";
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = grad.sample(0.92, 0.85);
+    ctx.lineWidth = 2.4;
+    const WEBS = 24 + Math.floor(rnd() * 20);
+    for (let i2 = 0; i2 < WEBS; i2++) {
+      let wx = rnd() * w2, wy = rnd() * h2;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      for (let st2 = 0; st2 < 18; st2++) {
+        const [cx, cy] = fields.nlib.curl(wx * 5e-3 + fields.ox, wy * 5e-3 + fields.oy);
+        wx += cx * 22;
+        wy += cy * 22;
+        ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (styleKey === "MACRO_IRIS_TRABECULAE") {
+    ctx.fillStyle = grad.sample(0.02, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const cx = w2 * (0.35 + rnd() * 0.3);
+    const cy = h2 * (0.35 + rnd() * 0.3);
+    const pupilR = Math.min(w2, h2) * (0.12 + rnd() * 0.08);
+    const irisR = Math.min(w2, h2) * (0.42 + rnd() * 0.18);
+    const FIBERS = 320 + Math.floor(rnd() * 240);
+    ctx.lineCap = "round";
+    for (let i2 = 0; i2 < FIBERS; i2++) {
+      const a2 = i2 / FIBERS * Math.PI * 2;
+      ctx.strokeStyle = grad.sample((i2 / FIBERS + 0.3) % 1, 0.85);
+      ctx.lineWidth = 1 + rnd() * 1.8;
+      ctx.beginPath();
+      let r2 = pupilR;
+      let curA = a2;
+      ctx.moveTo(cx + Math.cos(curA) * r2, cy + Math.sin(curA) * r2);
+      while (r2 < irisR) {
+        r2 += 6 + rnd() * 8;
+        curA += (rnd() - 0.5) * 0.035;
+        ctx.lineTo(cx + Math.cos(curA) * r2, cy + Math.sin(curA) * r2);
+      }
+      ctx.stroke();
+    }
+    const FURROWS = 5 + Math.floor(rnd() * 6);
+    for (let f2 = 0; f2 < FURROWS; f2++) {
+      const fr2 = pupilR + f2 / FURROWS * (irisR - pupilR);
+      ctx.strokeStyle = grad.sample(0.9, 0.45);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, fr2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#020204";
+    ctx.beginPath();
+    ctx.arc(cx, cy, pupilR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath();
+    ctx.arc(cx - pupilR * 0.4, cy - pupilR * 0.4, pupilR * 0.15, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (styleKey === "CHLADNI_NODAL_CYMATICS") {
+    ctx.fillStyle = grad.sample(0.04, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const pw = 420, ph2 = 294;
+    const off = document.createElement("canvas");
+    off.width = pw;
+    off.height = ph2;
+    const octx = off.getContext("2d");
+    const img = octx.createImageData(pw, ph2);
+    const m2 = 3 + Math.floor(rnd() * 5);
+    const n2 = 2 + Math.floor(rnd() * 5);
+    for (let y2 = 0; y2 < ph2; y2++) {
+      for (let x2 = 0; x2 < pw; x2++) {
+        const nx = (x2 / pw - 0.5) * 2;
+        const ny = (y2 / ph2 - 0.5) * 2;
+        const wVal = Math.sin(n2 * Math.PI * nx) * Math.sin(m2 * Math.PI * ny) - Math.sin(m2 * Math.PI * nx) * Math.sin(n2 * Math.PI * ny);
+        const isNodal = Math.abs(wVal) < 0.18;
+        const [cr2, cg2, cb] = isNodal ? grad.sampleRgb(0.95) : grad.sampleRgb(Math.abs(wVal) * 0.4);
+        const idx = (y2 * pw + x2) * 4;
+        img.data[idx] = cr2;
+        img.data[idx + 1] = cg2;
+        img.data[idx + 2] = cb;
+        img.data[idx + 3] = isNodal ? 255 : 180;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, 0, 0, w2, h2);
+  } else if (styleKey === "WARP_LIGHT_CONVERGENCE") {
+    ctx.fillStyle = grad.sample(0.02, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const cx = w2 * (0.35 + rnd() * 0.3);
+    const cy = h2 * (0.35 + rnd() * 0.3);
+    const rg2 = ctx.createRadialGradient(cx, cy, 2, cx, cy, Math.max(w2, h2) * 0.65);
+    rg2.addColorStop(0, "rgba(255, 255, 255, 1)");
+    rg2.addColorStop(0.12, grad.sample(0.95, 0.85));
+    rg2.addColorStop(0.45, grad.sample(0.55, 0.35));
+    rg2.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = rg2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(w2, h2) * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    const RAYS = 120 + Math.floor(rnd() * 140);
+    for (let r2 = 0; r2 < RAYS; r2++) {
+      const a2 = r2 / RAYS * Math.PI * 2 + (rnd() - 0.5) * 0.05;
+      const r1 = 12 + rnd() * 40;
+      const r22 = r1 + 80 + rnd() * (Math.max(w2, h2) * 0.7);
+      ctx.strokeStyle = grad.sample((r2 / RAYS + rnd() * 0.2) % 1, 0.75);
+      ctx.lineWidth = 1 + rnd() * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a2) * r1, cy + Math.sin(a2) * r1);
+      ctx.lineTo(cx + Math.cos(a2) * r22, cy + Math.sin(a2) * r22);
+      ctx.stroke();
+    }
+  } else if (styleKey === "SHATTERED_SCREEN_GLITCH") {
+    ctx.fillStyle = grad.sample(0.04, 1);
+    ctx.fillRect(0, 0, w2, h2);
+    const ix = w2 * (0.2 + rnd() * 0.6);
+    const iy = h2 * (0.2 + rnd() * 0.6);
+    const BANDS = 18 + Math.floor(rnd() * 24);
+    for (let b2 = 0; b2 < BANDS; b2++) {
+      const bx = Math.max(0, Math.min(w2 - 6, ix + (rnd() - 0.5) * w2 * 0.5));
+      const bw = 2 + Math.floor(rnd() * 5);
+      ctx.fillStyle = ["rgba(255, 30, 60, 0.85)", "rgba(30, 255, 120, 0.85)", "rgba(30, 120, 255, 0.85)"][b2 % 3];
+      ctx.fillRect(bx, 0, bw, h2);
+    }
+    const CRACKS = 18 + Math.floor(rnd() * 24);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.lineWidth = 1.8;
+    for (let c2 = 0; c2 < CRACKS; c2++) {
+      let curX = ix, curY = iy;
+      let a2 = c2 / CRACKS * Math.PI * 2 + (rnd() - 0.5) * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(curX, curY);
+      const SEGS = 12 + Math.floor(rnd() * 16);
+      for (let s2 = 0; s2 < SEGS; s2++) {
+        curX += Math.cos(a2) * (18 + rnd() * 32);
+        curY += Math.sin(a2) * (18 + rnd() * 32);
+        a2 += (rnd() - 0.5) * 0.35;
+        ctx.lineTo(curX, curY);
+      }
+      ctx.stroke();
+    }
+    const RINGS = 5 + Math.floor(rnd() * 7);
+    for (let r2 = 1; r2 <= RINGS; r2++) {
+      const ringR = r2 * 38;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      const SIDES = 12;
+      for (let s2 = 0; s2 <= SIDES; s2++) {
+        const a2 = s2 / SIDES * Math.PI * 2;
+        const px = ix + Math.cos(a2) * (ringR + (rnd() - 0.5) * 14);
+        const py = iy + Math.sin(a2) * (ringR + (rnd() - 0.5) * 14);
+        if (s2 === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  } else if (styleKey === "RISOGRAPH_GRAIN_SWIRL") {
+    const pw = 360, ph2 = 260;
+    const off = document.createElement("canvas");
+    off.width = pw;
+    off.height = ph2;
+    const octx = off.getContext("2d");
+    const img = octx.createImageData(pw, ph2);
+    for (let y2 = 0; y2 < ph2; y2++) {
+      for (let x2 = 0; x2 < pw; x2++) {
+        const nx = (x2 / pw - 0.5) * 3 + fields.ox;
+        const ny = (y2 / ph2 - 0.5) * 3 + fields.oy;
+        const d2 = Math.hypot(nx, ny);
+        const ang = Math.atan2(ny, nx);
+        const val = Math.sin(d2 * 2.8 - ang * 2.2 + fields.nlib.fbm(nx, ny, 2) * 2.5) * 0.5 + 0.5;
+        const bayerThresh = fields.nlib.bayer(x2, y2);
+        const dithered = val > bayerThresh ? Math.min(1, val + 0.25) : val * 0.45;
+        const [cr2, cg2, cb] = grad.sampleRgb(dithered);
+        const idx = (y2 * pw + x2) * 4;
+        img.data[idx] = cr2;
+        img.data[idx + 1] = cg2;
+        img.data[idx + 2] = cb;
+        img.data[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, w2, h2);
   }
 }
 function hashStrCompat(s2) {
@@ -37435,7 +41144,7 @@ function convertCanvasLuminanceToAlphaMask(sourceCanvas, hardCutoff, invertMask)
   MASK_CTX.putImageData(IMG, 0, 0);
 }
 function drawElementalSurfaceOverlay(ctx, width, height, elementName, seed, fields, grad) {
-  const rnd = createPrng(seed ^ hashStrCompat(`OVERLAY_${elementName}`));
+  const rnd = createPrng(seed, hashStrCompat(`OVERLAY_${elementName}`));
   ctx.save();
   if (elementName === "FIRE") {
     const VIGNETTE = ctx.createRadialGradient(width * 0.5, height * 0.5, Math.min(width, height) * 0.28, width * 0.5, height * 0.5, Math.max(width, height) * 0.78);
@@ -37543,71 +41252,77 @@ function renderBackgroundArtwork(width, height, seedHash, theme, options = {}) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  const rnd = createPrng(seedHash ^ 668265261);
+  const rnd = createPrng(seedHash, 0x27D4EB2Dn);
   const isDark = theme.IS_DARK_THEME;
   const grad = buildMultiStopGradient(seedHash, isDark, theme);
   const fields = computeScalarFields(480, 340, seedHash);
   ctx.fillStyle = theme.PAPER_BACKGROUND;
   ctx.fillRect(0, 0, width, height);
-  if (SETTINGS.HYPER_VIVID) {
-    const ADD_STARFIELD_UNDERLAY = theme.MASTER_ELEMENT === "COSMIC" ? rnd() < 0.72 : rnd() < 0.28;
-    if (ADD_STARFIELD_UNDERLAY) {
-      drawVfxStyleLayer(ctx, width, height, "COSMIC_PLANETARY_FIELD", seedHash ^ 289699737, fields, grad, isDark, {
-        frames: options.maxFrames,
-        taskText: options.taskText
-      });
-    }
-  }
-  const pool = SETTINGS.HYPER_VIVID ? [...SEEDS.STAMP_ART_COMPONENTS.ART_STYLES] : rnd() < 0.62 ? [...SEEDS.STAMP_ART_COMPONENTS.CALM_ART_STYLES] : [...SEEDS.STAMP_ART_COMPONENTS.ART_STYLES];
-  for (let i2 = pool.length - 1; i2 > 0; i2--) {
-    const j2 = Math.floor(rnd() * (i2 + 1));
-    [pool[i2], pool[j2]] = [pool[j2], pool[i2]];
-  }
-  const roll = rnd();
-  let layerCount = 1;
   const mix = getVisualMixProfile(seedHash);
   if (mix.MODE === "HYPER_VIVID") {
-    const ADD_STARFIELD_UNDERLAY = theme.MASTER_ELEMENT === "COSMIC" ? rnd() < 0.72 : rnd() < 0.28;
-    if (ADD_STARFIELD_UNDERLAY) {
-      drawVfxStyleLayer(ctx, width, height, "COSMIC_PLANETARY_FIELD", seedHash ^ 289699737, fields, grad, isDark, {
+    let STARFIELD_CHANCE = 0.28;
+    if (theme.MASTER_ELEMENT === "COSMIC") {
+      STARFIELD_CHANCE = 0.72;
+    }
+    if (rnd() < STARFIELD_CHANCE) {
+      drawVfxStyleLayer(ctx, width, height, "COSMIC_PLANETARY_FIELD", BigInt(seedHash) ^ 0x11447799n, fields, grad, isDark, {
         frames: options.maxFrames,
         taskText: options.taskText
       });
     }
   }
-  const shuffleCopy = (arr) => {
-    const copy = [...arr];
-    for (let i2 = copy.length - 1; i2 > 0; i2--) {
-      const j2 = Math.floor(rnd() * (i2 + 1));
-      [copy[i2], copy[j2]] = [copy[j2], copy[i2]];
-    }
-    return copy;
-  };
-  const calmPool = shuffleCopy(SEEDS.STAMP_ART_COMPONENTS.CALM_ART_STYLES);
-  const hyperPool = shuffleCopy(SEEDS.STAMP_ART_COMPONENTS.ART_STYLES);
-  const mixedHyperPool = shuffleCopy(
-    SEEDS.STAMP_ART_COMPONENTS.ART_STYLES.filter((s2) => s2 !== "OPART_CHECKER_WARP" && s2 !== "FIRE_MOIRE")
-  );
   let chosen = [];
-  if (mix.BG_STYLE === "CALM") {
-    chosen = [rnd() < 0.7 ? calmPool[0] : hyperPool[0]];
-  } else if (mix.BG_STYLE === "HYBRID") {
-    const calmBase = calmPool.find((s2) => s2 !== "CALM_SOLID_PAPER") || calmPool[0];
-    chosen = [calmBase, mixedHyperPool[0]];
-  } else if (mix.MODE === "MIXED") {
-    const count = rnd() < 0.55 ? 1 : 2;
-    chosen = mixedHyperPool.slice(0, count);
+  if (Array.isArray(options.activeStyles) && options.activeStyles.length > 0) {
+    chosen = [...options.activeStyles];
   } else {
-    const roll2 = rnd();
-    let layerCount2 = 1;
-    if (roll2 > 0.99) layerCount2 = 7;
-    else if (roll2 > 0.94) layerCount2 = 6;
-    else if (roll2 > 0.85) layerCount2 = 5;
-    else if (roll2 > 0.75) layerCount2 = 4;
-    else if (roll2 > 0.65) layerCount2 = 3;
-    else if (roll2 > 0.38) layerCount2 = 2;
-    chosen = hyperPool.slice(0, layerCount2);
-    if (options.forceIncludeHalftone && !chosen.includes("HALFTONE_MATRIX")) chosen.push("HALFTONE_MATRIX");
+    const STYLE_PICK_PRNG = createPrng(seedHash, 0x5A17D39Bn);
+    const shuffleStylePool = (SOURCE_ARRAY) => {
+      const COPIED_ARRAY = [...SOURCE_ARRAY];
+      for (let INDEX = COPIED_ARRAY.length - 1; INDEX > 0; INDEX--) {
+        const SWAP_INDEX = Math.floor(STYLE_PICK_PRNG() * (INDEX + 1));
+        const TEMP_ITEM = COPIED_ARRAY[INDEX];
+        COPIED_ARRAY[INDEX] = COPIED_ARRAY[SWAP_INDEX];
+        COPIED_ARRAY[SWAP_INDEX] = TEMP_ITEM;
+      }
+      return COPIED_ARRAY;
+    };
+    const calmPool = shuffleStylePool(SEEDS.STAMP_ART_COMPONENTS.CALM_ART_STYLES);
+    const hyperPool = shuffleStylePool(SEEDS.STAMP_ART_COMPONENTS.ART_STYLES);
+    const mixedHyperPool = shuffleStylePool(
+      SEEDS.STAMP_ART_COMPONENTS.ART_STYLES.filter((s2) => s2 !== "OPART_CHECKER_WARP" && s2 !== "FIRE_MOIRE")
+    );
+    if (mix.BG_STYLE === "CALM") {
+      if (STYLE_PICK_PRNG() < 0.7) {
+        chosen = [calmPool[0]];
+      } else {
+        chosen = [hyperPool[0]];
+      }
+    } else if (mix.BG_STYLE === "HYBRID") {
+      let calmBase = calmPool.find((s2) => s2 !== "CALM_SOLID_PAPER");
+      if (!calmBase) {
+        calmBase = calmPool[0];
+      }
+      chosen = [calmBase, mixedHyperPool[0]];
+    } else if (mix.MODE === "MIXED") {
+      let count = 2;
+      if (STYLE_PICK_PRNG() < 0.55) {
+        count = 1;
+      }
+      chosen = mixedHyperPool.slice(0, count);
+    } else {
+      const roll = STYLE_PICK_PRNG();
+      let layerCount = 1;
+      if (roll > 0.99) layerCount = 7;
+      else if (roll > 0.94) layerCount = 6;
+      else if (roll > 0.85) layerCount = 5;
+      else if (roll > 0.75) layerCount = 4;
+      else if (roll > 0.65) layerCount = 3;
+      else if (roll > 0.38) layerCount = 2;
+      chosen = hyperPool.slice(0, layerCount);
+    }
+  }
+  if (options.forceIncludeHalftone && !chosen.includes("HALFTONE_MATRIX")) {
+    chosen.push("HALFTONE_MATRIX");
   }
   for (let i2 = 0; i2 < chosen.length; i2++) {
     const lc2 = document.createElement("canvas");
@@ -37615,7 +41330,7 @@ function renderBackgroundArtwork(width, height, seedHash, theme, options = {}) {
     lc2.height = height;
     const lctx = lc2.getContext("2d");
     const forceCalmLayer = mix.BG_STYLE === "CALM" || mix.BG_STYLE === "HYBRID" && i2 === 0;
-    drawVfxStyleLayer(lctx, width, height, chosen[i2], seedHash + i2 * 7919, fields, grad, isDark, {
+    drawVfxStyleLayer(lctx, width, height, chosen[i2], BigInt(seedHash) + BigInt(i2 * 7919), fields, grad, isDark, {
       frames: options.maxFrames,
       taskText: options.taskText,
       forceCalm: forceCalmLayer
@@ -37626,8 +41341,8 @@ function renderBackgroundArtwork(width, height, seedHash, theme, options = {}) {
       maskC.height = height;
       const mctx = maskC.getContext("2d");
       const maskStyle = SEEDS.STAMP_ART_COMPONENTS.ART_STYLES[Math.floor(rnd() * SEEDS.STAMP_ART_COMPONENTS.ART_STYLES.length)];
-      const maskGrad = buildMultiStopGradient(seedHash ^ i2 * 19937, true);
-      drawVfxStyleLayer(mctx, width, height, maskStyle, seedHash ^ i2 * 31337, fields, maskGrad, true, {
+      const maskGrad = buildMultiStopGradient(BigInt(seedHash) ^ BigInt(i2 * 19937), true);
+      drawVfxStyleLayer(mctx, width, height, maskStyle, BigInt(seedHash) ^ BigInt(i2 * 31337), fields, maskGrad, true, {
         frames: options.maxFrames,
         taskText: options.taskText
       });
@@ -37647,7 +41362,11 @@ function renderBackgroundArtwork(width, height, seedHash, theme, options = {}) {
       else if (BLEND_ROLL < 0.85) BLEND_MODE = "hard-light";
       else BLEND_MODE = "exclusion";
     } else if (mix.MODE === "MIXED" && i2 > 0) {
-      BLEND_MODE = rnd() < 0.55 ? "source-over" : "soft-light";
+      if (rnd() < 0.55) {
+        BLEND_MODE = "source-over";
+      } else {
+        BLEND_MODE = "soft-light";
+      }
       LAYER_ALPHA = 0.58 + rnd() * 0.24;
     }
     ctx.save();
@@ -37682,10 +41401,130 @@ function renderBackgroundArtwork(width, height, seedHash, theme, options = {}) {
   }
   return { canvas, layerCount: chosen.length, activeStyles: chosen };
 }
-function encodeWavBytes(samples, sampleRate = 44100) {
-  const len = samples.length * 2, buf = new ArrayBuffer(44 + len), v2 = new DataView(buf);
-  const w2 = (o2, s2) => {
-    for (let i2 = 0; i2 < s2.length; i2++) v2.setUint8(o2 + i2, s2.charCodeAt(i2));
+var AE_TAU = Math.PI * 2;
+var AE_MAX_INSTRUMENTS = 30;
+var AE_ROOT_HZ = 55;
+var AE_C2_HZ = 65.40639132514966;
+var AE_CTRL = 32;
+var AE_BPM_MIN = 78;
+var AE_BPM_MAX = 148;
+var AE_FAMILIES = ["saw", "brass", "vowel", "pluck", "pwm", "organ", "mallet", "flute", "reed"];
+var AE_VOWELS = [[800, 1150, 2900], [400, 1600, 2700], [350, 1700, 2700], [450, 800, 2830], [325, 700, 2530]];
+var AE_LFO_N = 4096;
+var AE_LFO_TAB = function() {
+  const t2 = new Float32Array(AE_LFO_N + 1);
+  for (let i2 = 0; i2 <= AE_LFO_N; i2++) t2[i2] = Math.sin(AE_TAU * i2 / AE_LFO_N);
+  return t2;
+}();
+var AE_SONG_SCALES_BRIGHT = [
+  { n: "JUST_MAJ", r: [1, 1.125, 1.25, 1.3333, 1.5, 1.6667, 1.875, 2] },
+  { n: "LYDIAN_7", r: [1, 1.125, 1.25, 1.4142, 1.5, 1.6667, 1.875, 2] },
+  { n: "MIXOLYDIAN", r: [1, 1.125, 1.25, 1.3333, 1.5, 1.6667, 1.75, 2] },
+  { n: "MAJOR_PENTA", r: [1, 1.125, 1.25, 1.5, 1.6667, 2] },
+  { n: "RYUKYU_PENTA", r: [1, 1.125, 1.25, 1.5, 1.875, 2] },
+  { n: "LYDIAN_PENTA", r: [1, 1.125, 1.25, 1.4142, 1.5, 2] },
+  { n: "MAJOR_BLUES", r: [1, 1.125, 1.2, 1.25, 1.5, 1.6667, 2] },
+  { n: "MAJOR_HEXATONIC", r: [1, 1.125, 1.25, 1.3333, 1.5, 1.6667, 2] },
+  { n: "CHINESE_GONG", r: [1, 1.125, 1.2656, 1.5, 1.6875, 2] },
+  { n: "LYDIAN_DOM", r: [1, 1.125, 1.25, 1.4142, 1.5, 1.6667, 1.75, 2] }
+];
+var AE_SONG_SCALES_MOODY = [
+  { n: "JUST_MIN", r: [1, 1.125, 1.2, 1.3333, 1.5, 1.6, 1.75, 2] },
+  { n: "DORIAN_7", r: [1, 1.125, 1.2, 1.3333, 1.5, 1.6667, 1.75, 2] },
+  { n: "BAYATI", r: [1, 1.0905, 1.1892, 1.3333, 1.5, 1.5874, 1.7818, 2] },
+  { n: "HIJAZ", r: [1, 1.0595, 1.2599, 1.3333, 1.5, 1.5874, 1.8877, 2] },
+  { n: "19TET", r: [1, 1.1157, 1.2001, 1.3389, 1.4938, 1.6665, 1.8593, 2] },
+  { n: "31TET", r: [1, 1.1183, 1.2229, 1.3373, 1.4955, 1.6354, 1.7489, 2] },
+  { n: "SLENDRO", r: [1, 1.148, 1.318, 1.515, 1.741, 2.012] },
+  { n: "PELOG", r: [1, 1.078, 1.195, 1.418, 1.502, 1.615, 1.882, 2.008] },
+  { n: "MINOR_PENTA", r: [1, 1.2, 1.3333, 1.5, 1.75, 2] },
+  { n: "EGYPTIAN_PENTA", r: [1, 1.3333, 1.5, 1.75, 2] },
+  { n: "MINYO_PENTA", r: [1, 1.2, 1.3333, 1.5, 1.6, 2] }
+];
+var AE_INSTRUMENT_SCALES = [
+  [1, 1.125, 1.25, 1.3333, 1.5, 1.6667, 1.875, 2],
+  [1, 1.125, 1.2, 1.3333, 1.5, 1.6, 1.75, 2],
+  [1, 2, 3, 4, 5, 6, 7, 8],
+  [1, 3, 5, 7, 9, 11, 13, 15],
+  [1, 2.004, 3.012, 4.028, 5.051, 6.082, 7.121],
+  // stretched piano string partials
+  [1, 3.98, 9.95, 16.2, 24.1],
+  // marimba / bar percussion spectrogram
+  [1, 2.756, 5.404, 8.933, 13.344],
+  // tubular bell / chime inharmonic modes
+  [1, 1.52, 2.28, 3.45, 4.88, 6.91],
+  // brass flare resonance modes
+  [1, 1.98, 2.95, 4.12, 5.85, 7.9],
+  // conical woodwind reed resonances
+  [1, 1.148, 1.318, 1.515, 1.741, 2.012],
+  // Slendro
+  [1, 1.078, 1.195, 1.418, 1.502, 1.615, 1.882],
+  // Pelog
+  [1, 1.125, 1.25, 1.375, 1.5, 1.625, 1.75, 1.875],
+  // spectral overtone
+  [1, 1.0667, 1.2, 1.3333, 1.5, 1.6, 1.8, 2],
+  // Phrygian
+  [1, 1.0667, 1.25, 1.3333, 1.5, 1.6, 1.875, 2],
+  // Bhairav / Double Harmonic
+  [1, 1.125, 1.25, 1.4063, 1.5, 1.6875, 1.875, 2],
+  // Yaman / Just Lydian
+  [1, 1.1667, 1.3333, 1.5, 1.75, 2],
+  // Septimal Blues
+  [1, 1.2857, 1.6667, 2.3333, 3],
+  // Bohlen-Pierce tritave steps
+  [1, 1.1157, 1.2447, 1.4938, 1.6665, 1.8593],
+  // 19-TET
+  [1, 1.1183, 1.2506, 1.4955, 1.6724, 1.8702],
+  // 31-TET
+  [1, 1.1249, 1.249, 1.5, 1.6654, 1.8734],
+  // 53-TET
+  [1, 1.21, 1.49, 1.82, 2.18, 2.64],
+  // bowed glass / plate partials
+  [1, 1.1429, 1.3333, 1.375, 1.5, 1.625, 1.75],
+  // neutral microtonal wood
+  [1, 1.1111, 1.25, 1.3333, 1.5556, 1.6667, 1.7778],
+  // ancient tetrachord
+  [1, 1.3333, 2, 2.6667, 4, 5.3333]
+  // organ quint / octave stack
+];
+function lerp(a2, b2, t2) {
+  return a2 + (b2 - a2) * t2;
+}
+function smoothstep(edge0, edge1, x2) {
+  const t2 = Math.max(0, Math.min(1, (x2 - edge0) / (edge1 - edge0)));
+  return t2 * t2 * (3 - 2 * t2);
+}
+function aeClamp(x2, lo2, hi2) {
+  return x2 < lo2 ? lo2 : x2 > hi2 ? hi2 : x2;
+}
+function aeFrac(x2) {
+  return x2 - Math.floor(x2);
+}
+function aeLog2(x2) {
+  return Math.log(x2) * 1.4426950408889634;
+}
+function aeT01(x2) {
+  return 0.5 + 0.5 * x2;
+}
+function aeTri(x2) {
+  return 1 - 4 * Math.abs(aeFrac(x2) - 0.5);
+}
+function aeSinLU(cycles) {
+  const f2 = aeFrac(cycles) * AE_LFO_N, i2 = f2 | 0, fr2 = f2 - i2;
+  return AE_LFO_TAB[i2] + (AE_LFO_TAB[i2 + 1] - AE_LFO_TAB[i2]) * fr2;
+}
+function aeReflect(v2, max) {
+  if (max <= 0) return 0;
+  const p2 = 2 * max;
+  let m2 = v2 % p2;
+  if (m2 < 0) m2 += p2;
+  return m2 > max ? p2 - m2 : m2;
+}
+function encodeWavBytes(samples, sampleRate = 44100, samplesR = null) {
+  const ch = samplesR ? 2 : 1, n2 = samples.length;
+  const len = n2 * 2 * ch, buf = new ArrayBuffer(44 + len), v2 = new DataView(buf);
+  const w2 = (o3, s2) => {
+    for (let i2 = 0; i2 < s2.length; i2++) v2.setUint8(o3 + i2, s2.charCodeAt(i2));
   };
   w2(0, "RIFF");
   v2.setUint32(4, 36 + len, true);
@@ -37693,133 +41532,1496 @@ function encodeWavBytes(samples, sampleRate = 44100) {
   w2(12, "fmt ");
   v2.setUint32(16, 16, true);
   v2.setUint16(20, 1, true);
-  v2.setUint16(22, 1, true);
+  v2.setUint16(22, ch, true);
   v2.setUint32(24, sampleRate, true);
-  v2.setUint32(28, sampleRate * 2, true);
-  v2.setUint16(32, 2, true);
+  v2.setUint32(28, sampleRate * 2 * ch, true);
+  v2.setUint16(32, 2 * ch, true);
   v2.setUint16(34, 16, true);
   w2(36, "data");
   v2.setUint32(40, len, true);
-  for (let i2 = 0; i2 < samples.length; i2++) v2.setInt16(44 + i2 * 2, Math.floor(Math.max(-1, Math.min(1, samples[i2])) * 32767), true);
+  let ds2 = 2654435769, o2 = 44;
+  for (let i2 = 0; i2 < n2; i2++) {
+    for (let c2 = 0; c2 < ch; c2++) {
+      ds2 ^= ds2 << 13;
+      ds2 ^= ds2 >>> 17;
+      ds2 ^= ds2 << 5;
+      const d1 = (ds2 >>> 0) / 4294967296 - 0.5;
+      ds2 ^= ds2 << 13;
+      ds2 ^= ds2 >>> 17;
+      ds2 ^= ds2 << 5;
+      const d2 = (ds2 >>> 0) / 4294967296 - 0.5;
+      const s2 = (c2 === 0 ? samples[i2] : samplesR[i2]) + (d1 + d2) / 32768;
+      v2.setInt16(o2, Math.round(aeClamp(s2, -1, 1) * 32767), true);
+      o2 += 2;
+    }
+  }
   return new Uint8Array(buf);
 }
-function buildModularAudioTrack(seedHash, sourceText, targetStemCount = 3, durationSec = 2.85, sampleRate = 44100, masterElement = null) {
-  const rnd = createPrng(seedHash ^ 2135587861);
-  const stemPool = [...SEEDS.STAMP_ART_COMPONENTS.ELEMENTAL_STEMS];
-  for (let i2 = stemPool.length - 1; i2 > 0; i2--) {
-    const j2 = Math.floor(rnd() * (i2 + 1));
-    [stemPool[i2], stemPool[j2]] = [stemPool[j2], stemPool[i2]];
+function subSalt(tag, a2, b2, c2) {
+  const M2 = 0xFFFFFFFFFFFFFFFFn;
+  let h2 = 0xCBF29CE484222325n;
+  const mix = (bv) => {
+    h2 = (h2 ^ bv & M2) * 0x100000001B3n & M2;
+  };
+  for (const v2 of [tag, a2, b2, c2]) {
+    if (v2 === void 0 || v2 === null) continue;
+    if (typeof v2 === "string") {
+      for (let i2 = 0; i2 < v2.length; i2++) mix(BigInt(v2.charCodeAt(i2)));
+      mix(0xFFn);
+    } else if (typeof v2 === "bigint") mix(v2);
+    else mix(BigInt(Math.trunc(Number(v2)) | 0));
   }
-  const activeStems = stemPool.slice(0, Math.max(1, Math.min(stemPool.length, targetStemCount)));
-  if (masterElement && stemPool.includes(masterElement) && !activeStems.includes(masterElement)) {
-    activeStems[0] = masterElement;
-  }
-  const has = (k2) => activeStems.includes(k2);
-  const rootHz = 95 + rnd() * 115;
-  const scales = [
-    [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2, 9 / 4],
-    [1, 6 / 5, 4 / 3, 3 / 2, 9 / 5, 2, 12 / 5],
-    [1, Math.pow(3, 2 / 13), Math.pow(3, 4 / 13), Math.pow(3, 6 / 13), Math.pow(3, 9 / 13), 3],
-    [1, 16 / 15, 5 / 4, 4 / 3, 3 / 2, 8 / 5, 15 / 8, 2]
-  ];
-  const scale = scales[Math.floor(rnd() * scales.length)];
-  const txt = (sourceText || "STAMP").trim(), stepCount = 16, stepDur = (durationSec - 0.35) / stepCount;
-  const EUCLID_HITS = 5 + Math.floor(rnd() * 7);
-  const steps = Array.from({ length: stepCount }, (_2, s2) => {
-    const code = txt.charCodeAt((s2 * 3 + Math.floor(rnd() * 4)) % txt.length);
-    const EUCLID_GATE = s2 * EUCLID_HITS % stepCount < EUCLID_HITS;
-    return { freq: rootHz * scale[(code + s2) % scale.length], gate: EUCLID_GATE || (code + Math.floor(rnd() * 5)) % 4 !== 0, code };
-  });
-  const total = Math.floor(sampleRate * durationSec), out = new Float32Array(total);
-  const ksBuf = new Float32Array(1024);
-  let ksIdx = 0, ksPeriod = Math.max(32, Math.floor(sampleRate / rootHz)), lastStep = -1;
-  const audioMix = getVisualMixProfile(seedHash);
-  const crushHold = has("ELECTRICITY") ? audioMix.AUDIO_STYLE === "HYPER" ? 1 + Math.floor(rnd() * 5) : audioMix.AUDIO_STYLE === "MIXED" ? 2 : 1 : 1;
-  let heldSample = 0, brown = 0, lp = 0, bp = 0, boomPhase = 0;
-  const d1 = Math.floor(sampleRate * 0.113), d2 = Math.floor(sampleRate * 0.179);
-  for (let i2 = 0; i2 < total; i2++) {
-    const t2 = i2 / sampleRate;
-    let mix = 0;
-    if (t2 < 0.3) {
-      const fBoom = 145 * Math.pow(34 / 145, t2 / 0.3);
-      boomPhase += 2 * Math.PI * fBoom / sampleRate;
-      mix += (Math.sin(boomPhase) * 0.72 + Math.sin(boomPhase * 2.02) * 0.2) * Math.exp(-t2 * 9.5) * 0.5;
+  h2 ^= h2 >> 30n;
+  h2 = h2 * 0xBF58476D1CE4E5B9n & M2;
+  h2 ^= h2 >> 27n;
+  h2 = h2 * 0x94D049BB133111EBn & M2;
+  h2 ^= h2 >> 31n;
+  return h2 & M2;
+}
+function aeFamilyAmp(fam, p2, h2) {
+  switch (fam) {
+    case "saw": {
+      const slope = 1 + 1.3 * (1 - p2[0]);
+      return Math.pow(h2, -slope) * (h2 & 1 ? 1 : 0.15 + 0.85 * p2[1]);
     }
-    const white = rnd() * 2 - 1;
-    brown = (brown + 0.04 * white) / 1.04;
-    if (t2 >= 0.05) {
-      const seqT = t2 - 0.05, sIdx = Math.min(stepCount - 1, Math.floor(seqT / stepDur)), locT = seqT - sIdx * stepDur, st2 = steps[sIdx];
-      if (sIdx !== lastStep && st2.gate && (has("WOOD") || has("EARTH"))) {
-        lastStep = sIdx;
-        ksPeriod = Math.max(24, Math.min(1e3, Math.floor(sampleRate / st2.freq)));
-        for (let k2 = 0; k2 < ksPeriod; k2++) ksBuf[k2] = (rnd() * 2 - 1) * 0.65;
+    case "brass": {
+      const a2 = 0.3 + 1.1 * p2[0], b2 = 2.5 + 13 * p2[1];
+      return Math.pow(h2, a2) * Math.exp(-h2 / b2);
+    }
+    case "vowel": {
+      const f1 = 1.5 + 4 * p2[0], f2 = f1 + 2 + 7 * p2[1], f3 = f2 + 3 + 6 * p2[2];
+      const wd = 0.9 + 0.8 * p2[3];
+      const g2 = (c2, w2) => {
+        const d2 = (h2 - c2) / w2;
+        return Math.exp(-0.5 * d2 * d2);
+      };
+      return 0.1 * Math.pow(h2, -1.2) + g2(f1, wd) + 0.7 * g2(f2, wd * 1.2) + 0.4 * g2(f3, wd * 1.5);
+    }
+    case "pluck": {
+      const pos = 0.08 + 0.42 * p2[0];
+      return Math.abs(Math.sin(Math.PI * h2 * pos)) * Math.pow(h2, -(1.1 + 0.9 * p2[1])) + 0.02 / h2;
+    }
+    case "pwm": {
+      const d2 = 0.08 + 0.42 * p2[0];
+      return Math.abs(Math.sin(Math.PI * h2 * d2)) * Math.pow(h2, -(1.2 + 0.8 * p2[1]));
+    }
+    case "organ": {
+      const k2 = [1, 2, 3, 4, 5, 6, 8].indexOf(h2);
+      return k2 < 0 ? 4e-3 / h2 : 0.05 + p2[k2] * p2[k2];
+    }
+    case "mallet": {
+      const c2 = 3 + 2 * p2[0], c3 = 6 + 5 * p2[1], g2 = 0.15 + 0.7 * p2[2], g3 = 0.05 + 0.4 * p2[3];
+      const g4 = (c4, w2) => {
+        const d2 = (h2 - c4) / w2;
+        return Math.exp(-0.5 * d2 * d2);
+      };
+      return (h2 === 1 ? 1 : 0) + g2 * g4(c2, 0.45) + g3 * g4(c3, 0.45) + 0.01 / h2;
+    }
+    case "flute": {
+      return Math.pow(h2, -(2 + 1.5 * p2[0])) * (h2 === 2 ? 1 + 3 * p2[1] : 1) * (h2 === 3 ? 1 + 1.5 * p2[2] : 1);
+    }
+    case "reed": {
+      const c2 = 4 + 6 * p2[0], w2 = 1.5 + 2.5 * p2[1], d2 = (h2 - c2) / w2;
+      return Math.pow(h2, -0.7) * (1 + 3 * Math.exp(-0.5 * d2 * d2)) * Math.exp(-h2 / (16 + 12 * p2[2])) * (h2 & 1 ? 1 : 0.35 + 0.65 * p2[3]);
+    }
+    default:
+      return Math.pow(h2, -1.5);
+  }
+}
+var AE_PAR = new Float64Array(8);
+function aeFrameSpectrum(cell, m2, out, H2, sharp) {
+  const s2 = smoothstep(0, 1, m2);
+  for (let k2 = 0; k2 < 8; k2++) AE_PAR[k2] = lerp(cell.p[k2], cell.q[k2], s2);
+  const slopeBias = lerp(0.6, -0.2, sharp);
+  const Hc2 = lerp(18, 40, sharp);
+  let e2 = 0;
+  for (let h2 = 1; h2 <= H2; h2++) {
+    const r2 = h2 / Hc2;
+    const a2 = aeFamilyAmp(cell.family, AE_PAR, h2) * Math.pow(h2, -slopeBias) / (1 + r2 * r2 * r2 * r2);
+    out[h2 - 1] = a2;
+    e2 += a2 * a2;
+  }
+  const g2 = 0.25 / (Math.sqrt(e2 * 0.5) || 1e-6);
+  for (let h2 = 0; h2 < H2; h2++) out[h2] *= g2;
+}
+function aeWindowedEnergy(amp, H2) {
+  let e2 = 0;
+  for (let h2 = 1; h2 <= H2; h2++) {
+    const x2 = Math.PI * h2 / (H2 + 1), a2 = amp[h2 - 1] * (Math.sin(x2) / x2);
+    e2 += a2 * a2;
+  }
+  return e2;
+}
+function aeSynthFrame(amp, phIdx, H2, N2, sinTab, refEnergy, out) {
+  out.fill(0);
+  const MASK = N2 - 1;
+  const e2 = aeWindowedEnergy(amp, H2);
+  const scale = refEnergy < 0 ? 1 : e2 > 1e-12 ? Math.min(3, Math.sqrt(refEnergy / e2)) : 0;
+  for (let h2 = 1; h2 <= H2; h2++) {
+    const x2 = Math.PI * h2 / (H2 + 1);
+    const a2 = amp[h2 - 1] * (Math.sin(x2) / x2) * scale;
+    if (a2 < 1e-6) continue;
+    for (let i2 = 0, idx = phIdx[h2 - 1]; i2 < N2; i2++, idx += h2) out[i2] += a2 * sinTab[idx & MASK];
+  }
+}
+function aeGetTable(plan, y2, x2, z2, level) {
+  if (level === 0) {
+    let FULL_TABLE = plan.wavetableVolume[y2][x2][z2];
+    if (!FULL_TABLE) {
+      const S3 = plan.SURFACE_SIZE, Z3 = plan.Z_FRAMES, H02 = plan.HMAX;
+      const c2 = y2 * S3 + x2, off = (c2 * Z3 + z2) * H02;
+      const amp = plan.spectra.subarray(off, off + H02);
+      const ph2 = plan.phaseIdx.subarray(c2 * H02, (c2 + 1) * H02);
+      FULL_TABLE = new Float32Array(plan.FRAME_SIZE);
+      aeSynthFrame(amp, ph2, H02, plan.FRAME_SIZE, plan.sinTab, -1, FULL_TABLE);
+      plan.wavetableVolume[y2][x2][z2] = FULL_TABLE;
+    }
+    return FULL_TABLE;
+  }
+  const S2 = plan.SURFACE_SIZE, Z2 = plan.Z_FRAMES, H0 = plan.HMAX;
+  const key = ((level * S2 + y2) * S2 + x2) * Z2 + z2;
+  let t2 = plan.mipCache[key];
+  if (!t2) {
+    const c2 = y2 * S2 + x2, off = (c2 * Z2 + z2) * H0;
+    const amp = plan.spectra.subarray(off, off + H0);
+    const ph2 = plan.phaseIdx.subarray(c2 * H0, (c2 + 1) * H0);
+    t2 = new Float32Array(plan.FRAME_SIZE);
+    aeSynthFrame(amp, ph2, plan.LEVELS[level], plan.FRAME_SIZE, plan.sinTab, aeWindowedEnergy(amp, H0), t2);
+    plan.mipCache[key] = t2;
+  }
+  return t2;
+}
+function aeEuclid(n2, k2) {
+  const r2 = new Array(n2);
+  for (let i2 = 0; i2 < n2; i2++) r2[i2] = i2 * k2 % n2 < k2;
+  return r2;
+}
+function aePickWeighted(names, weights, u2) {
+  let tot = 0;
+  for (const w2 of weights) tot += w2;
+  let acc = 0, r2 = u2 * tot;
+  for (let i2 = 0; i2 < names.length; i2++) {
+    acc += weights[i2];
+    if (r2 < acc) return names[i2];
+  }
+  return names[names.length - 1];
+}
+function aeDescribeCharacter(c2) {
+  const out = [];
+  if (c2.hardness < -0.2) out.push("soft");
+  else if (c2.hardness > 0.2) out.push("hard");
+  if (c2.warmth < -0.2) out.push("cold");
+  else if (c2.warmth > 0.2) out.push("warm");
+  if (c2.wetness < -0.2) out.push("dry");
+  else if (c2.wetness > 0.2) out.push("wet");
+  if (c2.arousal < -0.2) out.push("calm");
+  else if (c2.arousal > 0.2) out.push("aroused");
+  if (c2.air > 0.3) out.push("breathy");
+  return out.join("\xB7") || "neutral";
+}
+function buildSeededSong(seedHash, opts = {}) {
+  const P_C = createPrng(seedHash, 0xC0FFEE01n);
+  const P_S = createPrng(seedHash, 0xC0FFEE02n);
+  const P_X = createPrng(seedHash, 0xC0FFEE04n);
+  let VISUAL_MODE = "MIXED";
+  if (typeof opts.visualIntensity === "string" && opts.visualIntensity.length > 0) {
+    VISUAL_MODE = opts.visualIntensity;
+  } else if (typeof SETTINGS !== "undefined" && typeof SETTINGS.VISUAL_INTENSITY === "string") {
+    VISUAL_MODE = SETTINGS.VISUAL_INTENSITY;
+  }
+  const Z_FRAMES = aeClamp(Math.floor(opts.zFrames || 16), 2, 64);
+  let FRAME_SIZE = Math.floor(opts.frameSize || 1024);
+  if ((FRAME_SIZE & FRAME_SIZE - 1) !== 0 || FRAME_SIZE < 32 || FRAME_SIZE > 4096) FRAME_SIZE = 1024;
+  const SURFACE_SIZE = aeClamp(Math.floor(opts.surfaceSize || 32), 2, 64);
+  const HMAX = Math.min(64, FRAME_SIZE >> 3);
+  const LEVELS = [];
+  for (let H2 = HMAX; H2 >= 2; H2 >>= 1) LEVELS.push(H2);
+  let chosenScaleObj = null;
+  if (P_S() < 0.8) {
+    chosenScaleObj = AE_SONG_SCALES_BRIGHT[Math.floor(P_S() * AE_SONG_SCALES_BRIGHT.length)];
+  } else {
+    chosenScaleObj = AE_SONG_SCALES_MOODY[Math.floor(P_S() * AE_SONG_SCALES_MOODY.length)];
+  }
+  const scale = chosenScaleObj.r.map((ratio) => 1 + Math.log2(ratio));
+  const tri = () => P_X() + P_X() - 1;
+  let master = {
+    hardness: aeClamp(tri() * 0.7 + 0.25, -1, 1),
+    warmth: aeClamp(tri() * 0.7 + 0.15, -1, 1),
+    wetness: aeClamp(tri() * 0.95 - 0.3, -1, 1),
+    arousal: aeClamp(tri() * 0.7 + 0.35, -1, 1),
+    air: aeClamp(tri() * 0.7 - 0.18, -1, 1),
+    width: aeClamp(tri() * 0.8 + 0.15, -1, 1)
+  };
+  if (VISUAL_MODE === "CALM") {
+    master = {
+      hardness: aeClamp(tri() * 0.45 - 0.35, -1, 0.35),
+      warmth: aeClamp(tri() * 0.45 + 0.4, -0.1, 1),
+      wetness: aeClamp(tri() * 0.65 - 0.15, -0.85, 0.5),
+      arousal: aeClamp(tri() * 0.45 - 0.25, -1, 0.3),
+      air: aeClamp(tri() * 0.45 - 0.05, -0.6, 0.65),
+      width: aeClamp(tri() * 0.6 + 0.05, -0.65, 0.75)
+    };
+  } else if (VISUAL_MODE === "HYPER_VIVID") {
+    master = {
+      hardness: aeClamp(tri() * 0.95 + 0.22, -1, 1),
+      warmth: aeClamp(tri() * 0.95 + 0.05, -1, 1),
+      wetness: aeClamp(tri() * 1.05 - 0.28, -1, 1),
+      arousal: aeClamp(tri() * 0.95 + 0.25, -1, 1),
+      air: aeClamp(tri() * 0.95 - 0.15, -1, 1),
+      width: aeClamp(tri() * 0.95 + 0.15, -1, 1)
+    };
+  }
+  if (opts.character && typeof opts.character === "object") {
+    for (const k2 of Object.keys(master)) if (typeof opts.character[k2] === "number") master[k2] = aeClamp(opts.character[k2], -1, 1);
+  }
+  const uBpm = aeClamp(0.55 * aeT01(master.arousal) + 0.45 * P_C(), 0, 1);
+  let bpm = Math.exp(lerp(Math.log(AE_BPM_MIN), Math.log(AE_BPM_MAX), uBpm));
+  if (VISUAL_MODE === "CALM") {
+    bpm = AE_BPM_MIN * 0.92 + Math.pow(uBpm, 1.1) * 42;
+  } else if (VISUAL_MODE === "HYPER_VIVID") {
+    bpm = AE_BPM_MIN * 1.12 + Math.pow(uBpm, 1.6) * 140;
+  } else {
+    bpm = AE_BPM_MIN * 1.15 + Math.pow(uBpm, 1.25) * 66;
+  }
+  if (typeof opts.bpm === "number" && opts.bpm > 0) bpm = aeClamp(opts.bpm, 20, 240);
+  let numInstruments = 2 + Math.floor(P_C() * 8);
+  if (VISUAL_MODE === "CALM") {
+    numInstruments = 2 + Math.floor(P_C() * 5);
+  }
+  const tempoSpread = 0.25 + 0.55 * P_C();
+  const regOffset = P_C(), panOffset = P_C();
+  const GLOBAL_HAMILTONIAN_PHASE = P_C() * AE_TAU;
+  if (typeof opts.targetStemCount === "number") numInstruments = opts.targetStemCount;
+  numInstruments = aeClamp(Math.floor(numInstruments), 1, AE_MAX_INSTRUMENTS);
+  let slots;
+  if (Array.isArray(opts.instrumentSeeds) && opts.instrumentSeeds.length) {
+    slots = [...new Set(opts.instrumentSeeds.map((s2) => aeClamp(Math.floor(s2), 1, AE_MAX_INSTRUMENTS)))];
+  } else {
+    slots = [];
+    for (let i2 = 1; i2 <= numInstruments; i2++) slots.push(i2);
+  }
+  let surfaceSharpness = 0.14 + P_S() * 0.68;
+  if (VISUAL_MODE === "CALM") {
+    surfaceSharpness = 0.1 + P_S() * 0.42;
+  } else if (VISUAL_MODE === "HYPER_VIVID") {
+    surfaceSharpness = 0.18 + P_S() * 0.8;
+  }
+  const nCells = SURFACE_SIZE * SURFACE_SIZE;
+  const morphRange = 0.3 + 0.5 * surfaceSharpness;
+  const cells = [];
+  const phaseIdx = new Int32Array(nCells * HMAX);
+  const SURFACE_WAVE_X = 2.2 + P_S() * 4.5;
+  const SURFACE_WAVE_Y = 2.2 + P_S() * 4.5;
+  const SURFACE_COUPLING = 0.35 + P_S() * 1.15;
+  const SURFACE_ANHARMONIC = 0.15 + P_S() * 0.65;
+  const SURFACE_PHASE_X = P_S() * AE_TAU;
+  const SURFACE_PHASE_Y = P_S() * AE_TAU;
+  const FAMILY_POOL_ORDER = [];
+  for (let INDEX = 0; INDEX < AE_FAMILIES.length; INDEX++) {
+    FAMILY_POOL_ORDER.push(AE_FAMILIES[Math.floor(P_S() * AE_FAMILIES.length)]);
+  }
+  const BASE_MORPH_SEEDS = [];
+  for (let INDEX = 0; INDEX < 8; INDEX++) {
+    BASE_MORPH_SEEDS.push(P_S());
+  }
+  const GLOBAL_HARMONIC_PHASE = new Float64Array(HMAX);
+  for (let h2 = 0; h2 < HMAX; h2++) {
+    GLOBAL_HARMONIC_PHASE[h2] = h2 === 0 ? 0 : aeFrac(P_S() * 0.35);
+  }
+  for (let CELL_Y = 0; CELL_Y < SURFACE_SIZE; CELL_Y++) {
+    for (let CELL_X = 0; CELL_X < SURFACE_SIZE; CELL_X++) {
+      const c2 = CELL_Y * SURFACE_SIZE + CELL_X;
+      let COORDINATE_X = CELL_X / SURFACE_SIZE * 2 - 1;
+      let COORDINATE_Y = CELL_Y / SURFACE_SIZE * 2 - 1;
+      let MOMENTUM_X = Math.sin(COORDINATE_Y * Math.PI + SURFACE_PHASE_X) * 0.6;
+      let MOMENTUM_Y = Math.cos(COORDINATE_X * Math.PI + SURFACE_PHASE_Y) * 0.6;
+      const STEP_SIZE = 0.18;
+      for (let STEP_INDEX = 0; STEP_INDEX < 6; STEP_INDEX++) {
+        const FORCE_X_HALF = -SURFACE_WAVE_X * Math.sin(SURFACE_WAVE_X * COORDINATE_X + SURFACE_PHASE_X) - SURFACE_COUPLING * COORDINATE_Y - 2 * SURFACE_ANHARMONIC * COORDINATE_X * COORDINATE_Y;
+        const FORCE_Y_HALF = -SURFACE_WAVE_Y * Math.sin(SURFACE_WAVE_Y * COORDINATE_Y + SURFACE_PHASE_Y) - SURFACE_COUPLING * COORDINATE_X - SURFACE_ANHARMONIC * (COORDINATE_X * COORDINATE_X - COORDINATE_Y * COORDINATE_Y);
+        MOMENTUM_X += 0.5 * STEP_SIZE * FORCE_X_HALF;
+        MOMENTUM_Y += 0.5 * STEP_SIZE * FORCE_Y_HALF;
+        COORDINATE_X += STEP_SIZE * MOMENTUM_X;
+        COORDINATE_Y += STEP_SIZE * MOMENTUM_Y;
+        const FORCE_X_END = -SURFACE_WAVE_X * Math.sin(SURFACE_WAVE_X * COORDINATE_X + SURFACE_PHASE_X) - SURFACE_COUPLING * COORDINATE_Y - 2 * SURFACE_ANHARMONIC * COORDINATE_X * COORDINATE_Y;
+        const FORCE_Y_END = -SURFACE_WAVE_Y * Math.sin(SURFACE_WAVE_Y * COORDINATE_Y + SURFACE_PHASE_Y) - SURFACE_COUPLING * COORDINATE_X - SURFACE_ANHARMONIC * (COORDINATE_X * COORDINATE_X - COORDINATE_Y * COORDINATE_Y);
+        MOMENTUM_X += 0.5 * STEP_SIZE * FORCE_X_END;
+        MOMENTUM_Y += 0.5 * STEP_SIZE * FORCE_Y_END;
       }
-      if (has("WOOD") || has("EARTH")) {
-        const cur = ksBuf[ksIdx % ksPeriod], nxt = ksBuf[(ksIdx + 1) % ksPeriod];
-        const filtered = (cur + nxt) * 0.496;
-        ksBuf[ksIdx % ksPeriod] = filtered;
-        ksIdx++;
-        mix += filtered * (has("WOOD") ? 0.55 : 0.35);
+      const HAMILTONIAN_ENERGY = 0.5 * (MOMENTUM_X * MOMENTUM_X + MOMENTUM_Y * MOMENTUM_Y) + Math.abs(Math.cos(SURFACE_WAVE_X * COORDINATE_X) + Math.cos(SURFACE_WAVE_Y * COORDINATE_Y));
+      const ANGLE_COORD = Math.atan2(COORDINATE_Y, COORDINATE_X) / AE_TAU + 0.5;
+      const ANGLE_MOMENTUM = Math.atan2(MOMENTUM_Y, MOMENTUM_X) / AE_TAU + 0.5;
+      const FAMILY_INDEX = Math.floor(aeFrac(ANGLE_COORD * 1.7 + HAMILTONIAN_ENERGY * 0.25) * FAMILY_POOL_ORDER.length);
+      const family = FAMILY_POOL_ORDER[FAMILY_INDEX];
+      const p2 = [], q2 = [];
+      for (let k2 = 0; k2 < 8; k2++) {
+        const HARMONIC_MOD = 0.5 + 0.5 * Math.sin((k2 + 1) * COORDINATE_X + (k2 + 2) * MOMENTUM_Y + BASE_MORPH_SEEDS[k2] * AE_TAU);
+        const TARGET_MOD = 0.5 + 0.5 * Math.cos((k2 + 2) * COORDINATE_Y - (k2 + 1) * MOMENTUM_X + ANGLE_MOMENTUM * AE_TAU);
+        const a2 = aeClamp(lerp(BASE_MORPH_SEEDS[k2], HARMONIC_MOD, 0.72), 0.02, 0.98);
+        p2.push(a2);
+        q2.push(aeClamp(a2 + (TARGET_MOD - 0.5) * 2 * morphRange, 0.02, 0.98));
       }
-      if (has("WIND")) {
-        const kf = Math.min(0.4, 2 * Math.PI * (380 + 680 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 0.65 * t2))) / sampleRate);
-        lp += kf * bp;
-        bp += kf * (brown * 1.8 - lp - 0.36 * bp);
-        mix += bp * Math.sin(Math.PI * Math.min(1, t2 / durationSec)) * 0.34;
+      for (let h2 = 0; h2 < HMAX; h2++) {
+        const PHASE_WAVE = h2 === 0 ? 0 : aeFrac(GLOBAL_HARMONIC_PHASE[h2] + 0.04 * Math.sin(COORDINATE_X * 1.5 + COORDINATE_Y * 1.5 + h2 * 0.4));
+        phaseIdx[c2 * HMAX + h2] = Math.floor(PHASE_WAVE * FRAME_SIZE);
       }
-      if (has("FIRE")) {
-        if (rnd() < 25e-4) mix += white * 0.55;
-        mix += Math.tanh(brown * 3) * 0.14 * Math.exp(-locT * 4.5);
+      cells.push({ family, p: p2, q: q2 });
+    }
+  }
+  const spectra = new Float32Array(nCells * Z_FRAMES * HMAX);
+  const tmp = new Float32Array(HMAX);
+  for (let c2 = 0; c2 < nCells; c2++) {
+    for (let z2 = 0; z2 < Z_FRAMES; z2++) {
+      aeFrameSpectrum(cells[c2], z2 / (Z_FRAMES - 1), tmp, HMAX, surfaceSharpness);
+      spectra.set(tmp, (c2 * Z_FRAMES + z2) * HMAX);
+    }
+  }
+  const sinTab = new Float32Array(FRAME_SIZE);
+  for (let i2 = 0; i2 < FRAME_SIZE; i2++) sinTab[i2] = Math.sin(AE_TAU * i2 / FRAME_SIZE);
+  const wavetableVolume = [];
+  for (let y2 = 0; y2 < SURFACE_SIZE; y2++) {
+    wavetableVolume[y2] = [];
+    for (let x2 = 0; x2 < SURFACE_SIZE; x2++) {
+      wavetableVolume[y2][x2] = new Array(Z_FRAMES).fill(null);
+    }
+  }
+  const longProfile = [];
+  for (let z2 = 0; z2 < Z_FRAMES; z2++) {
+    const frameData = new Float32Array(SURFACE_SIZE * FRAME_SIZE);
+    for (let STEP_INDEX = 0; STEP_INDEX < SURFACE_SIZE; STEP_INDEX++) {
+      const CONTOUR_Y = STEP_INDEX;
+      const CONTOUR_X = (STEP_INDEX * 5 + z2 * 3) % SURFACE_SIZE;
+      const c2 = CONTOUR_Y * SURFACE_SIZE + CONTOUR_X;
+      const off = (c2 * Z_FRAMES + z2) * HMAX;
+      const ph2 = phaseIdx.subarray(c2 * HMAX, (c2 + 1) * HMAX);
+      const SLICE_BUFFER = new Float32Array(FRAME_SIZE);
+      aeSynthFrame(spectra.subarray(off, off + HMAX), ph2, HMAX, FRAME_SIZE, sinTab, -1, SLICE_BUFFER);
+      wavetableVolume[CONTOUR_Y][CONTOUR_X][z2] = SLICE_BUFFER;
+      frameData.set(SLICE_BUFFER, STEP_INDEX * FRAME_SIZE);
+    }
+    longProfile.push(frameData);
+  }
+  const instruments = [];
+  const SHAPES = ["sphere", "torus", "cube", "plane"];
+  const BLEND_MODES = ["add", "add", "add", "add", "multiply", "mask"];
+  const LOCKED_RATIOS = [0.5, 0.5, 2 / 3, 0.75, 1, 1, 1, 1.5, 2];
+  const degrees = scale.slice(0, -1).map((s2) => s2 - 1);
+  const D2 = degrees.length;
+  const OCCUPIED_STEP_ENERGY = new Float32Array(16);
+  const OCCUPIED_REGISTERS = [];
+  for (let j2 = 0; j2 < slots.length; j2++) {
+    const slot = slots[j2];
+    const P_I = createPrng(seedHash, subSalt(3, slot));
+    const ch = {};
+    const CHARACTER_VARIANCE = VISUAL_MODE === "HYPER_VIVID" ? 1.25 : VISUAL_MODE === "CALM" ? 0.55 : 0.9;
+    for (const k2 of Object.keys(master)) ch[k2] = aeClamp(master[k2] + (P_I() - 0.5) * CHARACTER_VARIANCE, -1, 1);
+    const hard = aeT01(ch.hardness), warm = aeT01(ch.warmth), wet = aeT01(ch.wetness);
+    const aro = aeT01(ch.arousal), airN = aeT01(ch.air), wide = aeT01(ch.width);
+    const shape = SHAPES[Math.floor(P_I() * SHAPES.length)];
+    const baseSurfX = Math.floor(P_I() * SURFACE_SIZE);
+    const baseSurfY = Math.floor(P_I() * SURFACE_SIZE);
+    const surfRadius = Math.min(SURFACE_SIZE * 0.22, 1.2 + 4.2 * P_I());
+    const zCenter = P_I() * (Z_FRAMES - 1);
+    const zRange = Math.min((Z_FRAMES - 1) * 0.3, 1.5 + 5 * P_I());
+    let orbitRate = (0.012 + 0.12 * P_I()) * lerp(0.55, 1.45, aro);
+    if (VISUAL_MODE === "CALM") {
+      orbitRate *= 0.6;
+    } else if (VISUAL_MODE === "HYPER_VIVID") {
+      orbitRate *= 1.15;
+    }
+    const morphStart = P_I();
+    const rotX = P_I() * AE_TAU, rotY = P_I() * AE_TAU, rotZ = P_I() * AE_TAU;
+    const HAMILTONIAN_OMEGA_1 = 0.71 + P_I() * 1.43;
+    const HAMILTONIAN_OMEGA_2 = 1.13 + P_I() * 1.77;
+    const HAMILTONIAN_OMEGA_3 = 0.47 + P_I() * 1.29;
+    const HAMILTONIAN_COUPLING = 0.25 + P_I() * 0.95;
+    const REGISTER_ROLL = P_I();
+    let centerOct = 1.5;
+    if (REGISTER_ROLL < 0.2) {
+      centerOct = P_I() * 0.92;
+    } else if (REGISTER_ROLL < 0.88) {
+      centerOct = 1 + P_I() * 1.95;
+    } else if (REGISTER_ROLL < 0.97) {
+      centerOct = 3 + P_I() * 0.92;
+    } else {
+      centerOct = 4 + P_I() * 0.42;
+    }
+    centerOct = aeClamp(centerOct + (aeFrac(regOffset + slot * 0.6180339887498949) - 0.5) * 0.35, 0, 4.45);
+    let REGISTER_CONFLICT = false;
+    for (let PREV_INDEX = 0; PREV_INDEX < OCCUPIED_REGISTERS.length; PREV_INDEX++) {
+      if (Math.abs(OCCUPIED_REGISTERS[PREV_INDEX] - centerOct) < 0.42) {
+        REGISTER_CONFLICT = true;
+        break;
       }
-      if (has("COSMIC")) {
-        const SHIMMER_MOD = Math.sin(2 * Math.PI * 3.2 * t2) * 1.4;
-        const SHIMMER = Math.sin(2 * Math.PI * (st2.freq * 3) * t2 + SHIMMER_MOD) * 0.15 + Math.sin(2 * Math.PI * (st2.freq * 4) * t2) * 0.1;
-        mix += SHIMMER * Math.exp(-locT * 3.6);
-        mix += Math.sin(2 * Math.PI * (rootHz * 0.75) * t2 + Math.sin(2 * Math.PI * 0.4 * t2) * 0.8) * 0.14;
+    }
+    if (REGISTER_CONFLICT) {
+      if (centerOct < 2.2) {
+        centerOct = aeClamp(centerOct + 0.58, 0, 4.35);
+      } else {
+        centerOct = aeClamp(centerOct - 0.58, 0, 4.35);
       }
-      if (st2.gate) {
-        if (has("EARTH")) mix += Math.sin(2 * Math.PI * (rootHz * 0.5) * t2) * Math.exp(-locT * 3.2) * 0.25;
-        if (has("WATER") && sIdx % 2 === 0) mix += Math.sin(2 * Math.PI * (st2.freq * (1.8 + 1.5 * Math.exp(-locT * 18))) * t2) * Math.exp(-locT * 11) * 0.25;
-        if (has("METAL")) {
-          const mod = Math.sin(2 * Math.PI * st2.freq * 1.4142 * t2) * 4.4 * Math.exp(-locT * 8);
-          mix += Math.sin(2 * Math.PI * st2.freq * 2 * t2 + mod) * Math.exp(-locT * 4.2) * 0.24;
+    }
+    OCCUPIED_REGISTERS.push(centerOct);
+    const spanOct = 1 + Math.floor(P_I() * 2);
+    const baseFreq = AE_C2_HZ * Math.pow(2, centerOct);
+    let deg = Math.floor(P_I() * D2), oct = Math.floor(centerOct);
+    const loOct = oct, hiOct = Math.min(4, oct + spanOct);
+    const noteCount = 1 + Math.floor(P_I() * 4);
+    const walk = [-2, -1, -1, 0, 1, 1, 2];
+    const noteFreqs = [];
+    for (let k2 = 0; k2 < noteCount; k2++) {
+      const stp = walk[Math.floor(P_I() * walk.length)];
+      if (k2 > 0) deg += stp;
+      while (deg < 0) {
+        deg += D2;
+        oct--;
+      }
+      while (deg >= D2) {
+        deg -= D2;
+        oct++;
+      }
+      oct = aeClamp(oct, loOct, hiOct);
+      noteFreqs.push(AE_C2_HZ * Math.pow(2, oct + degrees[deg]));
+    }
+    const detuneCents = (P_I() - 0.5) * 10;
+    let cf = 0;
+    for (const f2 of noteFreqs) cf += Math.log(f2);
+    const center = Math.exp(cf / noteFreqs.length);
+    const IS_BASS = center < 165;
+    const INSTRUMENT_SCALE = AE_INSTRUMENT_SCALES[Math.floor(P_I() * AE_INSTRUMENT_SCALES.length)];
+    const Z_ANCHOR_INDEX = Math.floor(P_I() * Z_FRAMES);
+    const SPATIAL_SLICE_INDEX = Math.floor(P_I() * SURFACE_SIZE);
+    const LONG_PROFILE_SLICE = longProfile[Z_ANCHOR_INDEX];
+    const LONG_OFFSET = SPATIAL_SLICE_INDEX * FRAME_SIZE;
+    const SAMPLED_SURFACE_WAVE = new Float32Array(FRAME_SIZE);
+    const SURFACE_BLEND_RATIO = 0.25 + P_I() * 0.5;
+    const SAMPLED_CELL_WAVE = new Float32Array(FRAME_SIZE);
+    const CELL_ID = baseSurfY * SURFACE_SIZE + baseSurfX;
+    const CELL_OFFSET = (CELL_ID * Z_FRAMES + Z_ANCHOR_INDEX) * HMAX;
+    aeSynthFrame(
+      spectra.subarray(CELL_OFFSET, CELL_OFFSET + HMAX),
+      phaseIdx.subarray(CELL_ID * HMAX, (CELL_ID + 1) * HMAX),
+      HMAX,
+      FRAME_SIZE,
+      sinTab,
+      -1,
+      SAMPLED_CELL_WAVE
+    );
+    for (let SAMPLE_IDX = 0; SAMPLE_IDX < FRAME_SIZE; SAMPLE_IDX++) {
+      SAMPLED_SURFACE_WAVE[SAMPLE_IDX] = lerp(LONG_PROFILE_SLICE[LONG_OFFSET + SAMPLE_IDX], SAMPLED_CELL_WAVE[SAMPLE_IDX], SURFACE_BLEND_RATIO);
+    }
+    const REAL_BINS = new Float32Array(HMAX + 1);
+    const IMAGINARY_BINS = new Float32Array(HMAX + 1);
+    const INV_HALF_FRAME = 2 / FRAME_SIZE;
+    for (let HARMONIC = 1; HARMONIC <= HMAX; HARMONIC++) {
+      let SUM_REAL = 0;
+      let SUM_IMAG = 0;
+      for (let SAMPLE_IDX = 0; SAMPLE_IDX < FRAME_SIZE; SAMPLE_IDX++) {
+        const TABLE_POS = SAMPLE_IDX * HARMONIC & FRAME_SIZE - 1;
+        const WAVE_VAL = SAMPLED_SURFACE_WAVE[SAMPLE_IDX];
+        const COS_POS = TABLE_POS + (FRAME_SIZE >> 2) & FRAME_SIZE - 1;
+        SUM_REAL += WAVE_VAL * sinTab[COS_POS];
+        SUM_IMAG -= WAVE_VAL * sinTab[TABLE_POS];
+      }
+      REAL_BINS[HARMONIC] = SUM_REAL * INV_HALF_FRAME;
+      IMAGINARY_BINS[HARMONIC] = SUM_IMAG * INV_HALF_FRAME;
+    }
+    const SPECTRAL_SHARPNESS = 0.08 + P_I() * 0.22;
+    const SPECTRAL_ROLLOFF = lerp(1.65, 0.72, hard) + P_I() * 0.35;
+    const ODD_PARITY_BIAS = 0.35 + P_I() * 0.65;
+    const SCALE_SPECTROGRAM_WEIGHT = 0.45 + P_I() * 0.5;
+    const SHARPED_SPECTRA_AMP = new Float32Array(HMAX);
+    const SHARPED_SPECTRA_PHASE = new Float32Array(HMAX);
+    let SPECTRAL_ENERGY_SUM = 0;
+    for (let HARMONIC = 1; HARMONIC <= HMAX; HARMONIC++) {
+      const LOG_HARMONIC = aeLog2(HARMONIC);
+      let MINIMUM_LOG_DISTANCE = 9;
+      for (let RATIO_IDX = 0; RATIO_IDX < INSTRUMENT_SCALE.length; RATIO_IDX++) {
+        const RATIO_VALUE = INSTRUMENT_SCALE[RATIO_IDX];
+        if (RATIO_VALUE <= 0) continue;
+        const BASE_LOG = aeLog2(RATIO_VALUE);
+        const OCTAVE_DIFF = Math.abs(aeFrac(LOG_HARMONIC - BASE_LOG + 10) - 0.5);
+        const TRUE_DIST = 0.5 - OCTAVE_DIFF;
+        if (TRUE_DIST < MINIMUM_LOG_DISTANCE) MINIMUM_LOG_DISTANCE = TRUE_DIST;
+      }
+      const SCALE_RESONANCE = Math.exp(-Math.pow(MINIMUM_LOG_DISTANCE / SPECTRAL_SHARPNESS, 2));
+      let PARITY_MULT = 1;
+      if ((HARMONIC & 1) === 0) {
+        PARITY_MULT = ODD_PARITY_BIAS;
+      }
+      const SPECTRAL_MASK = lerp(1, 0.15 + 1.65 * SCALE_RESONANCE, SCALE_SPECTROGRAM_WEIGHT) * Math.pow(HARMONIC, -SPECTRAL_ROLLOFF * 0.55) * PARITY_MULT;
+      const BIN_MAG = Math.hypot(REAL_BINS[HARMONIC], IMAGINARY_BINS[HARMONIC]);
+      const SHAPED_MAG = (BIN_MAG * 0.65 + 0.28 / HARMONIC) * SPECTRAL_MASK;
+      SHARPED_SPECTRA_AMP[HARMONIC - 1] = SHAPED_MAG;
+      SHARPED_SPECTRA_PHASE[HARMONIC - 1] = Math.atan2(IMAGINARY_BINS[HARMONIC], REAL_BINS[HARMONIC]);
+      SPECTRAL_ENERGY_SUM += SHAPED_MAG * SHAPED_MAG;
+    }
+    const SPECTRAL_NORM = 0.28 / (Math.sqrt(SPECTRAL_ENERGY_SUM * 0.5) || 1e-6);
+    for (let HARMONIC = 0; HARMONIC < HMAX; HARMONIC++) {
+      SHARPED_SPECTRA_AMP[HARMONIC] *= SPECTRAL_NORM;
+    }
+    const staticTimbreMips = new Array(LEVELS.length);
+    for (let LV_IDX = 0; LV_IDX < LEVELS.length; LV_IDX++) {
+      const MAX_H = LEVELS[LV_IDX];
+      const MIP_TABLE = new Float32Array(FRAME_SIZE);
+      for (let HARMONIC = 1; HARMONIC <= MAX_H; HARMONIC++) {
+        const LANCZOS_X = Math.PI * HARMONIC / (MAX_H + 1);
+        const LANCZOS_W = Math.sin(LANCZOS_X) / LANCZOS_X;
+        const AMP_H = SHARPED_SPECTRA_AMP[HARMONIC - 1] * LANCZOS_W;
+        if (AMP_H < 1e-6) continue;
+        const PH_H = SHARPED_SPECTRA_PHASE[HARMONIC - 1];
+        for (let SAMPLE_IDX = 0; SAMPLE_IDX < FRAME_SIZE; SAMPLE_IDX++) {
+          MIP_TABLE[SAMPLE_IDX] += AMP_H * Math.cos(AE_TAU * HARMONIC * SAMPLE_IDX / FRAME_SIZE + PH_H);
         }
-        if (has("ELECTRICITY")) {
-          if (audioMix.AUDIO_STYLE === "HYPER") {
-            const sq = Math.sin(2 * Math.PI * st2.freq * 2 * t2) + 0.5 * Math.sin(2 * Math.PI * st2.freq * 6 * t2);
-            mix += Math.tanh(sq * 2.4) * Math.exp(-locT * 9) * 0.18;
+      }
+      staticTimbreMips[LV_IDX] = MIP_TABLE;
+    }
+    const BODY_ROOT_HZ = 140 + P_I() * 760;
+    const BODY_FORMANTS = [];
+    for (let PEAK_IDX = 0; PEAK_IDX < 3; PEAK_IDX++) {
+      const SCALE_RATIO = INSTRUMENT_SCALE[Math.floor(P_I() * INSTRUMENT_SCALE.length)];
+      const OCT_MULT = Math.pow(2, Math.floor(P_I() * 2));
+      const PEAK_HZ = aeClamp(BODY_ROOT_HZ * SCALE_RATIO * OCT_MULT, 110, 5600);
+      const PEAK_Q = 2.4 + P_I() * 4.5;
+      BODY_FORMANTS.push({ hz: PEAK_HZ, q: PEAK_Q });
+    }
+    const BODY_RESONANCE_MIX = 0.14 + P_I() * 0.28;
+    const TIMBRE_STATIC_BLEND = 0.42 + P_I() * 0.42;
+    const free = P_I() < tempoSpread;
+    const freeRatio = Math.exp(lerp(Math.log(0.55), Math.log(2), P_I()));
+    const lockedRatio = LOCKED_RATIOS[Math.floor(P_I() * LOCKED_RATIOS.length)];
+    const tempoRatio = free ? freeRatio : lockedRatio;
+    const divs = aro > 0.66 ? [2, 4] : aro > 0.33 ? [1, 2, 4] : [1, 2];
+    const stepDiv = divs[Math.floor(P_I() * divs.length)];
+    const stepSec = aeClamp(60 / (bpm * tempoRatio * stepDiv), 0.09, 0.62);
+    const instBpm = 60 / (stepSec * stepDiv);
+    const LENS = [3, 4, 5, 6, 7, 8, 9, 10, 12, 16];
+    const patLen = LENS[Math.floor(P_I() * LENS.length)];
+    let densityBase = lerp(0.14, 0.48, aro);
+    if (VISUAL_MODE === "CALM") {
+      densityBase = lerp(0.12, 0.34, aro);
+    }
+    const density = densityBase * (center < 150 ? 0.8 : 1) * (0.65 + 0.6 * P_I());
+    const pulses = aeClamp(Math.round(patLen * density), 1, patLen);
+    const base = aeEuclid(patLen, pulses);
+    let first = base.indexOf(true);
+    if (first < 0) first = 0;
+    let BEST_ROTATION = Math.floor(P_I() * Math.min(3, patLen));
+    if (j2 > 0) {
+      let BEST_SCORE = 1e9;
+      for (let CANDIDATE_ROT = 0; CANDIDATE_ROT < patLen; CANDIDATE_ROT++) {
+        let COLLISION_SCORE = 0;
+        for (let STEP_IDX = 0; STEP_IDX < patLen; STEP_IDX++) {
+          if (base[(STEP_IDX + first) % patLen]) {
+            const GRID_SLOT = Math.floor((STEP_IDX + CANDIDATE_ROT) % patLen * (16 / patLen)) % 16;
+            COLLISION_SCORE += OCCUPIED_STEP_ENERGY[GRID_SLOT];
+          }
+        }
+        if (ch.hardness > 0.35) {
+          COLLISION_SCORE = Math.abs(COLLISION_SCORE - 0.8);
+        }
+        if (COLLISION_SCORE < BEST_SCORE) {
+          BEST_SCORE = COLLISION_SCORE;
+          BEST_ROTATION = CANDIDATE_ROT;
+        }
+      }
+    }
+    const startDelay = BEST_ROTATION;
+    const rhythm = new Array(patLen), accents = new Array(patLen);
+    for (let i2 = 0; i2 < patLen; i2++) {
+      const IS_PULSE = base[(i2 + first) % patLen];
+      rhythm[(i2 + startDelay) % patLen] = IS_PULSE;
+      if (IS_PULSE) {
+        const GRID_SLOT = Math.floor((i2 + startDelay) % patLen * (16 / patLen)) % 16;
+        OCCUPIED_STEP_ENERGY[GRID_SLOT] += 1;
+      }
+    }
+    for (let i2 = 0; i2 < patLen; i2++) accents[i2] = i2 === startDelay ? 1 : 0.48 + 0.52 * P_I();
+    const noteSteps = 1 + Math.floor(P_I() * lerp(3.2, 2, aro));
+    const legato = 0.38 + 0.54 * P_I();
+    const PHRASE_BAR_STEPS = patLen * (1 + Math.floor(P_I() * 2));
+    const PHRASE_CYCLE_LEN = 3 + Math.floor(P_I() * 4);
+    const PHRASE_REST_INDEX = 1 + Math.floor(P_I() * (PHRASE_CYCLE_LEN - 1));
+    const PHRASE_REST_ENABLED = P_I() < 0.62;
+    const attackSec = (IS_BASS ? lerp(0.03, 3e-3, Math.pow(hard, 0.7)) : lerp(0.068, 5e-3, Math.pow(hard, 0.75))) * lerp(1.15, 0.72, aro);
+    const decaySec = lerp(0.45, 0.12, hard);
+    const sustain = IS_BASS ? lerp(0.68, 0.26, hard) : lerp(0.65, 0.22, hard);
+    const releaseSec = lerp(0.42, 0.09, hard) * lerp(1.15, 0.75, aro);
+    const glideSec = IS_BASS ? lerp(3e-3, 0.016, (1 - hard) * P_I()) : lerp(4e-3, 0.036, (1 - hard) * (0.3 + 0.6 * P_I()));
+    const vibRate = lerp(4.2, 6.2, aro) + (P_I() - 0.5) * 0.6;
+    const vibDepth = IS_BASS ? lerp(0.5, 4, (1 - hard) * P_I()) : lerp(1.5, 11, 0.5 * (1 - hard) + 0.3 * aro);
+    const vibDelay = 0.22 + 0.36 * P_I();
+    const vibPhase = P_I();
+    const driftCents = IS_BASS ? 0.3 + 0.7 * P_I() : 1 + 2.2 * P_I();
+    const airLevel = lerp(0, 0.14, airN * airN * (0.2 + 0.8 * P_I())) * (IS_BASS ? 0.35 : 1);
+    const bright = 0.55 * hard + 0.45 * (1 - warm);
+    const minCutoff = IS_BASS ? 1150 : 480;
+    const toneCutoff = aeClamp(center * lerp(4.5, 16, bright), minCutoff, 11500);
+    const toneQ = 0.58 + 0.3 * hard;
+    const hpHz = Math.min(lerp(90, 28, warm), 0.55 * noteFreqs.reduce((a2, b2) => Math.min(a2, b2), 1e9));
+    const drive = Math.max(0, ch.hardness) * 2.1;
+    const warmBias = Math.max(0, ch.warmth) * 0.22;
+    const fxNames = ["chorus", "flanger", "distortion", "bitcrush", "lowpass", "formant", "autotune", "granulator", "none"];
+    const wetPos = Math.max(0, ch.wetness);
+    const bassSpatialScale = IS_BASS ? 0.12 : 1;
+    let CRUSH_WEIGHT = 0.05 + 0.45 * Math.max(0, ch.hardness) * aro;
+    let DIST_WEIGHT = (IS_BASS ? 0.45 : 0.2) + 1.45 * Math.max(0, ch.hardness);
+    let AUTOTUNE_WEIGHT = 0.35 + 0.55 * aro;
+    let GRANULATOR_WEIGHT = (0.04 + 0.85 * Math.pow(wetPos, 1.3)) * bassSpatialScale;
+    let CHORUS_WEIGHT = (0.12 + 1.25 * Math.pow(wet, 1.4)) * bassSpatialScale;
+    let FLANGER_WEIGHT = (0.04 + 0.75 * Math.pow(wetPos, 1.2) * (0.4 + 0.6 * aro)) * bassSpatialScale;
+    let FORMANT_WEIGHT = (0.28 + 0.65 * (1 - hard)) * (IS_BASS ? 0.22 : 1);
+    let NONE_WEIGHT = lerp(2.6, 0.65, wet);
+    if (VISUAL_MODE === "CALM") {
+      CRUSH_WEIGHT = 0;
+      DIST_WEIGHT = 0.05;
+      AUTOTUNE_WEIGHT = 0.25;
+      GRANULATOR_WEIGHT = 0.32 * Math.pow(wetPos, 1.3) * bassSpatialScale;
+      FLANGER_WEIGHT = 0;
+    } else if (VISUAL_MODE === "HYPER_VIVID") {
+      CRUSH_WEIGHT = 0.18 + 0.75 * Math.max(0, ch.hardness) * aro;
+      DIST_WEIGHT = (IS_BASS ? 0.55 : 0.25) + 1.7 * Math.max(0, ch.hardness);
+      AUTOTUNE_WEIGHT = 0.45 + 0.7 * aro;
+      GRANULATOR_WEIGHT = (0.08 + 0.95 * Math.pow(wetPos, 1.2)) * bassSpatialScale;
+    }
+    const fxW = [
+      CHORUS_WEIGHT,
+      FLANGER_WEIGHT,
+      DIST_WEIGHT,
+      CRUSH_WEIGHT,
+      0.5,
+      FORMANT_WEIGHT,
+      AUTOTUNE_WEIGHT,
+      GRANULATOR_WEIGHT,
+      NONE_WEIGHT
+    ];
+    const fx1 = aePickWeighted(fxNames, fxW, P_I());
+    const fx2 = aePickWeighted(fxNames, fxW, P_I());
+    const fx3 = aePickWeighted(fxNames, fxW, P_I());
+    const fxChain = [];
+    if (fx1 !== "none") fxChain.push(fx1);
+    if (P_I() < lerp(0.24, 0.58, wet) && fx2 !== "none" && !fxChain.includes(fx2)) fxChain.push(fx2);
+    if ((VISUAL_MODE === "HYPER_VIVID" && P_I() < 0.28 * wet || P_I() < 0.12 * wet) && fx3 !== "none" && !fxChain.includes(fx3)) {
+      fxChain.push(fx3);
+    }
+    for (let SWAP_IDX = fxChain.length - 1; SWAP_IDX > 0; SWAP_IDX--) {
+      const TARGET_IDX = Math.floor(P_I() * (SWAP_IDX + 1));
+      const TEMP_FX = fxChain[SWAP_IDX];
+      fxChain[SWAP_IDX] = fxChain[TARGET_IDX];
+      fxChain[TARGET_IDX] = TEMP_FX;
+    }
+    const HAS_AUTOTUNE = fxChain.includes("autotune");
+    const AUTOTUNE_SNAP = 0.35 + 0.65 * P_I();
+    const GRAIN_PITCH_OPTIONS = [0.5, 1, 1, 1.5, 2, 0.992, 1.008];
+    const GRAIN_PITCH_RATIO = GRAIN_PITCH_OPTIONS[Math.floor(P_I() * GRAIN_PITCH_OPTIONS.length)];
+    let GRAIN_SIZE_SECONDS = 0.035 + P_I() * 0.105;
+    let GRAIN_REVERSE_CHANCE = 0.42 * P_I();
+    if (VISUAL_MODE === "CALM") {
+      GRAIN_SIZE_SECONDS = 0.065 + P_I() * 0.085;
+      GRAIN_REVERSE_CHANCE = 0.08 * P_I();
+    }
+    const GRAIN_SCATTER_SECONDS = 0.08 + P_I() * 0.34;
+    const GRANULATOR_MIX = 0.22 + 0.36 * wet;
+    const vA2 = Math.floor(P_I() * 5);
+    let vB = Math.floor(P_I() * 5);
+    if (vB === vA2) vB = (vB + 2) % 5;
+    let FINAL_BLEND = BLEND_MODES[Math.floor(P_I() * BLEND_MODES.length)];
+    if (REGISTER_CONFLICT && j2 > 0 && P_I() < 0.45) {
+      FINAL_BLEND = "mask";
+    }
+    instruments.push({
+      id: j2,
+      seed: slot,
+      shape,
+      baseSurfX,
+      baseSurfY,
+      surfRadius,
+      zCenter,
+      zRange,
+      orbitRate,
+      rotX,
+      rotY,
+      rotZ,
+      hamOmega1: HAMILTONIAN_OMEGA_1,
+      hamOmega2: HAMILTONIAN_OMEGA_2,
+      hamOmega3: HAMILTONIAN_OMEGA_3,
+      hamCoupling: HAMILTONIAN_COUPLING,
+      t0: morphStart * 40,
+      baseFreq,
+      finalFreq: noteFreqs[0],
+      noteFreqs,
+      detuneCents,
+      scaleTarget: scale[Math.floor(P_I() * scale.length)],
+      octaveShift: oct - Math.floor(centerOct),
+      center,
+      tempoRatio,
+      bpm: instBpm,
+      stepSec,
+      stepDiv,
+      patLen,
+      rhythm,
+      accents,
+      noteSteps,
+      legato,
+      phraseBarSteps: PHRASE_BAR_STEPS,
+      phraseCycleLen: PHRASE_CYCLE_LEN,
+      phraseRestIndex: PHRASE_REST_INDEX,
+      phraseRestEnabled: PHRASE_REST_ENABLED,
+      character: ch,
+      attackSec,
+      decaySec,
+      sustain,
+      releaseSec,
+      glideSec,
+      vibRate,
+      vibDepth,
+      vibDelay,
+      vibPhase,
+      driftCents,
+      airLevel,
+      toneCutoff,
+      toneQ,
+      hpHz,
+      drive,
+      warmBias,
+      staticTimbreMips,
+      bodyFormants: BODY_FORMANTS,
+      bodyResonanceMix: BODY_RESONANCE_MIX,
+      timbreStaticBlend: TIMBRE_STATIC_BLEND,
+      hasAutotune: HAS_AUTOTUNE,
+      autotuneSnap: AUTOTUNE_SNAP,
+      grainSizeSeconds: GRAIN_SIZE_SECONDS,
+      grainScatterSeconds: GRAIN_SCATTER_SECONDS,
+      grainPitchRatio: GRAIN_PITCH_RATIO,
+      grainReverseChance: GRAIN_REVERSE_CHANCE,
+      granulatorMix: GRANULATOR_MIX,
+      fx: fxChain[0] || "none",
+      fxChain,
+      fxMix: lerp(0.06, 0.54, Math.pow(wet, 1.35) * (0.35 + 0.65 * P_I())),
+      send: lerp(0, 0.42, Math.pow(wet, 1.65) * (0.3 + 0.7 * P_I())) * (IS_BASS ? 0.3 : 1),
+      chorusRate: 0.15 + 0.85 * P_I(),
+      chorusDepth: lerp(5e-4, 28e-4, 0.35 * wet + 0.65 * P_I()),
+      chorusBaseScale: lerp(0.35, 1.15, 0.4 * wide + 0.6 * P_I()),
+      flangerRate: 0.06 + 0.35 * P_I(),
+      flangerFb: (P_I() < 0.5 ? -1 : 1) * (0.18 + 0.34 * P_I()),
+      sweepBase: aeClamp(center * lerp(2.5, 9, P_I()), 320, 5600),
+      sweepDepth: 0.6 + 1.25 * P_I(),
+      sweepRate: 0.07 + 0.65 * P_I(),
+      sweepQ: 0.9 + 1.4 * P_I(),
+      sweepPhase: P_I(),
+      crushBits: 7 + Math.floor(P_I() * 4),
+      crushHold: 1 + Math.floor(P_I() * 3),
+      vowelA: vA2,
+      vowelB: vB,
+      vowelRate: 0.05 + 0.35 * P_I(),
+      formantShift: 0.85 + 0.35 * P_I(),
+      formantPhase: P_I(),
+      blend: FINAL_BLEND,
+      blendDepth: 0.22 + 0.35 * P_I(),
+      pan: (aeFrac(panOffset + slot * 0.7548776662466927) * 2 - 1) * (IS_BASS ? 0.18 : 0.15 + 0.75 * wide),
+      level: 0.24 + 0.68 * Math.pow(P_I(), 1.15),
+      noiseSeed: Math.floor(P_I() * 2147483646) + 1,
+      // legacy fields
+      morphSpeed: orbitRate,
+      morphStart,
+      timbreOffset: 0,
+      rotX_: rotX,
+      active: false,
+      currentMorph: morphStart,
+      smoothState: 0
+    });
+  }
+  return {
+    seed: seedHash,
+    SR: opts.sampleRate || 44100,
+    scale,
+    instruments,
+    bpm,
+    durationMax: 20,
+    tempoSpread,
+    visualIntensity: VISUAL_MODE,
+    globalHamiltonianPhase: GLOBAL_HAMILTONIAN_PHASE,
+    character: master,
+    surfaceSharpness,
+    reverb: { room: lerp(0.03, 0.28, Math.pow(aeT01(master.wetness), 1.35)), damp: lerp(0.45, 0.85, aeT01(master.warmth)) },
+    wavetableVolume,
+    longProfile,
+    Z_FRAMES,
+    FRAME_SIZE,
+    SURFACE_SIZE,
+    HMAX,
+    LEVELS,
+    spectra,
+    phaseIdx,
+    sinTab,
+    mipCache: []
+  };
+}
+function aeTrajectory(inst, t2, S2, Z2, o2, globalPhase = 0) {
+  const r2 = inst.orbitRate * 0.5, tt2 = t2 + inst.t0;
+  const PHASE_1 = AE_TAU * r2 * inst.hamOmega1 * tt2 + inst.rotX + globalPhase * 0.25;
+  const PHASE_2 = AE_TAU * r2 * inst.hamOmega2 * tt2 + inst.rotY - globalPhase * 0.17;
+  const PHASE_3 = AE_TAU * r2 * inst.hamOmega3 * tt2 + inst.rotZ;
+  const COUPLED_PERTURBATION = inst.hamCoupling * Math.sin(PHASE_2 - 0.618 * PHASE_3);
+  const drift = Math.sin(0.037 * tt2 + globalPhase) * 0.3 + Math.sin(0.017 * tt2) * 0.5;
+  let u2, v2, w2;
+  if (inst.shape === "sphere") {
+    const th2 = PHASE_1 + COUPLED_PERTURBATION + drift * 0.7;
+    const ph2 = Math.PI * (0.5 + 0.5 * Math.sin(PHASE_2 + 0.5 * Math.cos(PHASE_3) + drift)), sp = Math.sin(ph2);
+    u2 = sp * Math.cos(th2);
+    v2 = sp * Math.sin(th2);
+    w2 = Math.cos(ph2);
+  } else if (inst.shape === "torus") {
+    const th2 = PHASE_1 + COUPLED_PERTURBATION + drift, ph2 = PHASE_2 + 0.4 * Math.sin(PHASE_3);
+    const q2 = 1 + 0.45 * Math.cos(th2 + drift * 0.5);
+    u2 = q2 * Math.cos(ph2) / 1.45;
+    v2 = q2 * Math.sin(ph2) / 1.45;
+    w2 = Math.sin(th2);
+  } else if (inst.shape === "cube") {
+    u2 = aeTri(PHASE_1 / AE_TAU + 0.18 * Math.sin(PHASE_2));
+    v2 = aeTri(PHASE_2 / AE_TAU + 0.18 * Math.cos(PHASE_3));
+    w2 = aeTri(PHASE_3 / AE_TAU + 0.18 * COUPLED_PERTURBATION);
+  } else {
+    u2 = Math.sin(PHASE_1 + COUPLED_PERTURBATION);
+    v2 = Math.sin(PHASE_2 + 0.55 * Math.sin(PHASE_1));
+    w2 = Math.sin(PHASE_3 + 0.55 * Math.cos(PHASE_2));
+  }
+  o2[0] = aeReflect(inst.baseSurfX + u2 * inst.surfRadius, S2 - 1);
+  o2[1] = aeReflect(inst.baseSurfY + v2 * inst.surfRadius, S2 - 1);
+  o2[2] = aeReflect(inst.zCenter + w2 * inst.zRange, Z2 - 1);
+}
+function aeSynthVoice(plan, inst, SR, out) {
+  const TOTAL = out.length;
+  out.fill(0);
+  const N2 = plan.FRAME_SIZE, MASK = N2 - 1, S2 = plan.SURFACE_SIZE, Z2 = plan.Z_FRAMES, LEVELS = plan.LEVELS;
+  const CTRL = AE_CTRL;
+  const stepSamples = inst.stepSec * SR, patLen = inst.patLen;
+  const gateSamples = Math.max(inst.noteSteps * stepSamples * inst.legato, (inst.attackSec + 0.08) * SR);
+  const attInc = 1 / Math.max(1, inst.attackSec * SR);
+  const sus = inst.sustain;
+  const decCoef = 1 - Math.exp(-3 / Math.max(1, inst.decaySec * SR));
+  const relCoef = Math.exp(-6.9 / Math.max(1, inst.releaseSec * SR));
+  const glideCoef = 1 - Math.exp(-CTRL / Math.max(1, inst.glideSec * SR));
+  const bnk = 1 - Math.exp(-AE_TAU * 3e3 / SR);
+  const chiffCoef = Math.exp(-1 / (0.09 * SR));
+  const air = inst.airLevel * 2.5;
+  const noteFreqs = inst.noteFreqs, nNotes = noteFreqs.length;
+  const traj0 = [0, 0, 0], traj1 = [0, 0, 0];
+  const SCALE_DEGREES = plan.scale.slice(0, -1).map((RATIO_LOG) => RATIO_LOG - 1);
+  const ROOT_LOG_OFFSET = aeLog2(AE_C2_HZ);
+  let DYNAMIC_LP_STATE = 0;
+  let phase = 0, inc = noteFreqs[0] / SR, env = 0, stage = 0, gateEnd = 0, vel = 1;
+  let curLogF = aeLog2(noteFreqs[0]), tgtLogF = curLogF, haveNote = false, noteIdx = 0, stepIdx = 0;
+  let age = 0, chiff = 0, bn2 = 0, bn22 = 0, ns2 = inst.noiseSeed | 0, wasActive = false;
+  let ta2, tb, tc2, td, te2, tf, tg2, th2, STATIC_TABLE;
+  for (let b0 = 0; b0 < TOTAL; b0 += CTRL) {
+    const b1 = Math.min(TOTAL, b0 + CTRL);
+    while (stepIdx * stepSamples < b1) {
+      const pp = stepIdx % patLen;
+      let IN_PHRASE_REST = false;
+      if (inst.phraseRestEnabled && inst.phraseBarSteps > 0) {
+        const BAR_INDEX = Math.floor(stepIdx / inst.phraseBarSteps) % inst.phraseCycleLen;
+        if (BAR_INDEX === inst.phraseRestIndex) {
+          IN_PHRASE_REST = true;
+        }
+      }
+      if (!IN_PHRASE_REST && inst.rhythm[pp]) {
+        tgtLogF = aeLog2(noteFreqs[noteIdx % nNotes]);
+        noteIdx++;
+        if (!haveNote) {
+          curLogF = tgtLogF;
+          haveNote = true;
+        }
+        stage = 1;
+        gateEnd = b0 + gateSamples;
+        age = 0;
+        chiff = 1;
+        vel = inst.accents[pp];
+      }
+      stepIdx++;
+    }
+    if (stage >= 1 && stage <= 3 && b0 >= gateEnd) stage = 4;
+    if (stage === 0) {
+      wasActive = false;
+      DYNAMIC_LP_STATE = 0;
+      continue;
+    }
+    const t2 = b0 / SR;
+    age += CTRL / SR;
+    curLogF += (tgtLogF - curLogF) * glideCoef;
+    const vibG = aeClamp((age - inst.vibDelay) / 0.35, 0, 1);
+    const cents = inst.vibDepth * vibG * aeSinLU(inst.vibRate * t2 + inst.vibPhase) + inst.driftCents * aeSinLU(0.07 * t2 + inst.vibPhase * 0.37);
+    let EFFECTIVE_LOG_FREQ = curLogF + (inst.detuneCents + cents) / 1200;
+    if (inst.hasAutotune && SCALE_DEGREES.length > 0) {
+      const RELATIVE_LOG = EFFECTIVE_LOG_FREQ - ROOT_LOG_OFFSET;
+      const BASE_OCT = Math.floor(RELATIVE_LOG);
+      const FRAC_OCT = RELATIVE_LOG - BASE_OCT;
+      let NEAREST_DEGREE = SCALE_DEGREES[0];
+      let MIN_DIST = 9;
+      for (let D_IDX = 0; D_IDX < SCALE_DEGREES.length; D_IDX++) {
+        const DIST = Math.abs(FRAC_OCT - SCALE_DEGREES[D_IDX]);
+        if (DIST < MIN_DIST) {
+          MIN_DIST = DIST;
+          NEAREST_DEGREE = SCALE_DEGREES[D_IDX];
+        }
+      }
+      const QUANTIZED_LOG = ROOT_LOG_OFFSET + BASE_OCT + NEAREST_DEGREE;
+      EFFECTIVE_LOG_FREQ = lerp(EFFECTIVE_LOG_FREQ, QUANTIZED_LOG, inst.autotuneSnap);
+    }
+    const freq = Math.pow(2, EFFECTIVE_LOG_FREQ);
+    const incNew = freq / SR;
+    if (!wasActive) inc = incNew;
+    const dinc = (incNew - inc) / CTRL;
+    wasActive = true;
+    const allowed = Math.floor(0.44 * SR / (freq * 1.06));
+    let lv = 0;
+    while (lv < LEVELS.length - 1 && LEVELS[lv] > allowed) lv++;
+    aeTrajectory(inst, t2, S2, Z2, traj0, plan.globalHamiltonianPhase || 0);
+    aeTrajectory(inst, t2 + CTRL / SR, S2, Z2, traj1, plan.globalHamiltonianPhase || 0);
+    const bx = Math.min(Math.floor(traj0[0]), S2 - 2), by = Math.min(Math.floor(traj0[1]), S2 - 2), bz = Math.min(Math.floor(traj0[2]), Z2 - 2);
+    let fx = aeClamp(traj0[0] - bx, 0, 1), fy = aeClamp(traj0[1] - by, 0, 1), fz = aeClamp(traj0[2] - bz, 0, 1);
+    const dfx = (aeClamp(traj1[0] - bx, 0, 1) - fx) / CTRL, dfy = (aeClamp(traj1[1] - by, 0, 1) - fy) / CTRL, dfz = (aeClamp(traj1[2] - bz, 0, 1) - fz) / CTRL;
+    ta2 = aeGetTable(plan, by, bx, bz, lv);
+    tb = aeGetTable(plan, by, bx + 1, bz, lv);
+    tc2 = aeGetTable(plan, by + 1, bx, bz, lv);
+    td = aeGetTable(plan, by + 1, bx + 1, bz, lv);
+    te2 = aeGetTable(plan, by, bx, bz + 1, lv);
+    tf = aeGetTable(plan, by, bx + 1, bz + 1, lv);
+    tg2 = aeGetTable(plan, by + 1, bx, bz + 1, lv);
+    th2 = aeGetTable(plan, by + 1, bx + 1, bz + 1, lv);
+    STATIC_TABLE = inst.staticTimbreMips[lv];
+    const STATIC_MIX = aeClamp(inst.timbreStaticBlend * (0.65 + 0.35 * Math.min(1, age / 0.12)), 0, 0.92);
+    const DYNAMIC_CUTOFF_ALPHA = aeClamp(0.36 + 0.6 * Math.max(env, chiff * 0.85), 0.34, 0.96);
+    for (let k2 = b0; k2 < b1; k2++) {
+      if (stage === 1) {
+        env += attInc;
+        if (env >= 1) {
+          env = 1;
+          stage = 2;
+        }
+      } else if (stage === 2) {
+        env += (sus - env) * decCoef;
+        if (env - sus < 5e-4) {
+          env = sus;
+          stage = 3;
+        }
+      } else if (stage === 4) {
+        env *= relCoef;
+        if (env < 1e-4) {
+          env = 0;
+          stage = 0;
+          wasActive = false;
+          break;
+        }
+      }
+      phase += inc;
+      inc += dinc;
+      if (phase >= 1) phase -= 1;
+      const x2 = phase * N2, i0 = x2 | 0, fr2 = x2 - i0, i1 = i0 + 1 & MASK;
+      const wx1 = fx, wx0 = 1 - fx, wy1 = fy, wy0 = 1 - fy;
+      const a0 = wx0 * wy0, a1 = wx1 * wy0, a2 = wx0 * wy1, a3 = wx1 * wy1;
+      const s0 = (a0 * ta2[i0] + a1 * tb[i0] + a2 * tc2[i0] + a3 * td[i0]) * (1 - fz) + (a0 * te2[i0] + a1 * tf[i0] + a2 * tg2[i0] + a3 * th2[i0]) * fz;
+      const s1 = (a0 * ta2[i1] + a1 * tb[i1] + a2 * tc2[i1] + a3 * td[i1]) * (1 - fz) + (a0 * te2[i1] + a1 * tf[i1] + a2 * tg2[i1] + a3 * th2[i1]) * fz;
+      const SURFACE_WAVE_SAMPLE = s0 + (s1 - s0) * fr2;
+      const STATIC_WAVE_SAMPLE = STATIC_TABLE[i0] + (STATIC_TABLE[i1] - STATIC_TABLE[i0]) * fr2;
+      let wv = lerp(SURFACE_WAVE_SAMPLE, STATIC_WAVE_SAMPLE, STATIC_MIX);
+      DYNAMIC_LP_STATE += (wv - DYNAMIC_LP_STATE) * DYNAMIC_CUTOFF_ALPHA;
+      wv = DYNAMIC_LP_STATE;
+      fx += dfx;
+      fy += dfy;
+      fz += dfz;
+      if (air > 1e-3) {
+        ns2 ^= ns2 << 13;
+        ns2 ^= ns2 >>> 17;
+        ns2 ^= ns2 << 5;
+        bn2 += (ns2 / 2147483648 - bn2) * bnk;
+        bn22 += (bn2 - bn22) * bnk;
+        chiff *= chiffCoef;
+        wv += bn22 * air * (0.35 + 0.65 * chiff);
+      }
+      out[k2] = wv * env * vel;
+    }
+  }
+}
+function aeBqNew() {
+  return { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, z1: 0, z2: 0 };
+}
+function aeBqSet(f2, type, fc2, Q2, SR) {
+  fc2 = aeClamp(fc2, 10, SR * 0.45);
+  const w0 = AE_TAU * fc2 / SR, cs2 = Math.cos(w0), sn2 = Math.sin(w0), al = sn2 / (2 * Q2);
+  let b0, b1, b2;
+  if (type === "lp") {
+    b0 = (1 - cs2) / 2;
+    b1 = 1 - cs2;
+    b2 = b0;
+  } else if (type === "hp") {
+    b0 = (1 + cs2) / 2;
+    b1 = -(1 + cs2);
+    b2 = b0;
+  } else {
+    b0 = al;
+    b1 = 0;
+    b2 = -al;
+  }
+  const a0 = 1 + al;
+  f2.b0 = b0 / a0;
+  f2.b1 = b1 / a0;
+  f2.b2 = b2 / a0;
+  f2.a1 = -2 * cs2 / a0;
+  f2.a2 = (1 - al) / a0;
+}
+function aeBqTick(f2, x2) {
+  const y2 = f2.b0 * x2 + f2.z1;
+  f2.z1 = f2.b1 * x2 - f2.a1 * y2 + f2.z2;
+  f2.z2 = f2.b2 * x2 - f2.a2 * y2;
+  return y2;
+}
+function aeBqRun(buf, f2) {
+  for (let i2 = 0; i2 < buf.length; i2++) buf[i2] = aeBqTick(f2, buf[i2]);
+}
+function aeDcBlock(buf) {
+  let x1 = 0, y1 = 0;
+  for (let i2 = 0; i2 < buf.length; i2++) {
+    const x2 = buf[i2], y2 = x2 - x1 + 0.995 * y1;
+    x1 = x2;
+    y1 = y2;
+    buf[i2] = y2;
+  }
+}
+function aeActiveRms(buf) {
+  let e2 = 0, c2 = 0;
+  for (let i2 = 0; i2 < buf.length; i2++) {
+    const a2 = buf[i2];
+    if (a2 > 1e-5 || a2 < -1e-5) {
+      e2 += a2 * a2;
+      c2++;
+    }
+  }
+  return c2 ? Math.sqrt(e2 / c2) : 0;
+}
+function aeNormalize(buf, target) {
+  const r2 = aeActiveRms(buf);
+  if (r2 < 1e-7) return 0;
+  const g2 = aeClamp(target / r2, 0.02, 50);
+  for (let i2 = 0; i2 < buf.length; i2++) buf[i2] *= g2;
+  return g2;
+}
+function aeFxDistortion(buf, drive, bias) {
+  const g2 = 1 + drive * 3, tb = Math.tanh(bias), comp = 1 / Math.tanh(g2 * 0.8);
+  for (let i2 = 0; i2 < buf.length; i2++) {
+    let x2 = g2 * buf[i2] + bias;
+    buf[i2] = (Math.tanh(x2) - 0.3 * Math.sin(x2 * 3) - tb) * comp * 0.85;
+  }
+}
+function aeFxBitcrush(buf, bits, hold) {
+  const lv = Math.pow(2, bits - 1);
+  let held = 0, cnt = 0;
+  for (let i2 = 0; i2 < buf.length; i2++) {
+    if (cnt === 0) held = Math.round(buf[i2] * lv) / lv;
+    cnt = (cnt + 1) % hold;
+    buf[i2] = 0.5 * buf[i2] + 0.5 * held;
+  }
+}
+function aeFxSweptLowpass(buf, inst, SR) {
+  const f2 = aeBqNew(), blk = 64;
+  for (let i2 = 0; i2 < buf.length; i2 += blk) {
+    const fc2 = inst.sweepBase * Math.pow(2, inst.sweepDepth * aeSinLU(inst.sweepRate * (i2 / SR) + inst.sweepPhase));
+    aeBqSet(f2, "lp", fc2, inst.sweepQ, SR);
+    const end = Math.min(buf.length, i2 + blk);
+    for (let k2 = i2; k2 < end; k2++) buf[k2] = aeBqTick(f2, buf[k2]);
+  }
+}
+function aeFxFormant(buf, inst, SR) {
+  const fs2 = [aeBqNew(), aeBqNew(), aeBqNew()], blk = 64, bw = [90, 110, 150];
+  const bwScale = aeClamp(inst.center / 180, 1, 4);
+  const A2 = AE_VOWELS[inst.vowelA], B2 = AE_VOWELS[inst.vowelB];
+  for (let i2 = 0; i2 < buf.length; i2 += blk) {
+    const m2 = 0.5 + 0.5 * aeSinLU(inst.vowelRate * (i2 / SR) + inst.formantPhase);
+    for (let q2 = 0; q2 < 3; q2++) {
+      const F2 = lerp(A2[q2], B2[q2], m2) * inst.formantShift;
+      aeBqSet(fs2[q2], "bp", F2, F2 / (bw[q2] * bwScale), SR);
+    }
+    const end = Math.min(buf.length, i2 + blk);
+    for (let k2 = i2; k2 < end; k2++) {
+      const x2 = buf[k2];
+      buf[k2] = 0.2 * x2 + 2 * (aeBqTick(fs2[0], x2) + 0.7 * aeBqTick(fs2[1], x2) + 0.4 * aeBqTick(fs2[2], x2));
+    }
+  }
+}
+function aeDelayRead(buf, size, w2, d2) {
+  let p2 = w2 - d2;
+  if (p2 < 0) p2 += size;
+  const i0 = p2 | 0, fr2 = p2 - i0, i1 = i0 + 1 === size ? 0 : i0 + 1;
+  return buf[i0] + (buf[i1] - buf[i0]) * fr2;
+}
+function aeFxChorus(src, outL, outR, inst, SR) {
+  const size = Math.ceil(SR * 0.05) + 4, buf = new Float32Array(size);
+  const cs2 = inst.chorusBaseScale || 1;
+  const b0 = 0.011 * cs2 * SR, b1 = 0.017 * cs2 * SR, b2 = 0.023 * cs2 * SR, depth = inst.chorusDepth * SR;
+  const rate = inst.chorusRate, mix = inst.fxMix;
+  let w2 = 0;
+  for (let i2 = 0; i2 < src.length; i2++) {
+    const t2 = i2 / SR, x2 = src[i2];
+    buf[w2] = x2;
+    const t0 = aeDelayRead(buf, size, w2, b0 + depth * aeSinLU(rate * t2));
+    const t1 = aeDelayRead(buf, size, w2, b1 + depth * aeSinLU(rate * 1.07 * t2 + 0.333));
+    const t22 = aeDelayRead(buf, size, w2, b2 + depth * aeSinLU(rate * 0.93 * t2 + 0.667));
+    const dry = x2 * (1 - 0.5 * mix);
+    outL[i2] = dry + mix * (0.55 * t0 + 0.35 * t22);
+    outR[i2] = dry + mix * (0.55 * t1 + 0.35 * t22);
+    if (++w2 === size) w2 = 0;
+  }
+}
+function aeFxFlanger(src, outL, outR, inst, SR) {
+  const size = Math.ceil(SR * 0.012) + 4, bl = new Float32Array(size), br2 = new Float32Array(size);
+  const rate = inst.flangerRate, fb = inst.flangerFb, mix = inst.fxMix;
+  const minD = 6e-4 * SR, span = 34e-4 * SR;
+  let w2 = 0;
+  for (let i2 = 0; i2 < src.length; i2++) {
+    const t2 = i2 / SR, x2 = src[i2];
+    const yl = aeDelayRead(bl, size, w2, minD + span * (0.5 + 0.5 * aeSinLU(rate * t2)));
+    const yr2 = aeDelayRead(br2, size, w2, minD + span * (0.5 + 0.5 * aeSinLU(rate * t2 + 0.25)));
+    bl[w2] = x2 + fb * yl;
+    br2[w2] = x2 + fb * yr2;
+    outL[i2] = x2 + mix * yl;
+    outR[i2] = x2 + mix * yr2;
+    if (++w2 === size) w2 = 0;
+  }
+}
+function aeReverb(inL, inR, SR, room, damp, outL, outR) {
+  const sc2 = SR / 44100, spread = Math.round(23 * sc2);
+  const combT = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617], apT = [556, 441, 341, 225];
+  const fb = room * 0.28 + 0.7, d1 = damp, d2 = 1 - damp;
+  const mk = (ch) => ({
+    cb: combT.map((t2) => new Float32Array(Math.round(t2 * sc2) + ch * spread)),
+    ci: new Int32Array(8),
+    cs: new Float32Array(8),
+    ab: apT.map((t2) => new Float32Array(Math.round(t2 * sc2) + ch * spread)),
+    ai: new Int32Array(4)
+  });
+  const chans = [mk(0), mk(1)], outs = [outL, outR];
+  for (let i2 = 0; i2 < inL.length; i2++) {
+    const inp = (inL[i2] + inR[i2]) * 0.015;
+    for (let c2 = 0; c2 < 2; c2++) {
+      const R2 = chans[c2];
+      let sum = 0;
+      for (let k2 = 0; k2 < 8; k2++) {
+        const b2 = R2.cb[k2], idx = R2.ci[k2], o2 = b2[idx];
+        R2.cs[k2] = o2 * d2 + R2.cs[k2] * d1;
+        b2[idx] = inp + R2.cs[k2] * fb;
+        R2.ci[k2] = idx + 1 === b2.length ? 0 : idx + 1;
+        sum += o2;
+      }
+      for (let k2 = 0; k2 < 4; k2++) {
+        const b2 = R2.ab[k2], idx = R2.ai[k2], bo2 = b2[idx];
+        b2[idx] = sum + bo2 * 0.5;
+        sum = bo2 - sum;
+        R2.ai[k2] = idx + 1 === b2.length ? 0 : idx + 1;
+      }
+      outs[c2][i2] = sum * 3;
+    }
+  }
+}
+function aeSoftLimit(x2, CEILING_AMPLITUDE = 0.35481339) {
+  const a2 = x2 < 0 ? -x2 : x2;
+  if (a2 < CEILING_AMPLITUDE * 0.7) return x2;
+  const y2 = CEILING_AMPLITUDE * Math.tanh(a2 / CEILING_AMPLITUDE);
+  if (x2 < 0) return -y2;
+  return y2;
+}
+function renderSongPlan(plan, opts = {}) {
+  const SR = opts.sampleRate || plan.SR;
+  const requested = typeof opts.durationSec === "number" ? opts.durationSec : 20;
+  const capDur = typeof opts.durationMax === "number" ? Math.max(requested, opts.durationMax) : plan.durationMax;
+  const DUR = Math.max(0.5, Math.min(requested, capDur));
+  const TOTAL = Math.floor(SR * DUR);
+  const stereo = opts.stereo !== false;
+  const dryL = new Float32Array(TOTAL), dryR = new Float32Array(TOTAL);
+  const sendL = new Float32Array(TOTAL), sendR = new Float32Array(TOTAL);
+  const stem = new Float32Array(TOTAL), fxL = new Float32Array(TOTAL), fxR = new Float32Array(TOTAL);
+  const BODY_RESONANCE_BUFFER = new Float32Array(TOTAL);
+  let maxSend = 0;
+  const order = plan.instruments.filter((i2) => i2.blend === "add").concat(plan.instruments.filter((i2) => i2.blend !== "add"));
+  const fa2 = 1 - Math.exp(-1 / (0.01 * SR)), fr2 = 1 - Math.exp(-1 / (0.12 * SR));
+  const PRE_COMBINE_SOFT_CEILING = 0.19952623;
+  for (const inst of order) {
+    aeSynthVoice(plan, inst, SR, stem);
+    if (aeNormalize(stem, 0.18) === 0) continue;
+    const hp = aeBqNew();
+    aeBqSet(hp, "hp", inst.hpHz, 0.707, SR);
+    aeBqRun(stem, hp);
+    let IS_STEREO_CHAIN = false;
+    let L2 = stem;
+    let R2 = stem;
+    for (const name of inst.fxChain) {
+      if (name === "autotune") continue;
+      if (name === "chorus" || name === "flanger") {
+        if (!IS_STEREO_CHAIN) {
+          if (name === "chorus") aeFxChorus(L2, fxL, fxR, inst, SR);
+          else aeFxFlanger(L2, fxL, fxR, inst, SR);
+          L2 = fxL;
+          R2 = fxR;
+          IS_STEREO_CHAIN = true;
+        } else {
+          const TEMP_LEFT = new Float32Array(L2);
+          const TEMP_RIGHT = new Float32Array(R2);
+          if (name === "chorus") {
+            aeFxChorus(TEMP_LEFT, L2, BODY_RESONANCE_BUFFER, inst, SR);
+            aeFxChorus(TEMP_RIGHT, BODY_RESONANCE_BUFFER, R2, inst, SR);
           } else {
-            mix += Math.sin(2 * Math.PI * st2.freq * 2 * t2) * Math.exp(-locT * 7) * (audioMix.AUDIO_STYLE === "MIXED" ? 0.17 : 0.13);
+            aeFxFlanger(TEMP_LEFT, L2, BODY_RESONANCE_BUFFER, inst, SR);
+            aeFxFlanger(TEMP_RIGHT, BODY_RESONANCE_BUFFER, R2, inst, SR);
+          }
+        }
+      } else {
+        let CHANNEL_TARGETS = [L2];
+        if (IS_STEREO_CHAIN) {
+          CHANNEL_TARGETS = [L2, R2];
+        }
+        for (let CH_IDX = 0; CH_IDX < CHANNEL_TARGETS.length; CH_IDX++) {
+          const TARGET_BUF = CHANNEL_TARGETS[CH_IDX];
+          if (name === "distortion") aeFxDistortion(TARGET_BUF, inst.drive + 0.3, inst.warmBias);
+          else if (name === "bitcrush") aeFxBitcrush(TARGET_BUF, inst.crushBits, inst.crushHold);
+          else if (name === "lowpass") aeFxSweptLowpass(TARGET_BUF, inst, SR);
+          else if (name === "formant") aeFxFormant(TARGET_BUF, inst, SR);
+          else if (name === "granulator") {
+            BODY_RESONANCE_BUFFER.fill(0);
+            const GRAIN_SAMPLES = Math.max(256, Math.floor((inst.grainSizeSeconds || 0.08) * SR));
+            const HOP_SAMPLES = Math.max(128, Math.floor(GRAIN_SAMPLES * 0.35));
+            const SCATTER_SAMPLES = Math.max(GRAIN_SAMPLES, Math.floor((inst.grainScatterSeconds || 0.2) * SR));
+            const PITCH_RATIO = inst.grainPitchRatio || 1;
+            const REVERSE_CHANCE = inst.grainReverseChance || 0.15;
+            const GRANULATOR_MIX = inst.granulatorMix || 0.35;
+            let GRAIN_RANDOM_STATE = inst.noiseSeed + CH_IDX * 104729 ^ 1369947887 | 1;
+            const HANN_WINDOW = new Float32Array(GRAIN_SAMPLES);
+            for (let WINDOW_INDEX = 0; WINDOW_INDEX < GRAIN_SAMPLES; WINDOW_INDEX++) {
+              HANN_WINDOW[WINDOW_INDEX] = 0.5 - 0.5 * Math.cos(AE_TAU * WINDOW_INDEX / (GRAIN_SAMPLES - 1));
+            }
+            for (let WRITE_START = 0; WRITE_START < TOTAL; WRITE_START += HOP_SAMPLES) {
+              GRAIN_RANDOM_STATE ^= GRAIN_RANDOM_STATE << 13;
+              GRAIN_RANDOM_STATE ^= GRAIN_RANDOM_STATE >>> 17;
+              GRAIN_RANDOM_STATE ^= GRAIN_RANDOM_STATE << 5;
+              const RANDOM_SCATTER = (GRAIN_RANDOM_STATE >>> 0) / 4294967296;
+              GRAIN_RANDOM_STATE ^= GRAIN_RANDOM_STATE << 13;
+              GRAIN_RANDOM_STATE ^= GRAIN_RANDOM_STATE >>> 17;
+              GRAIN_RANDOM_STATE ^= GRAIN_RANDOM_STATE << 5;
+              const RANDOM_DIRECTION = (GRAIN_RANDOM_STATE >>> 0) / 4294967296;
+              const LOOKBACK_OFFSET = Math.floor(RANDOM_SCATTER * SCATTER_SAMPLES);
+              const READ_BASE = WRITE_START - LOOKBACK_OFFSET;
+              const IS_REVERSE = RANDOM_DIRECTION < REVERSE_CHANCE;
+              for (let GRAIN_INDEX = 0; GRAIN_INDEX < GRAIN_SAMPLES; GRAIN_INDEX++) {
+                const WRITE_POS = WRITE_START + GRAIN_INDEX;
+                if (WRITE_POS >= TOTAL) break;
+                const WINDOW_GAIN = HANN_WINDOW[GRAIN_INDEX];
+                let READ_OFFSET = READ_BASE + GRAIN_INDEX * PITCH_RATIO;
+                if (IS_REVERSE) {
+                  READ_OFFSET = READ_BASE + (GRAIN_SAMPLES - 1 - GRAIN_INDEX) * PITCH_RATIO;
+                }
+                if (READ_OFFSET >= 0 && READ_OFFSET < TOTAL - 1) {
+                  const READ_INT = READ_OFFSET | 0;
+                  const READ_FRACTION = READ_OFFSET - READ_INT;
+                  const INTERPOLATED_SAMPLE = TARGET_BUF[READ_INT] + (TARGET_BUF[READ_INT + 1] - TARGET_BUF[READ_INT]) * READ_FRACTION;
+                  BODY_RESONANCE_BUFFER[WRITE_POS] += INTERPOLATED_SAMPLE * WINDOW_GAIN;
+                }
+              }
+            }
+            const DRY_GAIN = 1 - GRANULATOR_MIX * 0.45;
+            const WET_GAIN = GRANULATOR_MIX * 0.65;
+            for (let SAMPLE_IDX = 0; SAMPLE_IDX < TOTAL; SAMPLE_IDX++) {
+              TARGET_BUF[SAMPLE_IDX] = TARGET_BUF[SAMPLE_IDX] * DRY_GAIN + BODY_RESONANCE_BUFFER[SAMPLE_IDX] * WET_GAIN;
+            }
           }
         }
       }
     }
-    if (crushHold > 1) {
-      if (i2 % crushHold === 0) heldSample = Math.round(mix * 24) / 24;
-      mix = mix * 0.65 + heldSample * 0.35;
+    if (inst.bodyFormants && inst.bodyFormants.length > 0 && inst.bodyResonanceMix > 0.01) {
+      const BODY_TARGETS = IS_STEREO_CHAIN ? [L2, R2] : [L2];
+      for (let CH_IDX = 0; CH_IDX < BODY_TARGETS.length; CH_IDX++) {
+        const TARGET_BUF = BODY_TARGETS[CH_IDX];
+        const RES_FILTERS = inst.bodyFormants.map((PEAK) => {
+          const BIQUAD = aeBqNew();
+          aeBqSet(BIQUAD, "bp", PEAK.hz, PEAK.q, SR);
+          return BIQUAD;
+        });
+        const DRY_SHARE = 1 - inst.bodyResonanceMix * 0.45;
+        const WET_SHARE = inst.bodyResonanceMix * 0.75;
+        for (let SAMPLE_IDX = 0; SAMPLE_IDX < TOTAL; SAMPLE_IDX++) {
+          const INPUT_SAMPLE = TARGET_BUF[SAMPLE_IDX];
+          let BODY_SUM = 0;
+          for (let F_IDX = 0; F_IDX < RES_FILTERS.length; F_IDX++) {
+            BODY_SUM += aeBqTick(RES_FILTERS[F_IDX], INPUT_SAMPLE);
+          }
+          TARGET_BUF[SAMPLE_IDX] = INPUT_SAMPLE * DRY_SHARE + BODY_SUM * WET_SHARE;
+        }
+      }
     }
-    if (i2 >= d1) mix += out[i2 - d1] * 0.2;
-    if (i2 >= d2) mix += out[i2 - d2] * 0.16;
-    out[i2] = Math.tanh(mix * 0.88);
+    if (inst.warmBias > 0 || inst.fxChain.indexOf("distortion") >= 0) {
+      aeDcBlock(L2);
+      if (IS_STEREO_CHAIN) aeDcBlock(R2);
+    }
+    const lp1 = aeBqNew(), lp2 = aeBqNew();
+    aeBqSet(lp1, "lp", inst.toneCutoff, inst.toneQ, SR);
+    aeBqSet(lp2, "lp", inst.toneCutoff, inst.toneQ, SR);
+    aeBqRun(L2, lp1);
+    aeBqRun(L2, lp2);
+    aeNormalize(L2, 0.16);
+    if (IS_STEREO_CHAIN) {
+      const lp1R = aeBqNew(), lp2R = aeBqNew();
+      aeBqSet(lp1R, "lp", inst.toneCutoff, inst.toneQ, SR);
+      aeBqSet(lp2R, "lp", inst.toneCutoff, inst.toneQ, SR);
+      aeBqRun(R2, lp1R);
+      aeBqRun(R2, lp2R);
+      aeNormalize(R2, 0.16);
+    }
+    for (let SAMPLE_IDX = 0; SAMPLE_IDX < TOTAL; SAMPLE_IDX++) {
+      L2[SAMPLE_IDX] = aeSoftLimit(L2[SAMPLE_IDX], PRE_COMBINE_SOFT_CEILING);
+      if (IS_STEREO_CHAIN) {
+        R2[SAMPLE_IDX] = aeSoftLimit(R2[SAMPLE_IDX], PRE_COMBINE_SOFT_CEILING);
+      }
+    }
+    const gl = Math.cos((inst.pan + 1) * Math.PI / 4) * inst.level, gr2 = Math.sin((inst.pan + 1) * Math.PI / 4) * inst.level;
+    const sL = gl * inst.send, sR = gr2 * inst.send;
+    if (inst.send > maxSend) maxSend = inst.send;
+    if (inst.blend === "add") {
+      for (let i2 = 0; i2 < TOTAL; i2++) {
+        dryL[i2] += L2[i2] * gl;
+        dryR[i2] += R2[i2] * gr2;
+        sendL[i2] += L2[i2] * sL;
+        sendR[i2] += R2[i2] * sR;
+      }
+    } else {
+      const d2 = inst.blendDepth, mult = inst.blend === "multiply";
+      let f2 = 0;
+      for (let i2 = 0; i2 < TOTAL; i2++) {
+        const absVal = L2[i2] < 0 ? -L2[i2] : L2[i2];
+        f2 += (absVal - f2) * (absVal > f2 ? fa2 : fr2);
+        const e3 = f2 * 4 > 1 ? 1 : f2 * 4;
+        const g2 = mult ? 1 - d2 + d2 * e3 : 1 - d2 * e3;
+        dryL[i2] = dryL[i2] * g2 + L2[i2] * gl;
+        dryR[i2] = dryR[i2] * g2 + R2[i2] * gr2;
+        sendL[i2] += L2[i2] * sL;
+        sendR[i2] += R2[i2] * sR;
+      }
+    }
   }
-  return { samples: out, wavBytes: encodeWavBytes(out, sampleRate), activeStems };
+  if (maxSend > 0.02) {
+    const revL = fxL, revR = fxR;
+    aeReverb(sendL, sendR, SR, plan.reverb.room, plan.reverb.damp, revL, revR);
+    for (let i2 = 0; i2 < TOTAL; i2++) {
+      dryL[i2] += revL[i2];
+      dryR[i2] += revR[i2];
+    }
+  }
+  let e2 = 0, c2 = 0;
+  for (let i2 = 0; i2 < TOTAL; i2++) {
+    const a2 = dryL[i2], b2 = dryR[i2];
+    e2 += a2 * a2 + b2 * b2;
+    c2 += 2;
+  }
+  const rms = Math.sqrt(e2 / Math.max(1, c2));
+  const gain = rms > 1e-9 ? 0.13 / rms : 0;
+  const fadeIn = Math.floor(SR * 0.02), fadeOut = Math.floor(SR * 0.2);
+  const outL = new Float32Array(TOTAL), outR = new Float32Array(TOTAL), mono = new Float32Array(TOTAL);
+  const MASTER_HARD_CEILING = 0.35481339;
+  for (let i2 = 0; i2 < TOTAL; i2++) {
+    let fd = 1;
+    if (i2 < fadeIn) fd = i2 / fadeIn;
+    if (i2 > TOTAL - fadeOut) fd *= (TOTAL - i2) / fadeOut;
+    let l2 = aeSoftLimit(dryL[i2] * gain, MASTER_HARD_CEILING) * fd;
+    let r2 = aeSoftLimit(dryR[i2] * gain, MASTER_HARD_CEILING) * fd;
+    if (l2 > MASTER_HARD_CEILING) l2 = MASTER_HARD_CEILING;
+    if (l2 < -MASTER_HARD_CEILING) l2 = -MASTER_HARD_CEILING;
+    if (r2 > MASTER_HARD_CEILING) r2 = MASTER_HARD_CEILING;
+    if (r2 < -MASTER_HARD_CEILING) r2 = -MASTER_HARD_CEILING;
+    outL[i2] = l2;
+    outR[i2] = r2;
+    mono[i2] = (l2 + r2) * 0.5;
+  }
+  return {
+    samples: mono,
+    // mono mix (what playCharacterMicroPulse slices)
+    samplesL: outL,
+    samplesR: outR,
+    wavBytes: stereo ? encodeWavBytes(outL, SR, outR) : encodeWavBytes(mono, SR),
+    durationSec: DUR,
+    activeStems: plan.instruments.map((i2) => `SHAPE_${i2.shape}_${i2.id}`),
+    activeStyles: ["3D_VEX_INTERSECTION"],
+    genreLabel: `VEX_3D // ${plan.instruments.length} INST // ${plan.bpm.toFixed(1)} BPM // ${aeDescribeCharacter(plan.character)}`
+  };
 }
-function playCharacterMicroPulse(audioCtx, masterGain, seedHash, lineText) {
-  if (!audioCtx || audioCtx.state === "closed" || !lineText) return;
-  const dur = 0.11, sr2 = audioCtx.sampleRate, len = Math.floor(sr2 * dur);
-  const buf = audioCtx.createBuffer(1, len, sr2), ch = buf.getChannelData(0);
-  const lHash = computeSeedHash(`${seedHash}|${lineText}`), rnd = createPrng(lHash), chars = Math.min(6, lineText.length);
-  let brown = 0;
-  for (let i2 = 0; i2 < len; i2++) {
-    const t2 = i2 / sr2, code = lineText.charCodeAt(Math.floor(Math.floor(i2 / len * chars) / chars * lineText.length));
-    const f2 = 210 + (code * 41 + (lHash & 255)) % 620, env = Math.exp(-(t2 % (dur / chars) * 42));
-    brown = (brown + 0.05 * (rnd() * 2 - 1)) / 1.05;
-    ch[i2] = Math.tanh((brown * 0.18 + (Math.sin(2 * Math.PI * f2 * t2) + 0.4 * Math.sin(2 * Math.PI * f2 * 2.01 * t2)) * 0.24) * env * 1.1);
+function buildModularAudioTrack(seedHash, sourceText, targetStemCount = null, durationSec = null, sampleRate = 44100, masterElement = null, styleConfiguration = null) {
+  const cfg = styleConfiguration && typeof styleConfiguration === "object" ? styleConfiguration : {};
+  const plan = buildSeededSong(seedHash, {
+    sampleRate,
+    targetStemCount,
+    visualIntensity: cfg.VISUAL_INTENSITY || (typeof SETTINGS !== "undefined" ? SETTINGS.VISUAL_INTENSITY : "MIXED"),
+    character: cfg.character,
+    instrumentSeeds: cfg.instrumentSeeds,
+    bpm: cfg.bpm,
+    zFrames: cfg.zFrames,
+    frameSize: cfg.frameSize,
+    surfaceSize: cfg.surfaceSize
+  });
+  const settingsMinRaw = typeof SETTINGS !== "undefined" && typeof SETTINGS.MIN_SONG_DURATION_SECONDS === "number" ? SETTINGS.MIN_SONG_DURATION_SECONDS : 4;
+  const settingsMaxRaw = typeof SETTINGS !== "undefined" && typeof SETTINGS.MAX_SONG_DURATION_SECONDS === "number" ? SETTINGS.MAX_SONG_DURATION_SECONDS : 20;
+  const minDur = Math.max(0.5, Math.min(settingsMinRaw, settingsMaxRaw));
+  const maxDur = Math.max(minDur, settingsMaxRaw);
+  const durRng = createPrng(seedHash, 0xD04A7104n);
+  const seededDur = minDur + durRng() * (maxDur - minDur);
+  const finalDur = typeof durationSec === "number" && Number.isFinite(durationSec) ? durationSec : seededDur;
+  const render = renderSongPlan(plan, { durationSec: finalDur, durationMax: maxDur, sampleRate, stereo: cfg.stereo });
+  return {
+    samples: render.samples,
+    samplesL: render.samplesL,
+    samplesR: render.samplesR,
+    wavBytes: render.wavBytes,
+    activeStems: render.activeStems,
+    activeStyles: render.activeStyles,
+    scaleRatios: plan.scale,
+    bpm: plan.bpm,
+    rootHz: AE_ROOT_HZ,
+    durationSeconds: render.durationSec,
+    genreLabel: render.genreLabel,
+    character: plan.character,
+    plan
+  };
+}
+function playCharacterMicroPulse(audioCtx, masterGain, seedHash, lineText, audioSamples = null, sampleCursor = 0) {
+  if (!audioCtx || audioCtx.state === "closed" || !lineText) return 0;
+  if (!audioSamples || audioSamples.length === 0) return 0;
+  const SOURCE_SAMPLE_RATE = 44100;
+  const SLICE_DURATION_SECONDS = 0.22;
+  const SLICE_LENGTH = Math.max(128, Math.floor(SOURCE_SAMPLE_RATE * SLICE_DURATION_SECONDS));
+  const AUDIO_BUFFER = audioCtx.createBuffer(1, SLICE_LENGTH, SOURCE_SAMPLE_RATE);
+  const CHANNEL_DATA = AUDIO_BUFFER.getChannelData(0);
+  const FADE_IN_SAMPLES = Math.floor(SLICE_LENGTH * 0.22);
+  const FADE_OUT_SAMPLES = Math.floor(SLICE_LENGTH * 0.55);
+  const SOURCE_LENGTH = audioSamples.length;
+  const START_CURSOR = (sampleCursor % SOURCE_LENGTH + SOURCE_LENGTH) % SOURCE_LENGTH;
+  let AMPLITUDE_SCALE = 0.36;
+  if (String(lineText).trim().length === 0) AMPLITUDE_SCALE = 0.18;
+  for (let SAMPLE_INDEX = 0; SAMPLE_INDEX < SLICE_LENGTH; SAMPLE_INDEX++) {
+    const SOURCE_INDEX = (START_CURSOR + SAMPLE_INDEX) % SOURCE_LENGTH;
+    let ENVELOPE = 1;
+    if (SAMPLE_INDEX < FADE_IN_SAMPLES) {
+      ENVELOPE = 0.5 - 0.5 * Math.cos(Math.PI * (SAMPLE_INDEX / FADE_IN_SAMPLES));
+    } else if (SAMPLE_INDEX >= SLICE_LENGTH - FADE_OUT_SAMPLES) {
+      const REMAINING_RATIO = (SLICE_LENGTH - 1 - SAMPLE_INDEX) / FADE_OUT_SAMPLES;
+      ENVELOPE = 0.5 - 0.5 * Math.cos(Math.PI * REMAINING_RATIO);
+    }
+    CHANNEL_DATA[SAMPLE_INDEX] = audioSamples[SOURCE_INDEX] * ENVELOPE * AMPLITUDE_SCALE;
   }
-  const src = audioCtx.createBufferSource();
-  src.buffer = buf;
-  src.connect(masterGain);
-  src.start();
+  const BUFFER_SOURCE = audioCtx.createBufferSource();
+  BUFFER_SOURCE.buffer = AUDIO_BUFFER;
+  BUFFER_SOURCE.playbackRate.setValueAtTime(1, audioCtx.currentTime);
+  const WARM_LOWPASS_FILTER = audioCtx.createBiquadFilter();
+  WARM_LOWPASS_FILTER.type = "lowpass";
+  WARM_LOWPASS_FILTER.frequency.setValueAtTime(3200, audioCtx.currentTime);
+  WARM_LOWPASS_FILTER.Q.setValueAtTime(0.707, audioCtx.currentTime);
+  BUFFER_SOURCE.connect(WARM_LOWPASS_FILTER);
+  WARM_LOWPASS_FILTER.connect(masterGain);
+  BUFFER_SOURCE.start();
+  return (START_CURSOR + Math.floor(SOURCE_SAMPLE_RATE * 0.115)) % SOURCE_LENGTH;
 }
 function wrapStampText(ctx, text, maxW, maxLines = 3, startSize = 102, minSize = 36) {
   let fontSize = startSize;
@@ -37859,124 +43061,136 @@ function wrapStampText(ctx, text, maxW, maxLines = 3, startSize = 102, minSize =
   return { lines, fontSize: minSize, lineHeight: Math.round(minSize * 1.14) };
 }
 async function buildCalmStampImages(payload, theme, nextRnd) {
+  const TARGET_STAMP_COUNT = Math.max(1, Math.min(100, payload.STAMP_COUNT || 3));
   const shapes = SEEDS.STAMP_ART_COMPONENTS.CALM_STAMP_SHAPES;
   const phrases = SEEDS.STAMP_ART_COMPONENTS.CALM_STAMP_PHRASES;
-  const shapeStyle = shapes[Math.floor(nextRnd() * shapes.length)];
-  const phrase = phrases[Math.floor(nextRnd() * phrases.length)];
-  const hue = typeof theme.ACCENT_HUE === "number" ? theme.ACCENT_HUE : Math.floor(nextRnd() * 360);
-  const stampColor = shapeStyle === "GOLD_STAR_STICKER" ? theme.IS_DARK_THEME ? "hsl(44, 82%, 64%)" : "hsl(38, 86%, 44%)" : `hsl(${hue}, ${theme.IS_DARK_THEME ? 58 : 62}%, ${theme.IS_DARK_THEME ? 68 : 38}%)`;
-  const softFill = shapeStyle === "GOLD_STAR_STICKER" ? theme.IS_DARK_THEME ? "hsla(44, 78%, 55%, 0.22)" : "hsla(45, 92%, 62%, 0.26)" : `hsla(${hue}, 55%, ${theme.IS_DARK_THEME ? 60 : 52}%, 0.16)`;
-  const size = 680, half = size * 0.5;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  const angleDeg = Math.floor(-11 + nextRnd() * 22);
-  ctx.save();
-  ctx.translate(half, half);
-  ctx.rotate(angleDeg * Math.PI / 180);
-  ctx.strokeStyle = stampColor;
-  ctx.fillStyle = softFill;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  if (shapeStyle === "GOLD_STAR_STICKER") {
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    for (let k2 = 0; k2 < 10; k2++) {
-      const a2 = k2 * Math.PI / 5 - Math.PI / 2;
-      const r2 = k2 % 2 === 0 ? 250 : 112;
-      if (k2 === 0) ctx.moveTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
-      else ctx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+  const results = [];
+  for (let sIdx = 0; sIdx < TARGET_STAMP_COUNT; sIdx++) {
+    const shapeStyle = shapes[Math.floor(nextRnd() * shapes.length)];
+    const phrase = phrases[Math.floor(nextRnd() * phrases.length)];
+    const hue = typeof theme.ACCENT_HUE === "number" ? theme.ACCENT_HUE : Math.floor(nextRnd() * 360);
+    const stampColor = shapeStyle === "GOLD_STAR_STICKER" ? theme.IS_DARK_THEME ? "hsl(44, 82%, 64%)" : "hsl(38, 86%, 44%)" : `hsl(${hue}, ${theme.IS_DARK_THEME ? 58 : 62}%, ${theme.IS_DARK_THEME ? 68 : 38}%)`;
+    const softFill = shapeStyle === "GOLD_STAR_STICKER" ? theme.IS_DARK_THEME ? "hsla(44, 78%, 55%, 0.22)" : "hsla(45, 92%, 62%, 0.26)" : `hsla(${hue}, 55%, ${theme.IS_DARK_THEME ? 60 : 52}%, 0.16)`;
+    const size = 680, half = size * 0.5;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    const angleDeg = Math.floor(-11 + nextRnd() * 22);
+    ctx.save();
+    ctx.translate(half, half);
+    ctx.rotate(angleDeg * Math.PI / 180);
+    ctx.strokeStyle = stampColor;
+    ctx.fillStyle = softFill;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (shapeStyle === "GOLD_STAR_STICKER") {
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      for (let k2 = 0; k2 < 10; k2++) {
+        const a2 = k2 * Math.PI / 5 - Math.PI / 2;
+        const r2 = k2 % 2 === 0 ? 250 : 112;
+        if (k2 === 0) ctx.moveTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+        else ctx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (shapeStyle === "SMILEY_RUBBER_STAMP") {
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(0, 0, 232, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 204, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = stampColor;
+      ctx.beginPath();
+      ctx.arc(-52, -72, 16, 0, Math.PI * 2);
+      ctx.arc(52, -72, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.arc(0, -56, 68, 0.22 * Math.PI, 0.78 * Math.PI);
+      ctx.stroke();
+    } else if (shapeStyle === "CHECKMARK_SEAL") {
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(0, 0, 224, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(-64, -52);
+      ctx.lineTo(-14, 2);
+      ctx.lineTo(74, -92);
+      ctx.stroke();
+    } else if (shapeStyle === "SIMPLE_RIBBON_BADGE") {
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      for (let k2 = 0; k2 < 24; k2++) {
+        const a2 = k2 * Math.PI / 12;
+        const r2 = k2 % 2 === 0 ? 236 : 206;
+        if (k2 === 0) ctx.moveTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+        else ctx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 174, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-248, -124, 496, 248, 28);
+      else ctx.rect(-248, -124, 496, 248);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-224, -100, 448, 200, 18);
+      else ctx.rect(-224, -100, 448, 200);
+      ctx.stroke();
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (shapeStyle === "SMILEY_RUBBER_STAMP") {
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.arc(0, 0, 232, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(0, 0, 204, 0, Math.PI * 2);
-    ctx.stroke();
     ctx.fillStyle = stampColor;
-    ctx.beginPath();
-    ctx.arc(-52, -72, 16, 0, Math.PI * 2);
-    ctx.arc(52, -72, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 12;
-    ctx.beginPath();
-    ctx.arc(0, -56, 68, 0.22 * Math.PI, 0.78 * Math.PI);
-    ctx.stroke();
-  } else if (shapeStyle === "CHECKMARK_SEAL") {
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.arc(0, 0, 224, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 18;
-    ctx.beginPath();
-    ctx.moveTo(-64, -52);
-    ctx.lineTo(-14, 2);
-    ctx.lineTo(74, -92);
-    ctx.stroke();
-  } else if (shapeStyle === "SIMPLE_RIBBON_BADGE") {
-    ctx.lineWidth = 12;
-    ctx.beginPath();
-    for (let k2 = 0; k2 < 24; k2++) {
-      const a2 = k2 * Math.PI / 12;
-      const r2 = k2 % 2 === 0 ? 236 : 206;
-      if (k2 === 0) ctx.moveTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
-      else ctx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const textY = shapeStyle === "SMILEY_RUBBER_STAMP" || shapeStyle === "CHECKMARK_SEAL" ? 88 : 0;
+    const wrapped = wrapStampText(ctx, phrase, shapeStyle === "CLEAN_OFFICE_STAMP" ? 390 : 280, 2, 62, 34);
+    ctx.font = `900 ${wrapped.fontSize}px 'Fira Code', Consolas, monospace`;
+    for (let i2 = 0; i2 < wrapped.lines.length; i2++) {
+      ctx.fillText(wrapped.lines[i2], 0, textY + (i2 - (wrapped.lines.length - 1) / 2) * wrapped.lineHeight);
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(0, 0, 174, 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(-248, -124, 496, 248, 28);
-    else ctx.rect(-248, -124, 496, 248);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(-224, -100, 448, 200, 18);
-    else ctx.rect(-224, -100, 448, 200);
-    ctx.stroke();
+    ctx.restore();
+    const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    if (blob) {
+      results.push({
+        PNG_BYTES: new Uint8Array(await blob.arrayBuffer()),
+        OFFSET_X_PERCENT: 2 + nextRnd() * 96,
+        OFFSET_Y_PERCENT: 2 + nextRnd() * 96,
+        COLOR: stampColor,
+        SHAPE_STYLE: shapeStyle,
+        SIZE_SCALE: 0.55 + nextRnd() * 1.2
+      });
+    }
   }
-  ctx.fillStyle = stampColor;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const textY = shapeStyle === "SMILEY_RUBBER_STAMP" || shapeStyle === "CHECKMARK_SEAL" ? 88 : 0;
-  const wrapped = wrapStampText(ctx, phrase, shapeStyle === "CLEAN_OFFICE_STAMP" ? 390 : 280, 2, 62, 34);
-  ctx.font = `900 ${wrapped.fontSize}px 'Fira Code', Consolas, monospace`;
-  for (let i2 = 0; i2 < wrapped.lines.length; i2++) {
-    ctx.fillText(wrapped.lines[i2], 0, textY + (i2 - (wrapped.lines.length - 1) / 2) * wrapped.lineHeight);
-  }
-  ctx.restore();
-  const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-  if (!blob) return [];
-  return [{
-    PNG_BYTES: new Uint8Array(await blob.arrayBuffer()),
-    OFFSET_X_PERCENT: 68 + nextRnd() * 14,
-    OFFSET_Y_PERCENT: 26 + nextRnd() * 20,
-    COLOR: stampColor,
-    SHAPE_STYLE: shapeStyle,
-    SIZE_SCALE: 0.84 + nextRnd() * 0.14
-  }];
+  return results;
 }
 async function buildWordStampImages(payload, theme, nextRnd, datetimeStr) {
   const mix = getVisualMixProfile(payload.SEED_HASH);
   if (mix.STAMP_STYLE === "CALM") {
     return buildCalmStampImages(payload, theme, nextRnd);
   }
+  const PROFANITY_WORDS = ["FUCK", "SHIT", "RAW DOGGED", "PISTOL WHIPPED", "SATAN", "INFERNAL", "\u0415\u0411\u0410\u0422\u042C", "\u041D\u0410\u0425\u0423\u0419", "\u041F\u0418\u0417\u0414\u0415\u0416", "SISSY", "SLUT", "BITCH"];
+  const isAllowed = (s2) => {
+    if (!SETTINGS.FILTER_PROFANITY) return true;
+    const up = String(s2 || "").toUpperCase();
+    return !PROFANITY_WORDS.some((pw) => up.includes(pw));
+  };
   const cleanTask = payload.TASK_TEXT.replace(/\[\[[^\]]*\]\]/g, "").replace(/\s+/g, " ").trim();
   const unit = `${payload.CHECKLIST_HEADING} \u2022 ${cleanTask} \u2022 #${payload.SEED_HASH} \u2022 ${datetimeStr} \u2022 `;
   let ringText = unit;
@@ -37984,25 +43198,27 @@ async function buildWordStampImages(payload, theme, nextRnd, datetimeStr) {
   ringText = ringText.slice(0, 74);
   const TARGET_STAMP_COUNT = Math.max(1, Math.min(100, payload.STAMP_COUNT || 3));
   const STAMP_CANVAS_SIZE = TARGET_STAMP_COUNT > 16 ? 460 : 920;
-  const BORDER_PADDING_PERCENT = 20 + nextRnd() * 10;
-  const USABLE_SPAN_PERCENT = Math.max(40, 100 - BORDER_PADDING_PERCENT * 2);
   const SCALE_FACTOR = STAMP_CANVAS_SIZE / 920;
   const HALF_CANVAS = STAMP_CANVAS_SIZE * 0.5;
+  const RAW_OPENERS = SEEDS.STAMP_PHRASE_LIST.OPENERS.filter(isAllowed);
+  const RAW_SUBJECTS = SEEDS.STAMP_PHRASE_LIST.SUBJECTS.filter(isAllowed);
+  const RAW_ENDINGS = SEEDS.STAMP_PHRASE_LIST.ENDINGS.filter(isAllowed);
   const ALL_WORD_POOL = [
-    ...SEEDS.STAMP_PHRASE_LIST.OPENERS,
-    ...SEEDS.STAMP_PHRASE_LIST.SUBJECTS,
-    ...SEEDS.STAMP_PHRASE_LIST.ENDINGS
+    ...RAW_OPENERS.length ? RAW_OPENERS : ["APPROVED!"],
+    ...RAW_SUBJECTS.length ? RAW_SUBJECTS : ["CONTRACT"],
+    ...RAW_ENDINGS.length ? RAW_ENDINGS : ["COMPLETE!"]
   ];
   const shapes = SEEDS.STAMP_ART_COMPONENTS.STAMP_SHAPES, results = [];
-  const NOISE_LIB = createNoiseLibrary(payload.SEED_HASH ^ 2570260855);
+  const NOISE_LIB = createNoiseLibrary(BigInt(payload.SEED_HASH) ^ 0x99331177n);
   const STAMP_ELEMENT = theme.STAMP_ELEMENT || theme.MASTER_ELEMENT || "FIRE";
   for (let sIdx = 0; sIdx < TARGET_STAMP_COUNT; sIdx++) {
     let centerWord = "";
-    if (sIdx < payload.SLOT_OUTCOME.length) {
+    if (payload.SLOT_OUTCOME && sIdx < payload.SLOT_OUTCOME.length && isAllowed(payload.SLOT_OUTCOME[sIdx])) {
       centerWord = payload.SLOT_OUTCOME[sIdx];
     } else {
       centerWord = ALL_WORD_POOL[Math.floor(nextRnd() * ALL_WORD_POOL.length)];
     }
+    const EXISTING = Array.isArray(payload.STAMP_VECTORS) && payload.STAMP_VECTORS[sIdx] ? payload.STAMP_VECTORS[sIdx] : null;
     let stampHue = Math.floor(nextRnd() * 360);
     if (sIdx === 0 && typeof theme.ACCENT_HUE === "number" && nextRnd() < 0.65) {
       stampHue = (theme.ACCENT_HUE + Math.floor((nextRnd() - 0.5) * 40) + 360) % 360;
@@ -38013,14 +43229,19 @@ async function buildWordStampImages(payload, theme, nextRnd, datetimeStr) {
       STAMP_LIT = 54 + Math.floor(nextRnd() * 22);
     }
     const stampColor = `hsl(${stampHue}, ${STAMP_SAT}%, ${STAMP_LIT}%)`;
-    const angleDeg = Math.floor(-28 + nextRnd() * 56), starAngle = nextRnd() * Math.PI * 2;
-    const shapeStyle = shapes[Math.floor(nextRnd() * shapes.length)];
-    const offsetX = 2 + nextRnd() * 96;
-    const offsetY = 2 + nextRnd() * 96;
-    let sizeScale = 0.55 + nextRnd() * 1.2;
-    if (TARGET_STAMP_COUNT > 8) {
-      sizeScale = 0.38 + nextRnd() * 0.98;
+    let angleDeg = Math.floor(-28 + nextRnd() * 56), starAngle = nextRnd() * Math.PI * 2;
+    let shapeIndex = Math.floor(nextRnd() * shapes.length);
+    let offsetX = 2 + nextRnd() * 96;
+    let offsetY = 2 + nextRnd() * 96;
+    let sizeScale = TARGET_STAMP_COUNT > 8 ? 0.38 + nextRnd() * 0.98 : 0.55 + nextRnd() * 1.2;
+    if (EXISTING) {
+      offsetX = EXISTING.OFFSET_X_PERCENT;
+      offsetY = EXISTING.OFFSET_Y_PERCENT;
+      sizeScale = EXISTING.SIZE_SCALE;
+      angleDeg = EXISTING.ROTATION_DEGREES;
+      shapeIndex = EXISTING.SHAPE_INDEX % shapes.length;
     }
+    const shapeStyle = shapes[shapeIndex];
     const canvas = document.createElement("canvas");
     canvas.width = STAMP_CANVAS_SIZE;
     canvas.height = STAMP_CANVAS_SIZE;
@@ -38233,7 +43454,18 @@ async function buildWordStampImages(payload, theme, nextRnd, datetimeStr) {
     }
     ctx.putImageData(IMG_DATA, 0, 0);
     const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-    if (blob) results.push({ PNG_BYTES: new Uint8Array(await blob.arrayBuffer()), OFFSET_X_PERCENT: offsetX, OFFSET_Y_PERCENT: offsetY, COLOR: stampColor, SHAPE_STYLE: shapeStyle, SIZE_SCALE: sizeScale });
+    if (blob) {
+      results.push({
+        PNG_BYTES: new Uint8Array(await blob.arrayBuffer()),
+        OFFSET_X_PERCENT: offsetX,
+        OFFSET_Y_PERCENT: offsetY,
+        COLOR: stampColor,
+        SHAPE_STYLE: shapeStyle,
+        SHAPE_INDEX: shapeIndex,
+        ROTATION_DEGREES: angleDeg,
+        SIZE_SCALE: sizeScale
+      });
+    }
   }
   return results;
 }
@@ -38272,157 +43504,214 @@ function measureWrappedLines(ctx, text, fontSpec, maxWidth) {
   }
   return out;
 }
-async function renderPaperToCanvas(payload, isContractMode, checkedStates, options = {}) {
-  const { exportWidth = 1400, cachedBgCanvas = null, loadedStampImgs = null, stampSlamProgress = 1 } = options;
-  const theme = payload.PAPER_THEME, padX = Math.round(exportWidth * 0.038), contentW = exportWidth - padX * 2;
+async function renderPaperToCanvas(payload, checkedStates, options = {}) {
+  const {
+    exportWidth = 1400,
+    cachedBgCanvas = null,
+    loadedStampImgs = null,
+    visibleStampCount = null,
+    placedStampsOverride = null,
+    promptBannerText = null,
+    forceAllStamps = false
+  } = options;
+  const theme = payload.PAPER_THEME;
+  const padX = Math.round(exportWidth * 0.038);
+  const contentW = exportWidth - padX * 2;
+  const innerW = contentW - 48;
   const mCtx = document.createElement("canvas").getContext("2d");
-  let exportHeight = 780, ticketLines = [], contractData = null;
-  if (!isContractMode) {
-    for (let i2 = 0; i2 < (payload.PREVIEW_ENTRIES || []).length; i2++) {
-      const e2 = payload.PREVIEW_ENTRIES[i2], fs2 = i2 === 0 ? "bold 24px 'Fira Code', Consolas, monospace" : "20px 'Fira Code', Consolas, monospace";
-      const ipx = (e2.DEPTH || 0) * 26;
-      for (const wline of measureWrappedLines(mCtx, e2.TEXT, fs2, Math.max(200, contentW - 48 - ipx))) ticketLines.push({ TEXT: wline, IS_HEADER: i2 === 0, INDENT_PX: ipx });
-    }
-    exportHeight = Math.max(540, 160 + ticketLines.length * 30 + 100);
-  } else {
-    const innerW = contentW - 48;
-    const pairLines = measureWrappedLines(mCtx, `TICKET: ${payload.TICKET_NAME || ""} (DATE: ${payload.TICKET_DATE || ""})`, "17px 'Fira Code', Consolas, monospace", contentW - 44);
-    const mainHeadLines = measureWrappedLines(mCtx, `MAIN TASK: [x] ${payload.TASK_TEXT}`, "19px 'Fira Code', Consolas, monospace", contentW - 44);
-    const headerH = 104 + pairLines.length * 23 + mainHeadLines.length * 25, promptH = 54;
-    const items = [{ LINES: measureWrappedLines(mCtx, `[x] ${payload.TASK_TEXT}`, "bold 19px 'Fira Code', Consolas, monospace", innerW - 24), IS_CHECKED: true, IS_TEXT: false, INDENT_PX: 0 }];
-    let cbIdx = 0;
-    const CHECKED_REWARD_ENTRIES = [];
-    for (const child of payload.CHILDREN || []) {
-      const ipx = (child.DEPTH || 1) * 26, mw = Math.max(200, innerW - 24 - ipx);
-      if (child.IS_CHECKBOX) {
-        const CHECKBOX_INDEX = cbIdx++;
-        const done = !!(checkedStates && checkedStates[CHECKBOX_INDEX]) || child.IS_CHECKED;
-        let FLAG_PREFIX = "[ ]";
-        if (done) FLAG_PREFIX = "[x]";
-        const CLEAN_TEXT = `${FLAG_PREFIX} ${child.SUBTASK_TEXT}`;
-        items.push({ LINES: measureWrappedLines(mCtx, CLEAN_TEXT, "17px 'Fira Code', Consolas, monospace", mw), IS_CHECKED: done, IS_TEXT: false, INDENT_PX: ipx });
-        if (done && payload.SUBTASK_REWARDS && payload.SUBTASK_REWARDS[CHECKBOX_INDEX]) {
-          CHECKED_REWARD_ENTRIES.push({ LABEL: child.SUBTASK_TEXT, TEXT: payload.SUBTASK_REWARDS[CHECKBOX_INDEX] });
-        }
-      } else items.push({ LINES: measureWrappedLines(mCtx, child.SUBTASK_TEXT, "17px 'Fira Code', Consolas, monospace", mw), IS_CHECKED: false, IS_TEXT: true, INDENT_PX: ipx });
-    }
-    if (payload.DESCRIPTION_TEXT) items.push({ LINES: measureWrappedLines(mCtx, `INFO: ${payload.DESCRIPTION_TEXT}`, "17px 'Fira Code', Consolas, monospace", innerW), IS_CHECKED: false, IS_TEXT: true, INDENT_PX: 0 });
-    if (payload.COMMENTARY_TEXT) items.push({ LINES: measureWrappedLines(mCtx, `NOTE: ${payload.COMMENTARY_TEXT}`, "17px 'Fira Code', Consolas, monospace", innerW), IS_CHECKED: false, IS_TEXT: true, INDENT_PX: 0 });
-    items.push({ LINES: measureWrappedLines(mCtx, `REWARD (${payload.TASK_TEXT}): ${payload.MAIN_REWARD_TEXT}`, "17px 'Fira Code', Consolas, monospace", innerW - 24), IS_CHECKED: false, IS_TEXT: false, INDENT_PX: 0 });
-    for (let rIdx = 0; rIdx < CHECKED_REWARD_ENTRIES.length; rIdx++) {
-      const ENTRY = CHECKED_REWARD_ENTRIES[rIdx];
-      items.push({ LINES: measureWrappedLines(mCtx, `REWARD (${ENTRY.LABEL}): ${ENTRY.TEXT}`, "17px 'Fira Code', Consolas, monospace", innerW - 24), IS_CHECKED: false, IS_TEXT: false, INDENT_PX: 0 });
-    }
-    let stackH = 72;
-    for (const it2 of items) stackH += it2.IS_TEXT ? it2.LINES.length * 23 + 14 : it2.LINES.length * 23 + 26;
-    const bodyH = Math.max(240, stackH + 16);
-    exportHeight = Math.max(810, 44 + headerH + 18 + promptH + 18 + bodyH + 170);
-    contractData = { pairLines, mainHeadLines, headerH, promptH, items, bodyH };
+  const contractLabel = payload.CONTRACT_NAME || "CONTRACT";
+  const pairLines = measureWrappedLines(mCtx, `CONTRACT: ${contractLabel} (DATE: ${payload.CONTRACT_DATE || ""})`, "17px 'Fira Code', Consolas, monospace", contentW - 44);
+  const mainPrefix = payload.IS_MAIN_CHECKED ? "[x]" : "[ ]";
+  const mainHeadLines = measureWrappedLines(mCtx, `MAIN TASK: ${mainPrefix} ${payload.TASK_TEXT}`, "19px 'Fira Code', Consolas, monospace", contentW - 44);
+  const headerH = 104 + pairLines.length * 23 + mainHeadLines.length * 25;
+  const promptH = 54;
+  const items = [{
+    LINES: measureWrappedLines(mCtx, `${mainPrefix} ${payload.TASK_TEXT}`, "bold 19px 'Fira Code', Consolas, monospace", innerW - 24),
+    IS_CHECKED: Boolean(payload.IS_MAIN_CHECKED),
+    IS_CHECKBOX: true,
+    IS_MAIN: true,
+    INDENT_PX: 0
+  }];
+  let cbIdx = 0;
+  const CHECKED_REWARDS = [];
+  if (payload.IS_MAIN_CHECKED && payload.MAIN_REWARD_TEXT) {
+    CHECKED_REWARDS.push({ LABEL: payload.TASK_TEXT, TEXT: payload.MAIN_REWARD_TEXT });
   }
+  for (const child of payload.CHILDREN || []) {
+    const ipx = (child.DEPTH || 1) * 26, mw = Math.max(200, innerW - 24 - ipx);
+    if (child.IS_CHECKBOX) {
+      const cIdx = cbIdx++;
+      let done = Boolean(child.IS_CHECKED);
+      if (Array.isArray(checkedStates) && cIdx < checkedStates.length) {
+        done = Boolean(checkedStates[cIdx]);
+      }
+      items.push({
+        LINES: measureWrappedLines(mCtx, `${done ? "[x]" : "[ ]"} ${child.SUBTASK_TEXT}`, "17px 'Fira Code', Consolas, monospace", mw),
+        IS_CHECKED: done,
+        IS_CHECKBOX: true,
+        IS_MAIN: false,
+        CHECKBOX_INDEX: cIdx,
+        INDENT_PX: ipx,
+        SUBTASK_TEXT: child.SUBTASK_TEXT
+      });
+      if (done && payload.SUBTASK_REWARDS?.[cIdx]) {
+        CHECKED_REWARDS.push({ LABEL: child.SUBTASK_TEXT, TEXT: payload.SUBTASK_REWARDS[cIdx] });
+      }
+    } else {
+      items.push({
+        LINES: measureWrappedLines(mCtx, child.SUBTASK_TEXT, "17px 'Fira Code', Consolas, monospace", mw),
+        IS_CHECKED: false,
+        IS_CHECKBOX: false,
+        IS_MAIN: false,
+        INDENT_PX: ipx
+      });
+    }
+  }
+  if (payload.DESCRIPTION_TEXT) items.push({ LINES: measureWrappedLines(mCtx, `INFO: ${payload.DESCRIPTION_TEXT}`, "17px 'Fira Code', Consolas, monospace", innerW), IS_CHECKED: false, IS_CHECKBOX: false, IS_TEXT: true, INDENT_PX: 0 });
+  if (payload.COMMENTARY_TEXT) items.push({ LINES: measureWrappedLines(mCtx, `NOTE: ${payload.COMMENTARY_TEXT}`, "17px 'Fira Code', Consolas, monospace", innerW), IS_CHECKED: false, IS_CHECKBOX: false, IS_TEXT: true, INDENT_PX: 0 });
+  if (SETTINGS.GENERATE_REWARDS) {
+    for (const rew of CHECKED_REWARDS) {
+      items.push({
+        LINES: measureWrappedLines(mCtx, `REWARD (${rew.LABEL}): ${rew.TEXT}`, "17px 'Fira Code', Consolas, monospace", innerW - 24),
+        IS_CHECKED: false,
+        IS_CHECKBOX: false,
+        IS_TEXT: false,
+        IS_REWARD: true,
+        INDENT_PX: 0
+      });
+    }
+  }
+  let stackH = 72;
+  for (const it2 of items) stackH += it2.IS_TEXT ? it2.LINES.length * 23 + 14 : it2.LINES.length * 23 + 26;
+  const bodyH = Math.max(240, stackH + 16);
+  const SEED_LABEL_LINES = measureWrappedLines(mCtx, payload.BARCODE_SEED_LABEL || "", "13px 'Fira Code', Consolas, monospace", contentW - 32);
+  let FOOTER_HEIGHT = 108;
+  if (payload.BARCODE_ITEMS && payload.BARCODE_ITEMS.length > 0) {
+    FOOTER_HEIGHT = Math.max(108, 42 + SEED_LABEL_LINES.length * 18 + 48);
+  }
+  const exportHeight = Math.max(820, 44 + headerH + 18 + promptH + 18 + bodyH + FOOTER_HEIGHT + 56);
   const canvas = document.createElement("canvas");
   canvas.width = exportWidth;
   canvas.height = exportHeight;
   const ctx = canvas.getContext("2d");
-  if (cachedBgCanvas && cachedBgCanvas.width === exportWidth && cachedBgCanvas.height === exportHeight) ctx.drawImage(cachedBgCanvas, 0, 0);
-  else ctx.drawImage(renderBackgroundArtwork(exportWidth, exportHeight, payload.SEED_HASH, theme, { imageLuminance: payload.IMAGE_LUMINANCE || null, taskText: payload.TASK_TEXT }).canvas, 0, 0);
+  if (cachedBgCanvas && cachedBgCanvas.width === exportWidth && cachedBgCanvas.height === exportHeight) {
+    ctx.drawImage(cachedBgCanvas, 0, 0);
+  } else {
+    ctx.drawImage(renderBackgroundArtwork(exportWidth, exportHeight, payload.SEED_HASH, theme, {
+      imageLuminance: payload.IMAGE_LUMINANCE || null,
+      taskText: payload.TASK_TEXT,
+      activeStyles: payload.ACTIVE_STYLES || null
+    }).canvas, 0, 0);
+  }
   ctx.strokeStyle = theme.BORDER_COLOR;
   ctx.lineWidth = 10;
   ctx.strokeRect(10, 10, exportWidth - 20, exportHeight - 20);
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
-  if (!isContractMode) {
-    const boxH = ticketLines.length * 30 + 44;
-    ctx.fillStyle = theme.CARD_BACKGROUND;
-    ctx.fillRect(padX, 40, contentW, boxH);
-    ctx.strokeStyle = theme.BORDER_COLOR;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(padX, 40, contentW, boxH);
-    let cy = 62;
-    ctx.fillStyle = theme.TEXT_INK_COLOR;
-    for (const le2 of ticketLines) {
-      ctx.font = le2.IS_HEADER ? "bold 24px 'Fira Code', Consolas, monospace" : "20px 'Fira Code', Consolas, monospace";
-      ctx.fillText(le2.TEXT, padX + 24 + le2.INDENT_PX, cy);
-      cy += 30;
-    }
-  } else {
-    const { pairLines, mainHeadLines, headerH, promptH, items, bodyH } = contractData;
-    ctx.fillStyle = theme.CARD_BACKGROUND;
-    ctx.fillRect(padX, 36, contentW, headerH);
-    ctx.strokeStyle = theme.BORDER_COLOR;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(padX, 36, contentW, headerH);
-    ctx.fillStyle = theme.TEXT_INK_COLOR;
-    ctx.font = "bold 24px 'Fira Code', Consolas, monospace";
-    ctx.fillText(`CONTRACT CLOSURE // ${payload.CHECKLIST_HEADING.toUpperCase()}`, padX + 22, 54);
-    ctx.font = "17px 'Fira Code', Consolas, monospace";
-    let hy = 90;
-    for (const pl of pairLines) {
-      ctx.fillText(pl, padX + 22, hy);
-      hy += 23;
-    }
-    ctx.font = "19px 'Fira Code', Consolas, monospace";
-    for (const ml of mainHeadLines) {
-      ctx.fillText(ml, padX + 22, hy);
-      hy += 25;
-    }
-    ctx.fillText(`SUBTASKS: ${(payload.CHILDREN || []).filter((c2) => c2.IS_CHECKBOX).length}   |   TIER: ${payload.RARITY_TIER}`, padX + 22, hy + 4);
-    const promptY = 36 + headerH + 18;
-    ctx.fillStyle = theme.CARD_BACKGROUND;
-    ctx.fillRect(padX, promptY, contentW, promptH);
-    ctx.strokeStyle = theme.BORDER_COLOR;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(padX, promptY, contentW, promptH);
-    ctx.fillStyle = theme.TEXT_INK_COLOR;
-    ctx.font = "bold 21px 'Fira Code', Consolas, monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(options.promptBannerText || "CONTRACT SEALED!!", exportWidth / 2, promptY + 15);
-    ctx.textAlign = "left";
-    const bodyY = promptY + promptH + 18;
-    ctx.fillStyle = theme.CARD_BACKGROUND;
-    ctx.fillRect(padX, bodyY, contentW, bodyH);
-    ctx.strokeStyle = theme.BORDER_COLOR;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(padX, bodyY, contentW, bodyH);
-    ctx.fillStyle = theme.TEXT_INK_COLOR;
-    ctx.font = "bold 21px 'Fira Code', Consolas, monospace";
-    ctx.fillText("TASKS & SUBTASKS", padX + 24, bodyY + 18);
-    let cy = bodyY + 58;
-    for (let idx = 0; idx < items.length; idx++) {
-      const it2 = items[idx], ix = padX + 24 + it2.INDENT_PX, iw = Math.max(180, contentW - 48 - it2.INDENT_PX);
-      if (it2.IS_TEXT) {
-        ctx.fillStyle = theme.TEXT_INK_COLOR;
-        ctx.font = "17px 'Fira Code', Consolas, monospace";
-        for (const l2 of it2.LINES) {
-          ctx.fillText(l2, ix, cy);
-          cy += 23;
-        }
-        cy += 12;
-      } else {
-        const ih2 = it2.LINES.length * 23 + 14;
-        ctx.fillStyle = it2.IS_CHECKED ? "rgba(34, 197, 94, 0.28)" : theme.CARD_BACKGROUND;
-        ctx.fillRect(ix, cy, iw, ih2);
-        ctx.strokeStyle = theme.BORDER_COLOR;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(ix, cy, iw, ih2);
-        ctx.fillStyle = theme.TEXT_INK_COLOR;
-        ctx.font = idx === 0 ? "bold 19px 'Fira Code', Consolas, monospace" : "17px 'Fira Code', Consolas, monospace";
-        for (let li2 = 0; li2 < it2.LINES.length; li2++) ctx.fillText(it2.LINES[li2], ix + 12, cy + 7 + li2 * 23);
-        cy += ih2 + 10;
+  ctx.fillStyle = theme.CARD_BACKGROUND;
+  ctx.fillRect(padX, 36, contentW, headerH);
+  ctx.strokeStyle = theme.BORDER_COLOR;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(padX, 36, contentW, headerH);
+  ctx.fillStyle = theme.TEXT_INK_COLOR;
+  ctx.font = "bold 24px 'Fira Code', Consolas, monospace";
+  ctx.fillText(`CONTRACT // ${payload.CHECKLIST_HEADING.toUpperCase()}`, padX + 22, 54);
+  ctx.font = "17px 'Fira Code', Consolas, monospace";
+  let hy = 90;
+  for (const pl of pairLines) {
+    ctx.fillText(pl, padX + 22, hy);
+    hy += 23;
+  }
+  ctx.font = "19px 'Fira Code', Consolas, monospace";
+  for (const ml of mainHeadLines) {
+    ctx.fillText(ml, padX + 22, hy);
+    hy += 25;
+  }
+  ctx.fillText(`SUBTASKS: ${(payload.CHILDREN || []).filter((c2) => c2.IS_CHECKBOX).length}   |   TIER: ${payload.RARITY_TIER}`, padX + 22, hy + 4);
+  const promptY = 36 + headerH + 18;
+  ctx.fillStyle = theme.CARD_BACKGROUND;
+  ctx.fillRect(padX, promptY, contentW, promptH);
+  ctx.strokeStyle = theme.BORDER_COLOR;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(padX, promptY, contentW, promptH);
+  ctx.fillStyle = theme.TEXT_INK_COLOR;
+  ctx.font = "bold 20px 'Fira Code', Consolas, monospace";
+  ctx.textAlign = "center";
+  let DEFAULT_PROMPT_BANNER = "[ CLICK BOXES TO TICK // HOLD SPACE TO SEAL ]";
+  if (SETTINGS.ENABLE_HOLD_TO_STAMP) {
+    DEFAULT_PROMPT_BANNER = "[ CLICK BOXES TO TICK // HOLD MOUSE ON PAPER TO STAMP // HOLD SPACE TO SEAL ]";
+  }
+  let RESOLVED_PROMPT_BANNER = DEFAULT_PROMPT_BANNER;
+  if (promptBannerText) {
+    RESOLVED_PROMPT_BANNER = promptBannerText;
+  }
+  ctx.fillText(RESOLVED_PROMPT_BANNER, exportWidth / 2, promptY + 16);
+  ctx.textAlign = "left";
+  const bodyY = promptY + promptH + 18;
+  ctx.fillStyle = theme.CARD_BACKGROUND;
+  ctx.fillRect(padX, bodyY, contentW, bodyH);
+  ctx.strokeStyle = theme.BORDER_COLOR;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(padX, bodyY, contentW, bodyH);
+  ctx.fillStyle = theme.TEXT_INK_COLOR;
+  ctx.font = "bold 21px 'Fira Code', Consolas, monospace";
+  ctx.fillText("TASKS & SUBTASKS", padX + 24, bodyY + 18);
+  const clickBounds = [];
+  let cy = bodyY + 58;
+  for (let idx = 0; idx < items.length; idx++) {
+    const it2 = items[idx], ix = padX + 24 + it2.INDENT_PX, iw = Math.max(180, contentW - 48 - it2.INDENT_PX);
+    if (it2.IS_TEXT) {
+      ctx.fillStyle = theme.TEXT_INK_COLOR;
+      ctx.font = "17px 'Fira Code', Consolas, monospace";
+      for (const l2 of it2.LINES) {
+        ctx.fillText(l2, ix, cy);
+        cy += 23;
       }
+      cy += 12;
+    } else {
+      const ih2 = it2.LINES.length * 23 + 14;
+      if (it2.IS_CHECKED) {
+        if (theme.CHECKED_BACKGROUND) {
+          ctx.fillStyle = theme.CHECKED_BACKGROUND;
+        } else {
+          ctx.fillStyle = "rgba(34, 197, 94, 0.28)";
+        }
+      } else {
+        ctx.fillStyle = theme.CARD_BACKGROUND;
+      }
+      ctx.fillRect(ix, cy, iw, ih2);
+      if (it2.IS_CHECKED && theme.CHECKED_BORDER_COLOR) {
+        ctx.strokeStyle = theme.CHECKED_BORDER_COLOR;
+      } else {
+        ctx.strokeStyle = theme.BORDER_COLOR;
+      }
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ix, cy, iw, ih2);
+      ctx.fillStyle = theme.TEXT_INK_COLOR;
+      ctx.font = it2.IS_MAIN ? "bold 19px 'Fira Code', Consolas, monospace" : "17px 'Fira Code', Consolas, monospace";
+      for (let li2 = 0; li2 < it2.LINES.length; li2++) {
+        ctx.fillText(it2.LINES[li2], ix + 12, cy + 7 + li2 * 23);
+      }
+      if (it2.IS_CHECKBOX) {
+        clickBounds.push({
+          isMain: it2.IS_MAIN,
+          checkboxIndex: it2.CHECKBOX_INDEX,
+          x: ix,
+          y: cy,
+          w: iw,
+          h: ih2
+        });
+      }
+      cy += ih2 + 10;
     }
   }
   if (payload.BARCODE_ITEMS?.length > 0) {
-    let barY = exportHeight - 80;
-    let FOOTER_BOX_HEIGHT = 54;
-    if (isContractMode) {
-      barY = exportHeight - 134;
-      FOOTER_BOX_HEIGHT = 104;
-    }
+    const barY = exportHeight - FOOTER_HEIGHT - 26;
     ctx.fillStyle = theme.CARD_BACKGROUND;
-    ctx.fillRect(padX, barY - 10, contentW, FOOTER_BOX_HEIGHT);
+    ctx.fillRect(padX, barY - 10, contentW, FOOTER_HEIGHT);
     ctx.strokeStyle = theme.BORDER_COLOR;
     ctx.lineWidth = 3;
-    ctx.strokeRect(padX, barY - 10, contentW, FOOTER_BOX_HEIGHT);
+    ctx.strokeRect(padX, barY - 10, contentW, FOOTER_HEIGHT);
     let bx = padX + 16;
     ctx.font = "bold 19px 'Fira Code', Consolas, monospace";
     for (const bi2 of payload.BARCODE_ITEMS) {
@@ -38430,232 +43719,108 @@ async function renderPaperToCanvas(payload, isContractMode, checkedStates, optio
       ctx.fillText(bi2.TEXT, bx, barY + 4);
       bx += ctx.measureText(bi2.TEXT).width;
     }
+    let SEED_LINE_Y = barY + 32;
+    ctx.font = "13px 'Fira Code', Consolas, monospace";
     ctx.fillStyle = theme.TEXT_INK_COLOR;
-    ctx.fillText(`  ${payload.BARCODE_SEED_LABEL}`, bx, barY + 4);
-    if (isContractMode) {
-      const badge = `${payload.RARITY_TIER} \u2022 ${payload.STAMP_SHAPE_STYLE} \u2022 #${payload.SERIAL_NUMBER}`;
-      let BADGE_FONT_SIZE = 15;
-      ctx.font = `bold ${BADGE_FONT_SIZE}px 'Fira Code', Consolas, monospace`;
-      while (ctx.measureText(badge).width + 26 > contentW - 32 && BADGE_FONT_SIZE > 10) {
-        BADGE_FONT_SIZE -= 1;
-        ctx.font = `bold ${BADGE_FONT_SIZE}px 'Fira Code', Consolas, monospace`;
-      }
-      const bw = ctx.measureText(badge).width + 22;
-      const bPosX = padX + 16;
-      const BADGE_Y = barY + 40;
-      ctx.fillStyle = theme.ACCENT_BACKGROUND;
-      ctx.fillRect(bPosX, BADGE_Y, bw, 36);
-      ctx.strokeStyle = theme.BORDER_COLOR;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(bPosX, BADGE_Y, bw, 36);
-      ctx.fillStyle = theme.ACCENT_INK;
-      ctx.fillText(badge, bPosX + 11, BADGE_Y + 9);
+    for (const SEED_LINE of SEED_LABEL_LINES) {
+      ctx.fillText(SEED_LINE, padX + 16, SEED_LINE_Y);
+      SEED_LINE_Y += 18;
     }
+    const badge = `${payload.RARITY_TIER} \u2022 ${payload.STAMP_SHAPE_STYLE} \u2022 #${payload.SERIAL_NUMBER}`;
+    let bFontSize = 15;
+    ctx.font = `bold ${bFontSize}px 'Fira Code', Consolas, monospace`;
+    while (ctx.measureText(badge).width + 26 > contentW - 32 && bFontSize > 9) {
+      bFontSize -= 1;
+      ctx.font = `bold ${bFontSize}px 'Fira Code', Consolas, monospace`;
+    }
+    const bw = ctx.measureText(badge).width + 22;
+    const bPosX = padX + 16;
+    const badgeY = SEED_LINE_Y + 4;
+    ctx.fillStyle = theme.ACCENT_BACKGROUND;
+    ctx.fillRect(bPosX, badgeY, bw, 36);
+    ctx.strokeStyle = theme.BORDER_COLOR;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bPosX, badgeY, bw, 36);
+    ctx.fillStyle = theme.ACCENT_INK;
+    ctx.fillText(badge, bPosX + 11, badgeY + 9);
   }
-  if (isContractMode && stampSlamProgress > 0) {
+  let placedStampsList = [];
+  if (placedStampsOverride) {
+    placedStampsList = [...placedStampsOverride];
+  } else if (payload.PLACED_STAMPS && payload.PLACED_STAMPS.length > 0) {
+    placedStampsList = [...payload.PLACED_STAMPS];
+  } else if (payload.STAMP_VECTORS && payload.STAMP_VECTORS.length > 0) {
     const stamps = loadedStampImgs || await decodePngBytesToImages(payload.WORD_STAMP_IMAGES);
+    for (let i2 = 0; i2 < payload.STAMP_VECTORS.length; i2++) {
+      const v2 = payload.STAMP_VECTORS[i2];
+      const baseImg = stamps[i2 % stamps.length];
+      if (baseImg) {
+        placedStampsList.push({
+          ...baseImg,
+          OFFSET_X_PERCENT: v2.OFFSET_X_PERCENT,
+          OFFSET_Y_PERCENT: v2.OFFSET_Y_PERCENT,
+          SIZE_SCALE: v2.SIZE_SCALE,
+          ROTATION_DEGREES: v2.ROTATION_DEGREES,
+          SHAPE_INDEX: v2.SHAPE_INDEX
+        });
+      }
+    }
+  } else if (forceAllStamps && SETTINGS.ENABLE_STAMPS) {
+    const stamps = loadedStampImgs || await decodePngBytesToImages(payload.WORD_STAMP_IMAGES);
+    placedStampsList = [...stamps];
+  }
+  if (typeof visibleStampCount === "number") {
+    placedStampsList = placedStampsList.slice(0, Math.max(0, visibleStampCount));
+  }
+  if (SETTINGS.ENABLE_STAMPS) {
     const baseSize = Math.floor(Math.min(exportWidth, exportHeight) * 0.34);
-    const animScale = 1 + (1 - Math.min(1, stampSlamProgress)) * 1.8, animAlpha = Math.min(1, stampSlamProgress * 1.4);
-    for (const st2 of stamps) {
-      if (!st2.img) continue;
-      const ds2 = Math.floor(baseSize * (st2.SIZE_SCALE || 1) * animScale);
-      const CENTER_X = Math.floor(st2.OFFSET_X_PERCENT / 100 * exportWidth);
-      const CENTER_Y = Math.floor(st2.OFFSET_Y_PERCENT / 100 * exportHeight);
-      const dx = Math.max(30, Math.min(exportWidth - ds2 - 30, Math.floor(CENTER_X - ds2 * 0.5)));
-      const dy = Math.max(30, Math.min(exportHeight - ds2 - 30, Math.floor(CENTER_Y - ds2 * 0.5)));
+    for (const st2 of placedStampsList) {
+      if (!st2 || !st2.img) continue;
+      const ds2 = Math.floor(baseSize * (st2.SIZE_SCALE || 1));
+      const centerX = Math.floor(st2.OFFSET_X_PERCENT / 100 * exportWidth);
+      const centerY = Math.floor(st2.OFFSET_Y_PERCENT / 100 * exportHeight);
+      const dx = Math.max(30, Math.min(exportWidth - ds2 - 30, Math.floor(centerX - ds2 * 0.5)));
+      const dy = Math.max(30, Math.min(exportHeight - ds2 - 30, Math.floor(centerY - ds2 * 0.5)));
       ctx.save();
-      ctx.globalAlpha = animAlpha;
       ctx.globalCompositeOperation = theme.INK_BLEND_MODE;
       ctx.drawImage(st2.img, dx, dy, ds2, ds2);
       ctx.restore();
     }
   }
+  if (placedStampsList.length > 0) {
+    const cornerSlots = [];
+    const cornerStep = 2;
+    const maxEdgeOffset = 260;
+    for (let offset = 0; offset < maxEdgeOffset; offset += cornerStep * 2) {
+      cornerSlots.push([offset, 0]);
+      cornerSlots.push([exportWidth - 2 - offset, 0]);
+      cornerSlots.push([exportWidth - 2 - offset, exportHeight - 2]);
+      cornerSlots.push([offset, exportHeight - 2]);
+    }
+    const writeCornerBlock = (slotIdx, r2, g2, b2) => {
+      if (slotIdx >= cornerSlots.length) return;
+      const [px, py] = cornerSlots[slotIdx];
+      ctx.fillStyle = `rgb(${Math.max(0, Math.min(255, Math.round(r2)))}, ${Math.max(0, Math.min(255, Math.round(g2)))}, ${Math.max(0, Math.min(255, Math.round(b2)))})`;
+      ctx.fillRect(px, py, 2, 2);
+    };
+    writeCornerBlock(0, 83, 84, Math.min(255, placedStampsList.length));
+    for (let i2 = 0; i2 < placedStampsList.length; i2++) {
+      const vec = placedStampsList[i2];
+      const rx = vec.OFFSET_X_PERCENT / 100 * 255;
+      const gy = vec.OFFSET_Y_PERCENT / 100 * 255;
+      const bScale = (Math.max(0.2, Math.min(2.2, vec.SIZE_SCALE || 1)) - 0.2) / 2 * 255;
+      writeCornerBlock(1 + i2 * 2, rx, gy, bScale);
+      const rotByte = ((vec.ROTATION_DEGREES || 0) + 180) / 360 * 255;
+      const shapeByte = (vec.SHAPE_INDEX || 0) % 255;
+      writeCornerBlock(2 + i2 * 2, rotByte, shapeByte, 255);
+    }
+  }
+  canvas.clickBounds = clickBounds;
   return canvas;
 }
 async function canvasToPngBytes(canvas) {
   const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
   return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
-}
-async function recordReceiptVideo(payload, checkedStates) {
-  if (typeof MediaRecorder === "undefined" || !payload.AUDIO_SAMPLES) return null;
-  const candidates = [
-    { mime: "video/mp4;codecs=avc1.640032,mp4a.40.2", ext: "mp4" },
-    { mime: "video/mp4;codecs=avc1.4D402A,mp4a.40.2", ext: "mp4" },
-    { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
-    { mime: "video/mp4;codecs=avc1,opus", ext: "mp4" },
-    { mime: "video/mp4", ext: "mp4" },
-    { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
-    { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
-    { mime: "video/webm", ext: "webm" }
-  ];
-  const SUPPORTED_CODECS = candidates.filter((c2) => MediaRecorder.isTypeSupported(c2.mime));
-  if (SUPPORTED_CODECS.length === 0) return null;
-  try {
-    const EXPORT_WIDTH = 1400;
-    const loadedStamps = await decodePngBytesToImages(payload.WORD_STAMP_IMAGES);
-    const FINAL_PAPER = await renderPaperToCanvas(payload, true, checkedStates, {
-      exportWidth: EXPORT_WIDTH,
-      loadedStampImgs: loadedStamps,
-      stampSlamProgress: 0
-    });
-    const FULL_WIDTH = FINAL_PAPER.width;
-    const FULL_HEIGHT = FINAL_PAPER.height;
-    const bgFull = renderBackgroundArtwork(FULL_WIDTH, FULL_HEIGHT, payload.SEED_HASH, payload.PAPER_THEME, {
-      imageLuminance: payload.IMAGE_LUMINANCE || null,
-      taskText: payload.TASK_TEXT
-    }).canvas;
-    const MAX_CODEC_DIMENSION = 1920;
-    let VIDEO_SCALE = 1;
-    if (Math.max(FULL_WIDTH, FULL_HEIGHT) > MAX_CODEC_DIMENSION) {
-      VIDEO_SCALE = MAX_CODEC_DIMENSION / Math.max(FULL_WIDTH, FULL_HEIGHT);
-    }
-    const VIDEO_WIDTH = Math.max(2, Math.floor(FULL_WIDTH * VIDEO_SCALE / 2) * 2);
-    const VIDEO_HEIGHT = Math.max(2, Math.floor(FULL_HEIGHT * VIDEO_SCALE / 2) * 2);
-    const ALL_STAMPS_CANVAS = document.createElement("canvas");
-    ALL_STAMPS_CANVAS.width = FULL_WIDTH;
-    ALL_STAMPS_CANVAS.height = FULL_HEIGHT;
-    const STAMPS_CTX = ALL_STAMPS_CANVAS.getContext("2d");
-    const BASE_STAMP_SIZE = Math.floor(Math.min(FULL_WIDTH, FULL_HEIGHT) * 0.34);
-    for (const st2 of loadedStamps) {
-      if (!st2.img) continue;
-      const STAMP_DRAW_SIZE = Math.floor(BASE_STAMP_SIZE * (st2.SIZE_SCALE || 1));
-      const CENTER_X = Math.floor(st2.OFFSET_X_PERCENT / 100 * FULL_WIDTH);
-      const CENTER_Y = Math.floor(st2.OFFSET_Y_PERCENT / 100 * FULL_HEIGHT);
-      const DRAW_X = Math.max(30, Math.min(FULL_WIDTH - STAMP_DRAW_SIZE - 30, Math.floor(CENTER_X - STAMP_DRAW_SIZE * 0.5)));
-      const DRAW_Y = Math.max(30, Math.min(FULL_HEIGHT - STAMP_DRAW_SIZE - 30, Math.floor(CENTER_Y - STAMP_DRAW_SIZE * 0.5)));
-      STAMPS_CTX.drawImage(st2.img, DRAW_X, DRAW_Y, STAMP_DRAW_SIZE, STAMP_DRAW_SIZE);
-    }
-    const CHECKBOX_CHILDREN = (payload.CHILDREN || []).filter((c2) => c2.IS_CHECKBOX);
-    const PROG_STATES = [];
-    const EMPTY_STATE = CHECKBOX_CHILDREN.map((c2) => !!c2.IS_CHECKED);
-    PROG_STATES.push({ states: EMPTY_STATE, banner: "SEALING CONTRACT..." });
-    for (let i2 = 0; i2 < CHECKBOX_CHILDREN.length; i2++) {
-      const STEP_STATE = EMPTY_STATE.map((val, idx) => idx <= i2 ? !!checkedStates[idx] : val);
-      PROG_STATES.push({ states: STEP_STATE, banner: `SUBTASK STAMPED (${i2 + 1} / ${CHECKBOX_CHILDREN.length})` });
-    }
-    PROG_STATES.push({ states: [...checkedStates], banner: "CONTRACT SEALED!!" });
-    const PREBAKED_SHEETS = [];
-    for (let s2 = 0; s2 < PROG_STATES.length; s2++) {
-      const SHEET_CANVAS = await renderPaperToCanvas(payload, true, PROG_STATES[s2].states, {
-        exportWidth: FULL_WIDTH,
-        cachedBgCanvas: bgFull,
-        loadedStampImgs: loadedStamps,
-        stampSlamProgress: 0,
-        promptBannerText: PROG_STATES[s2].banner
-      });
-      PREBAKED_SHEETS.push(SHEET_CANVAS);
-    }
-    const videoCanvas = document.createElement("canvas");
-    videoCanvas.width = VIDEO_WIDTH;
-    videoCanvas.height = VIDEO_HEIGHT;
-    const vCtx = videoCanvas.getContext("2d");
-    for (let codecIndex = 0; codecIndex < SUPPORTED_CODECS.length; codecIndex++) {
-      const CHOSEN_CODEC = SUPPORTED_CODECS[codecIndex];
-      const audioCtx = new window.AudioContext();
-      if (audioCtx.state === "suspended") await audioCtx.resume();
-      const sr2 = 44100, audioBuf = audioCtx.createBuffer(1, payload.AUDIO_SAMPLES.length, sr2);
-      audioBuf.copyToChannel(payload.AUDIO_SAMPLES, 0);
-      const dest = audioCtx.createMediaStreamDestination(), srcNode = audioCtx.createBufferSource();
-      srcNode.buffer = audioBuf;
-      const gainNode = audioCtx.createGain();
-      gainNode.gain.setValueAtTime(Math.max(0.05, SETTINGS.SOUND_LOUDNESS), audioCtx.currentTime);
-      srcNode.connect(gainNode);
-      gainNode.connect(dest);
-      const combinedStream = new MediaStream([...videoCanvas.captureStream(24).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-      let recorder = null;
-      try {
-        recorder = new MediaRecorder(combinedStream, { mimeType: CHOSEN_CODEC.mime, videoBitsPerSecond: 24e5 });
-      } catch (recErr) {
-        try {
-          await audioCtx.close();
-        } catch (e2) {
-        }
-        continue;
-      }
-      const chunks = [];
-      recorder.ondataavailable = (ev) => {
-        if (ev.data?.size > 0) chunks.push(ev.data);
-      };
-      const totalDurationMs = Math.round(payload.AUDIO_SAMPLES.length / sr2 * 1e3);
-      const startMs = performance.now();
-      let drawInterval = null;
-      let HAS_RESOLVED = false;
-      const drawFrame = () => {
-        const elapsed = performance.now() - startMs;
-        const p2 = Math.min(1, elapsed / totalDurationMs);
-        let slamP = 0;
-        if (p2 >= 0.14) slamP = Math.min(1, (p2 - 0.14) / 0.16);
-        let SHEET_INDEX = 0;
-        if (p2 >= 0.3 && PREBAKED_SHEETS.length > 1) {
-          const SUB_T = Math.min(1, (p2 - 0.3) / 0.56);
-          SHEET_INDEX = Math.min(PREBAKED_SHEETS.length - 1, 1 + Math.floor(SUB_T * (PREBAKED_SHEETS.length - 1)));
-        }
-        const ACTIVE_SHEET = PREBAKED_SHEETS[SHEET_INDEX];
-        vCtx.clearRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
-        vCtx.save();
-        vCtx.scale(VIDEO_WIDTH / FULL_WIDTH, VIDEO_HEIGHT / FULL_HEIGHT);
-        const vidMix = getVisualMixProfile(payload.SEED_HASH);
-        if (vidMix.USE_SHAKE !== "CALM" && p2 >= 0.16 && p2 <= 0.27) {
-          const shake = (0.27 - p2) * (vidMix.USE_SHAKE === "HYPER" ? 110 : 28);
-          vCtx.translate(Math.sin(elapsed * 0.22) * shake, Math.cos(elapsed * 0.29) * shake);
-        }
-        vCtx.drawImage(ACTIVE_SHEET, 0, 0);
-        if (slamP > 0) {
-          const ANIM_SCALE = 1 + (1 - Math.min(1, slamP)) * (vidMix.USE_SHAKE === "HYPER" ? 1.4 : vidMix.USE_SHAKE === "MIXED" ? 0.65 : 0.22);
-          const ANIM_ALPHA = Math.min(1, slamP * 1.4);
-          vCtx.save();
-          vCtx.globalAlpha = ANIM_ALPHA;
-          vCtx.globalCompositeOperation = payload.PAPER_THEME.INK_BLEND_MODE;
-          vCtx.translate(FULL_WIDTH * 0.5, FULL_HEIGHT * 0.5);
-          vCtx.scale(ANIM_SCALE, ANIM_SCALE);
-          vCtx.drawImage(ALL_STAMPS_CANVAS, -FULL_WIDTH * 0.5, -FULL_HEIGHT * 0.5);
-          vCtx.restore();
-        }
-        vCtx.restore();
-      };
-      drawFrame();
-      const RECORD_RESULT = await new Promise((resolve2) => {
-        const FINISH_CLEAN = async (isSuccess) => {
-          if (HAS_RESOLVED) return;
-          HAS_RESOLVED = true;
-          if (drawInterval) clearInterval(drawInterval);
-          try {
-            await audioCtx.close();
-          } catch (e2) {
-          }
-          if (!isSuccess || chunks.length === 0) {
-            resolve2(null);
-            return;
-          }
-          const blob = new Blob(chunks, { type: CHOSEN_CODEC.mime });
-          if (blob.size > 0) resolve2({ bytes: new Uint8Array(await blob.arrayBuffer()), ext: CHOSEN_CODEC.ext });
-          else resolve2(null);
-        };
-        recorder.onstop = () => FINISH_CLEAN(true);
-        recorder.onerror = () => FINISH_CLEAN(false);
-        recorder.start(120);
-        srcNode.start();
-        drawInterval = setInterval(drawFrame, 42);
-        setTimeout(() => {
-          if (recorder.state === "recording") {
-            try {
-              recorder.stop();
-            } catch (e2) {
-              FINISH_CLEAN(false);
-            }
-          }
-        }, totalDurationMs + 120);
-        setTimeout(() => {
-          FINISH_CLEAN(false);
-        }, totalDurationMs + 3500);
-      });
-      if (RECORD_RESULT) return RECORD_RESULT;
-    }
-    return null;
-  } catch (err) {
-    if (SETTINGS.DEBUG_MODE) console.log("[STAMPSTAMPSTAMP DEBUG] Video capture failed, falling back to PNG+WAV:", err);
-    return null;
-  }
 }
 var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
   async onload() {
@@ -38669,17 +43834,68 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
       SPICETIFY_HTTP_SERVER: null,
       SPICETIFY_PENDING_COMMAND: null,
       SPICETIFY_LAST_POLL_TIMESTAMP: 0,
-      ACTIVE_RECEIPT_PAYLOAD: null,
+      ACTIVE_CONTRACT_PAYLOAD: null,
       STYLE_ELEMENT: null,
-      CURRENT_WORK_CHECKLISTS: []
+      CURRENT_WORK_CHECKLISTS: [],
+      SYNC_GUARD_PATHS: /* @__PURE__ */ new Set(),
+      CHECKBOX_MODIFY_TIMERS: /* @__PURE__ */ new Map()
     };
     await this.LOAD_SETTINGS();
     this.injectStyles();
-    this.startSpicetifyBridge();
+    if (SETTINGS.ENABLE_SPICETIFY_BRIDGE) this.startSpicetifyBridge();
     this.registerCommands();
     this.addSettingTab(new STAMP_SETTING_TAB(this.app, this));
+    this.registerMarkdownCodeBlockProcessor("stamp-contract", (source, element, context) => {
+      const btn = element.createEl("button", { text: "OPEN / STAMP CONTRACT" });
+      btn.style.width = "100%";
+      btn.style.padding = "10px 14px";
+      btn.style.fontWeight = "800";
+      btn.style.cursor = "pointer";
+      btn.style.fontFamily = "'Fira Code', Consolas, monospace";
+      btn.onclick = async () => {
+        if (this.RUNTIME.PLUGIN_RUNNING || this.RUNTIME.PLUGIN_SCAN_RUNNING) {
+          new Notice("STAMPSTAMPSTAMP is already running.");
+          return;
+        }
+        const target = this.app.vault.getAbstractFileByPath(context.sourcePath);
+        if (!target) return;
+        this.RUNTIME.PLUGIN_RUNNING = true;
+        try {
+          const CURRENT_DATE = /* @__PURE__ */ new Date();
+          const PAD_TWO = (NUMBER_VALUE) => String(NUMBER_VALUE).padStart(2, "0");
+          const YEAR_TEXT = String(CURRENT_DATE.getFullYear());
+          const MONTH_TEXT = PAD_TWO(CURRENT_DATE.getMonth() + 1);
+          const DAY_TEXT = PAD_TWO(CURRENT_DATE.getDate());
+          const HOUR_TEXT = PAD_TWO(CURRENT_DATE.getHours());
+          const MINUTE_TEXT = PAD_TWO(CURRENT_DATE.getMinutes());
+          const SECOND_TEXT = PAD_TWO(CURRENT_DATE.getSeconds());
+          this.RUNTIME.DATE_FOLDER = `${YEAR_TEXT}-${MONTH_TEXT}-${DAY_TEXT}`;
+          this.RUNTIME.datetime = SETTINGS.DATETIME_FORMAT.replace("YYYY", YEAR_TEXT).replace("MM", MONTH_TEXT).replace("DD", DAY_TEXT).replace("HH", HOUR_TEXT).replace("mm", MINUTE_TEXT).replace("ss", SECOND_TEXT);
+          await this.OPEN_CONTRACT_EDITOR(target);
+        } finally {
+          this.RUNTIME.PLUGIN_RUNNING = false;
+        }
+      };
+    });
+    this.registerEvent(this.app.vault.on("modify", (abstractFile) => {
+      if (!SETTINGS.AUTO_CATCH_CHECKBOX_CHANGES) return;
+      if (!abstractFile || abstractFile.extension !== "md") return;
+      if (this.RUNTIME.SYNC_GUARD_PATHS.has(abstractFile.path)) return;
+      const existingTimer = this.RUNTIME.CHECKBOX_MODIFY_TIMERS.get(abstractFile.path);
+      if (existingTimer) clearTimeout(existingTimer);
+      const timerId = setTimeout(async () => {
+        this.RUNTIME.CHECKBOX_MODIFY_TIMERS.delete(abstractFile.path);
+        if (this.RUNTIME.PLUGIN_SCAN_RUNNING) return;
+        await this.HANDLE_MARKDOWN_CHECKBOX_SYNC(abstractFile);
+      }, 350);
+      this.RUNTIME.CHECKBOX_MODIFY_TIMERS.set(abstractFile.path, timerId);
+    }));
   }
   injectStyles() {
+    const EXISTING_STYLE_NODE = document.getElementById("stampstampstamp-inline-styles");
+    if (EXISTING_STYLE_NODE) {
+      EXISTING_STYLE_NODE.remove();
+    }
     const styleNode = document.createElement("style");
     styleNode.id = "stampstampstamp-inline-styles";
     styleNode.textContent = `
@@ -38712,7 +43928,7 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
 			}
 			.stamp-close-x-button:hover { filter: brightness(1.18); }
 			.stamp-content-box {
-				position: relative; z-index: 2; background: var(--stamp-card-background, rgba(255,255,255,0.76));
+				position: relative; z-index: 2; background: var(--stamp-card-background, rgba(255,255,255,0.40));
 				border: 2px solid var(--stamp-border-color, rgba(22,22,22,0.85)); padding: 12px; margin-bottom: 12px; backdrop-filter: blur(1px);
 			}
 			.stamp-content-box:last-child { margin-bottom: 0; }
@@ -38726,20 +43942,25 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
 				position: absolute; width: clamp(190px, 31vh, 33vw); height: clamp(190px, 31vh, 33vw); pointer-events: none; z-index: 8;
 				display: flex; align-items: center; justify-content: center; overflow: visible; mix-blend-mode: var(--stamp-ink-blend, multiply);
 			}
-			.stamp-round-pressure { position: absolute; inset: 0; border-radius: 50%; transform: scale(0.02); opacity: 0; transition: transform 0.04s linear, opacity 0.06s linear; }
-			.stamp-round-image { width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: scale(3.2) rotate(-20deg); position: relative; z-index: 3; }
+			.stamp-round-pressure { position: absolute; inset: 0; border-radius: 50%; transform: scale(0.02); opacity: 0; transition: transform 0.04s linear, opacity 0.06s linear; pointer-events: none; z-index: 15; }
+			.stamp-round-image { width: 100%; height: 100%; object-fit: contain; opacity: 1; transform: scale(1); position: relative; z-index: 3; }
 			.stamp-round-image.is-slammed { animation: stamp-naruto-slam 0.28s cubic-bezier(0.16,1,0.3,1) forwards; }
 			.stamp-round-image.is-slammed-mixed { animation: stamp-mixed-slam 0.30s cubic-bezier(0.2,1,0.35,1) forwards; }
 			.stamp-round-image.is-slammed-calm { animation: stamp-calm-settle 0.34s cubic-bezier(0.22,1,0.36,1) forwards; }
 			@keyframes stamp-naruto-slam { 0% { transform: scale(3.2) rotate(-22deg); opacity: 0; } 65% { transform: scale(0.92) rotate(-4deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
 			@keyframes stamp-mixed-slam { 0% { transform: scale(1.85) rotate(-10deg); opacity: 0; } 70% { transform: scale(0.96) rotate(-2deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
 			@keyframes stamp-calm-settle { 0% { transform: scale(1.22); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-			.stamp-side-checklist-item { padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--stamp-border-color, rgba(22,22,22,0.45)); background: var(--stamp-card-background, rgba(255,255,255,0.76)); font-size: 14px; cursor: pointer; }
-			.stamp-side-checklist-item:last-child { margin-bottom: 0; }
-			.stamp-side-checklist-item.is-checked { background: rgba(34,197,94,0.28); border-color: #16a34a; font-weight: 700; }
+			.stamp-paper-sheet .stamp-side-checklist-item { padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--stamp-border-color, rgba(22,22,22,0.45)); background: var(--stamp-card-background, rgba(255,255,255,0.76)); font-size: 14px; cursor: pointer; user-select: none; }
+			.stamp-paper-sheet .stamp-side-checklist-item:last-child { margin-bottom: 0; }
+			.stamp-paper-sheet .stamp-side-checklist-item.is-checked { background: var(--stamp-checked-background, rgba(34,197,94,0.28)); border-color: var(--stamp-checked-border, #16a34a); font-weight: 700; }
 			.stamp-nested-note-item { padding: 4px 8px; margin-bottom: 6px; font-size: 13px; opacity: 0.9; }
-			.stamp-subtask-banner { background: var(--stamp-border-color, #161616); color: var(--stamp-button-text, #ffffff); padding: 10px 12px; margin-top: 12px; text-align: center; font-weight: bold; font-size: 15px; cursor: pointer; border: 2px solid var(--stamp-ink-color, #161616); }
-			.stamp-subtask-banner:hover { filter: brightness(1.12); }
+			.stamp-paper-sheet .stamp-subtask-banner {
+				background: var(--stamp-border-color, #161616); color: var(--stamp-button-text, #ffffff);
+				padding: 10px 12px; margin-top: 12px; text-align: center; font-weight: bold; font-size: 15px;
+				cursor: pointer; border: 2px solid var(--stamp-ink-color, #161616); user-select: none;
+				position: relative; overflow: hidden; transition: filter 0.1s ease;
+			}
+			.stamp-paper-sheet .stamp-subtask-banner:hover { filter: brightness(1.12); }
 			.stamp-internal-link { color: var(--stamp-border-color, #2563eb); text-decoration: underline; font-weight: 700; cursor: pointer; }
 		`;
     document.head.appendChild(styleNode);
@@ -38775,12 +43996,11 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
   }
   registerCommands() {
     const defs = [
-      { id: "print-next-ticket", name: "Print Next Ticket", action: "PRINT_TICKET", music: false },
-      { id: "slam-and-stamp", name: "Slam & Stamp (Full Celebration)", action: "FULL_STAMP", music: false },
-      { id: "quick-stamp", name: "Quick Stamp (Silent Batch Close)", action: "QUICK_STAMP", music: false },
-      { id: "print-next-ticket-music", name: "Print Next Ticket + Start Music", action: "PRINT_TICKET", music: true },
-      { id: "slam-and-stamp-music", name: "Slam & Stamp (Full Celebration) + Start Music", action: "FULL_STAMP", music: true },
-      { id: "quick-stamp-music", name: "Quick Stamp (Silent Batch Close) + Start Music", action: "QUICK_STAMP", music: true }
+      { id: "open-or-print-contract", name: "Open / Print Contract", action: "OPEN_OR_PRINT_CONTRACT", music: false },
+      { id: "open-or-print-contract-music", name: "Open / Print Contract + Start Music", action: "OPEN_OR_PRINT_CONTRACT", music: true },
+      { id: "quick-print-contract", name: "Quick Print Contract", action: "QUICK_PRINT_CONTRACT", music: false },
+      { id: "quick-print-contract-music", name: "Quick Print Contract + Start Music", action: "QUICK_PRINT_CONTRACT", music: true },
+      { id: "insert-checklist-template", name: "Insert Checklist Template", action: "INSERT_TEMPLATE", music: false }
     ];
     for (const def of defs) {
       this.addCommand({
@@ -38845,17 +44065,55 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
     const action = this.RUNTIME.PENDING_ACTION, music = this.RUNTIME.REQUEST_MUSIC_ON_ACTION;
     this.RUNTIME.PENDING_ACTION = "";
     this.RUNTIME.REQUEST_MUSIC_ON_ACTION = false;
-    if (music) this.triggerMusicPlayback();
     try {
       const d2 = /* @__PURE__ */ new Date(), p2 = (n2) => String(n2).padStart(2, "0");
       const Y2 = String(d2.getFullYear()), M2 = p2(d2.getMonth() + 1), D2 = p2(d2.getDate()), H2 = p2(d2.getHours()), m2 = p2(d2.getMinutes()), s2 = p2(d2.getSeconds());
       this.RUNTIME.DATE_FOLDER = `${Y2}-${M2}-${D2}`;
       this.RUNTIME.datetime = SETTINGS.DATETIME_FORMAT.replace("YYYY", Y2).replace("MM", M2).replace("DD", D2).replace("HH", H2).replace("mm", m2).replace("ss", s2);
-      if (action === "PRINT_TICKET") {
+      if (action === "INSERT_TEMPLATE") {
+        const activeView = this.app.workspace.activeEditor;
+        if (!activeView?.editor) {
+          new Notice("Open a Markdown note in edit mode to insert the checklist template.");
+          return;
+        }
+        const fence = (SETTINGS.CHECKLIST_FENCE_TOKEN || "").trim();
+        const lines = ["## Example Checklist"];
+        if (fence) lines.push(fence);
+        lines.push(
+          "Optional top description before tasks.",
+          "",
+          "- [ ] Main task",
+          "	- [ ] Subtask 1",
+          "	- [ ] Subtask 2",
+          "",
+          "Optional bottom commentary."
+        );
+        if (fence) lines.push(fence);
+        activeView.editor.replaceSelection(lines.join("\n") + "\n");
+        return;
+      }
+      if (action === "OPEN_OR_PRINT_CONTRACT") {
+        const activeFile = this.app.workspace.getActiveFile();
+        if (activeFile?.extension === "md") {
+          let content = "";
+          if (this.app.workspace.activeEditor && this.app.workspace.activeEditor.file && this.app.workspace.activeEditor.file.path === activeFile.path && this.app.workspace.activeEditor.editor) {
+            content = this.app.workspace.activeEditor.editor.getValue();
+          } else {
+            content = await this.app.vault.read(activeFile);
+          }
+          if (/CONTRACTSEED#\d+/.test(content)) {
+            await this.OPEN_CONTRACT_EDITOR(activeFile);
+            return;
+          }
+        }
+        if (music) this.triggerMusicPlayback();
         await this.SCAN_CHECKLIST();
-        if (this.RUNTIME.CURRENT_WORK_CHECKLISTS.length > 0) await this.BUILD_TICKET();
-      } else if (action === "FULL_STAMP") await this.BUILD_RECEIPT(false);
-      else if (action === "QUICK_STAMP") await this.BUILD_RECEIPT(true);
+        if (this.RUNTIME.CURRENT_WORK_CHECKLISTS.length > 0) await this.BUILD_CONTRACT(false);
+      } else if (action === "QUICK_PRINT_CONTRACT") {
+        if (music) this.triggerMusicPlayback();
+        await this.SCAN_CHECKLIST();
+        if (this.RUNTIME.CURRENT_WORK_CHECKLISTS.length > 0) await this.BUILD_CONTRACT(true);
+      }
     } catch (err) {
       console.error("[STAMPSTAMPSTAMP ERROR]", err);
       new Notice(`STAMPSTAMPSTAMP error: ${err.message}`);
@@ -38869,314 +44127,145 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
     this.RUNTIME.CURRENT_WORK_CHECKLISTS = [];
     const activeFile = this.app.workspace.getActiveFile();
     if (!activeFile || activeFile.extension !== "md") {
-      new Notice("Open a Markdown note containing a checklist block first.");
+      new Notice("Open a Markdown note containing a checklist first.");
       this.RUNTIME.PLUGIN_SCAN_RUNNING = false;
       return;
     }
-    const cache = this.app.metadataCache.getFileCache(activeFile);
-    if (!cache?.frontmatter || !Object.prototype.hasOwnProperty.call(cache.frontmatter, SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME)) {
-      new Notice(`Missing frontmatter property "${SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME}" on ${activeFile.basename}.`);
-      this.RUNTIME.PLUGIN_SCAN_RUNNING = false;
-      return;
+    const REQUIRED_OUTBOUND_PROPERTY_NAME = SETTINGS.OUTBOUND_CONTRACTS_PROPERTY_NAME.trim();
+    if (REQUIRED_OUTBOUND_PROPERTY_NAME.length > 0) {
+      const cache = this.app.metadataCache.getFileCache(activeFile);
+      let HAS_REQUIRED_PROPERTY = false;
+      if (cache && cache.frontmatter) {
+        if (Object.prototype.hasOwnProperty.call(cache.frontmatter, REQUIRED_OUTBOUND_PROPERTY_NAME)) {
+          HAS_REQUIRED_PROPERTY = true;
+        }
+      }
+      if (!HAS_REQUIRED_PROPERTY) {
+        new Notice(`Missing frontmatter property "${REQUIRED_OUTBOUND_PROPERTY_NAME}" on ${activeFile.basename}.`);
+        this.RUNTIME.PLUGIN_SCAN_RUNNING = false;
+        return;
+      }
     }
     const lines = (await this.app.vault.read(activeFile)).split(/\r?\n/);
-    let latestHeading = activeFile.basename, insideFence = false, block = null;
+    const fenceToken = SETTINGS.CHECKLIST_FENCE_TOKEN.trim();
+    const useFence = fenceToken.length > 0;
+    let latestHeading = activeFile.basename, insideFence = !useFence;
+    let block = useFence ? null : { SOURCE_FILE: activeFile, CHECKLIST_HEADING: latestHeading, DESCRIPTION_LINES: [], COMMENTARY_LINES: [], TASKS: [], HAS_SEEN_ANY_TASK: false };
     for (let i2 = 0; i2 < lines.length; i2++) {
       const line = lines[i2], trimmed = line.trim();
-      if (!insideFence) {
-        const hm = line.match(/^#{1,6}\s+(.+?)\s*$/);
-        if (hm) latestHeading = hm[1].trim();
-        if (trimmed === SETTINGS.CHECKLIST_FENCE_TOKEN) {
-          insideFence = true;
+      const hm = line.match(/^#{1,6}\s+(.+?)\s*$/);
+      if (hm) {
+        latestHeading = hm[1].trim();
+        if (!useFence) {
+          if (block && block.TASKS.length > 0) this.RUNTIME.CURRENT_WORK_CHECKLISTS.push(block);
           block = { SOURCE_FILE: activeFile, CHECKLIST_HEADING: latestHeading, DESCRIPTION_LINES: [], COMMENTARY_LINES: [], TASKS: [], HAS_SEEN_ANY_TASK: false };
         }
         continue;
       }
-      if (trimmed === SETTINGS.CHECKLIST_FENCE_TOKEN) {
-        insideFence = false;
-        if (block?.TASKS.length) this.RUNTIME.CURRENT_WORK_CHECKLISTS.push(block);
-        block = null;
-        continue;
+      if (useFence) {
+        if (!insideFence) {
+          if (trimmed === fenceToken) {
+            insideFence = true;
+            block = { SOURCE_FILE: activeFile, CHECKLIST_HEADING: latestHeading, DESCRIPTION_LINES: [], COMMENTARY_LINES: [], TASKS: [], HAS_SEEN_ANY_TASK: false };
+          }
+          continue;
+        }
+        if (trimmed === fenceToken) {
+          insideFence = false;
+          if (block?.TASKS.length) this.RUNTIME.CURRENT_WORK_CHECKLISTS.push(block);
+          block = null;
+          continue;
+        }
       }
-      const topUnchecked = line.match(/^-\s+\[\s\]\s+(.+)$/), topChecked = line.match(/^-\s+\[[xX]\]\s+(.+)$/);
+      if (!block) continue;
+      const topUnchecked = line.match(/^[-*+]\s+\[\s\]\s+(.+)$/);
+      const topChecked = line.match(/^[-*+]\s+\[[xX]\]\s+(.+)$/);
       if (topUnchecked) {
         block.HAS_SEEN_ANY_TASK = true;
         const children = [];
         let j2 = i2 + 1;
         while (j2 < lines.length) {
           const nl = lines[j2], nt2 = nl.trim();
-          if (nt2 === SETTINGS.CHECKLIST_FENCE_TOKEN || nt2.length > 0 && !/^(?:\t+| +)/.test(nl)) break;
+          if (useFence && nt2 === fenceToken || nt2.length > 0 && !/^(?:\t+| +)/.test(nl)) break;
           if (nt2.length === 0) {
             const ab = lines[j2 + 1];
-            if (!ab || ab.trim() === SETTINGS.CHECKLIST_FENCE_TOKEN || !/^(?:\t+| +)/.test(ab)) break;
+            if (!ab || useFence && ab.trim() === fenceToken || !/^(?:\t+| +)/.test(ab)) break;
             j2++;
             continue;
           }
-          const cb = nl.match(/^(\s+)-\s+\[([ xX])\]\s+(.+)$/);
-          if (cb) children.push({ RAW_LINE: nl, INDENT: cb[1], DEPTH: Math.max(1, computeIndentDepth(cb[1])), IS_CHECKBOX: true, IS_CHECKED: cb[2].toLowerCase() === "x", SUBTASK_TEXT: cb[3].trim(), LINE_NUMBER: j2 });
-          else {
+          const cb = nl.match(/^(\s+)[-*+]\s+\[([ xX])\]\s+(.+)$/);
+          if (cb) {
+            const rawSub = cb[3].trim();
+            const cleanSub = rawSub.replace(/\s*\[\[CONTRACT\s*-[^\]]*\]\]/g, "").trim();
+            children.push({ RAW_LINE: nl, INDENT: cb[1], DEPTH: Math.max(1, computeIndentDepth(cb[1])), IS_CHECKBOX: true, IS_CHECKED: cb[2].toLowerCase() === "x", SUBTASK_TEXT: cleanSub || rawSub, LINE_NUMBER: j2 });
+          } else {
             const ind = nl.match(/^(\s+)/)?.[1] || "	";
             children.push({ RAW_LINE: nl, INDENT: ind, DEPTH: Math.max(1, computeIndentDepth(ind)), IS_CHECKBOX: false, IS_CHECKED: false, SUBTASK_TEXT: nt2, LINE_NUMBER: j2 });
           }
           j2++;
         }
-        block.TASKS.push({ TASK_TEXT: topUnchecked[1].trim(), LINE_NUMBER: i2, CHILDREN: children });
+        const rawTask = topUnchecked[1].trim();
+        const cleanTask = rawTask.replace(/\s*\[\[CONTRACT\s*-[^\]]*\]\]/g, "").trim();
+        block.TASKS.push({ TASK_TEXT: cleanTask || rawTask, RAW_TASK_TEXT: rawTask, LINE_NUMBER: i2, CHILDREN: children });
         i2 = j2 - 1;
       } else if (topChecked) {
         block.HAS_SEEN_ANY_TASK = true;
-        while (i2 + 1 < lines.length && lines[i2 + 1].trim() !== SETTINGS.CHECKLIST_FENCE_TOKEN && /^(?:\t+| +)/.test(lines[i2 + 1])) i2++;
-      } else if (trimmed.length > 0) {
+        while (i2 + 1 < lines.length && (!useFence || lines[i2 + 1].trim() !== fenceToken) && /^(?:\t+| +)/.test(lines[i2 + 1])) i2++;
+      } else if (trimmed.length > 0 && !trimmed.startsWith("```") && !trimmed.startsWith("---")) {
         if (!block.HAS_SEEN_ANY_TASK) block.DESCRIPTION_LINES.push(line);
         else block.COMMENTARY_LINES.push(line);
       }
     }
-    if (this.RUNTIME.CURRENT_WORK_CHECKLISTS.length === 0) new Notice(`No unchecked tasks found inside any ${SETTINGS.CHECKLIST_FENCE_TOKEN} block.`);
+    if (!useFence && block?.TASKS.length > 0) this.RUNTIME.CURRENT_WORK_CHECKLISTS.push(block);
+    if (this.RUNTIME.CURRENT_WORK_CHECKLISTS.length === 0) new Notice("No unchecked tasks found in the active note.");
     this.RUNTIME.PLUGIN_SCAN_RUNNING = false;
   }
-  async BUILD_TICKET() {
-    const candidates = [];
-    for (const block of this.RUNTIME.CURRENT_WORK_CHECKLISTS) for (const task of block.TASKS) candidates.push({ block, task });
-    if (candidates.length === 0) {
-      new Notice("All checklist tasks are already completed!");
-      return;
-    }
-    const chosen = SETTINGS.TICKET_SELECTION_MODE === "TOP_TO_BOTTOM" ? candidates[0] : candidates[Math.floor(Math.random() * candidates.length)];
-    const { SOURCE_FILE, CHECKLIST_HEADING, DESCRIPTION_LINES, COMMENTARY_LINES } = chosen.block, chosenTask = chosen.task;
-    const desc = DESCRIPTION_LINES.join("\n").trim(), comm = COMMENTARY_LINES.join("\n").trim();
-    const safeH = sanitizePathSegment(CHECKLIST_HEADING, 40) || "CHECKLIST", safeT = sanitizePathSegment(chosenTask.TASK_TEXT, 50) || "TASK";
-    const seedHash = computeSeedHash(`${SOURCE_FILE.path}|${CHECKLIST_HEADING}|${chosenTask.TASK_TEXT}|${this.RUNTIME.datetime}|${Date.now()}`);
-    const { theme, barcodeItems, seedLabel, markdownHtml } = buildThemeAndBarcode(seedHash);
-    const targetFolder = normalizePath(`${SETTINGS.TICKETS_DIRECTORY}/${this.RUNTIME.DATE_FOLDER}/${safeH}`);
-    await ensureVaultFolder(this.app.vault, targetFolder);
-    const ticketBase = `TICKET - ${safeH} - ${safeT} - ${this.RUNTIME.datetime}`;
-    const ticketPath = normalizePath(`${targetFolder}/${ticketBase}.md`), ticketPngPath = normalizePath(`${targetFolder}/${ticketBase} - TICKET_PAPER.png`);
-    const bodyLines = ["# TICKET", `Checklist: [[${SOURCE_FILE.basename}#${CHECKLIST_HEADING}|[ ${SOURCE_FILE.basename} ] # ${CHECKLIST_HEADING}]]`];
-    if (desc) bodyLines.push("", desc);
-    bodyLines.push("", `- [ ] ${chosenTask.TASK_TEXT}`);
-    for (const child of chosenTask.CHILDREN) bodyLines.push(child.RAW_LINE);
-    if (comm) bodyLines.push("", comm);
-    bodyLines.push("", "---", markdownHtml);
-    const yamlLines = ["---", `STAMP_SEED: ${seedHash}`];
-    if (SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim()) yamlLines.push(`${SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim()}:`, "  - UNSTAMPED");
-    yamlLines.push("---");
-    const ticketFile = await createNoteWithOptionalTemplate(this.app, ticketPath, yamlLines.join("\n") + "\n", bodyLines.join("\n"), SETTINGS.TICKET_TEMPLATE_PATH);
-    if (!ticketFile) return;
-    const srcCache = this.app.metadataCache.getFileCache(SOURCE_FILE);
-    const existingTickets = Array.isArray(srcCache?.frontmatter?.[SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME]) ? [...srcCache.frontmatter[SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME]] : [];
-    const ticketLink = `[[${ticketFile.basename}]]`;
-    await waitForMetadataCache(this.app, ticketFile);
-    await this.app.fileManager.processFrontMatter(ticketFile, (fm) => {
-      fm.STAMP_SEED = seedHash;
-      const sp = SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim();
-      if (sp && !Array.isArray(fm[sp])) fm[sp] = ["UNSTAMPED"];
-      for (const prop of SETTINGS.TICKET_LINK_PROPERTY) {
-        if (!Array.isArray(fm[prop])) fm[prop] = [];
-        for (const s2 of existingTickets) if (s2 !== ticketLink && !fm[prop].includes(s2)) fm[prop].push(s2);
-      }
-    });
-    await syncSiblingFrontmatter(this.app, SOURCE_FILE, ticketFile, existingTickets, SETTINGS.TICKET_LINK_PROPERTY);
-    await this.app.fileManager.processFrontMatter(SOURCE_FILE, (fm) => {
-      if (!Array.isArray(fm[SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME])) fm[SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME] = [];
-      if (!fm[SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME].includes(ticketLink)) fm[SETTINGS.OUTBOUND_TICKETS_PROPERTY_NAME].push(ticketLink);
-    });
-    await this.app.workspace.getLeaf(false).openFile(ticketFile);
-    const previewEntries = [
-      { TEXT: `ORDER TICKET // ${CHECKLIST_HEADING.toUpperCase()}`, DEPTH: 0 },
-      { TEXT: `DATE: ${this.RUNTIME.datetime}`, DEPTH: 0 },
-      { TEXT: `SOURCE: [ ${SOURCE_FILE.basename} ] # ${CHECKLIST_HEADING}`, DEPTH: 0 },
-      { TEXT: "--------------------------------", DEPTH: 0 },
-      { TEXT: `[ ] ${chosenTask.TASK_TEXT}`, DEPTH: 0 }
-    ];
-    for (const c2 of chosenTask.CHILDREN) previewEntries.push({ TEXT: `${c2.IS_CHECKBOX ? c2.IS_CHECKED ? "[x] " : "[ ] " : ""}${c2.SUBTASK_TEXT}`, DEPTH: c2.DEPTH });
-    if (desc) previewEntries.push({ TEXT: "--------------------------------", DEPTH: 0 }, { TEXT: desc, DEPTH: 0 });
-    if (comm) previewEntries.push({ TEXT: `NOTE: ${comm}`, DEPTH: 0 });
-    previewEntries.push({ TEXT: "--------------------------------", DEPTH: 0 });
-    const ticketPayload = {
-      SEED_HASH: seedHash,
-      SOURCE_FILE,
-      PAPER_THEME: theme,
-      CHECKLIST_HEADING,
-      TASK_TEXT: chosenTask.TASK_TEXT,
-      CHILDREN: chosenTask.CHILDREN,
-      PREVIEW_ENTRIES: previewEntries,
-      PREVIEW_LINES: previewEntries.map((e2) => e2.TEXT),
-      BARCODE_ITEMS: barcodeItems,
-      BARCODE_SEED_LABEL: seedLabel,
-      FINAL_PAPER_PNG_BYTES: null
-    };
-    await new Promise((res) => new STAMP_MODAL(this.app, this, "TICKET_PRINT", ticketPayload, res).open());
-    if (ticketPayload.FINAL_PAPER_PNG_BYTES) {
-      await writeVaultBinary(this.app.vault, ticketPngPath, ticketPayload.FINAL_PAPER_PNG_BYTES);
-      await this.app.vault.modify(ticketFile, `${(await this.app.vault.read(ticketFile)).trimEnd()}
-
-![[${ticketPngPath}]]
-`);
-    }
-  }
-  async BUILD_RECEIPT(IS_QUICK_MODE) {
-    let ticketFile = this.app.workspace.getActiveFile(), valid = false;
-    if (ticketFile?.extension === "md") {
-      const cache = this.app.metadataCache.getFileCache(ticketFile);
-      if (ticketFile.path.startsWith(normalizePath(SETTINGS.TICKETS_DIRECTORY) + "/") && cache?.frontmatter?.STAMP_SEED !== void 0) {
-        const st2 = cache.frontmatter[SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME];
-        if (!(Array.isArray(st2) && st2.includes(SETTINGS.STAMPED_PROPERTY_VALUE))) valid = true;
-      }
-    }
-    if (!valid) {
-      new Notice("Select an unfinished ticket to stamp.");
-      ticketFile = await new Promise((res) => new TICKET_PICKER_MODAL(this.app, this, res).open());
-      if (!ticketFile) return;
-    }
-    const ticketCache = this.app.metadataCache.getFileCache(ticketFile);
-    const lines = (await this.app.vault.read(ticketFile)).replace(/^---[\s\S]*?---\s*/m, "").split(/\r?\n/);
-    let sourceName = "", heading = "", clIdx = -1, mainTaskText = "", mtIdx = -1;
-    const children = [], descParts = [], commentParts = [];
-    for (let i2 = 0; i2 < lines.length; i2++) {
-      const line = lines[i2], tr2 = line.trim();
-      if (tr2 === "---") break;
-      const lm = line.match(/Checklist:\s*\[\[([^#|\]]+)#([^|\]]+)/);
-      if (lm) {
-        sourceName = lm[1].trim();
-        heading = lm[2].trim();
-        clIdx = i2;
-        continue;
-      }
-      const tm = line.match(/^-\s+\[[ xX]\]\s+(.+)$/);
-      if (tm && mtIdx === -1) {
-        mainTaskText = tm[1].trim();
-        mtIdx = i2;
-        continue;
-      }
-      if (mtIdx >= 0 && /^(?:\t+| +)/.test(line)) {
-        const cb = line.match(/^(\s+)-\s+\[([ xX])\]\s+(.+)$/);
-        if (cb) children.push({ RAW_LINE: line, INDENT: cb[1], DEPTH: Math.max(1, computeIndentDepth(cb[1])), IS_CHECKBOX: true, IS_CHECKED: cb[2].toLowerCase() === "x", SUBTASK_TEXT: cb[3].trim() });
-        else if (tr2.length > 0) {
-          const ind = line.match(/^(\s+)/)?.[1] || "	";
-          children.push({ RAW_LINE: line, INDENT: ind, DEPTH: Math.max(1, computeIndentDepth(ind)), IS_CHECKBOX: false, IS_CHECKED: false, SUBTASK_TEXT: tr2 });
-        }
-        continue;
-      }
-      if (clIdx >= 0 && tr2.length > 0 && !tr2.startsWith("#")) {
-        if (mtIdx === -1) descParts.push(line);
-        else commentParts.push(line);
-      }
-    }
-    if (!sourceName || !mainTaskText) {
-      new Notice("Could not parse Checklist link or Task from Ticket body.");
-      return;
-    }
-    const sourceFile = this.app.metadataCache.getFirstLinkpathDest(sourceName, ticketFile.path);
-    if (!sourceFile) {
-      new Notice(`Checklist source note not found: ${sourceName}`);
-      return;
-    }
-    const srcCache = this.app.metadataCache.getFileCache(sourceFile);
-    if (!srcCache?.frontmatter || !Object.prototype.hasOwnProperty.call(srcCache.frontmatter, SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME)) {
-      new Notice(`Missing frontmatter property "${SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME}" on ${sourceFile.basename}.`);
-      return;
-    }
-    const seedHash = Number.isFinite(Number(ticketCache?.frontmatter?.STAMP_SEED)) ? Number(ticketCache.frontmatter.STAMP_SEED) >>> 0 : 2166136261;
-    const dm = ticketFile.basename.match(/(\d{4}-\d{2}-\d{2}[_-]\d{2}-\d{2}-\d{2})$/);
-    const ticketDate = dm ? dm[1] : ticketFile.stat?.ctime ? new Date(ticketFile.stat.ctime).toISOString().slice(0, 19).replace("T", "_").replace(/:/g, "-") : "";
-    this.RUNTIME.ACTIVE_RECEIPT_PAYLOAD = {
-      IS_QUICK_MODE,
-      SEED_HASH: seedHash,
-      TICKET_FILE: ticketFile,
-      TICKET_NAME: ticketFile.basename,
-      TICKET_DATE: ticketDate,
-      SOURCE_FILE: sourceFile,
-      CHECKLIST_HEADING: heading,
-      TASK_TEXT: mainTaskText,
-      CHILDREN: children,
-      DESCRIPTION_TEXT: descParts.join("\n").trim(),
-      COMMENTARY_TEXT: commentParts.join("\n").trim(),
-      PAPER_THEME: null,
-      ROUND_STAMP_PNG_BYTES: null,
-      WORD_STAMP_IMAGES: [],
-      FINAL_PAPER_PNG_BYTES: null,
-      FINAL_VIDEO_OBJ: null,
-      STAMP_SHAPE_STYLE: "PENTAGRAM_CIRCLE",
-      BARCODE_ITEMS: [],
-      BARCODE_SEED_LABEL: "",
-      BARCODE_MARKDOWN_HTML: "",
-      RARITY_TIER: "STANDARD ISSUE",
-      SYNTH_GENRE: "ELEMENTAL_DSP",
-      SERIAL_NUMBER: String(seedHash).padStart(10, "0"),
-      SLOT_OUTCOME: [],
-      MAIN_REWARD_TEXT: "",
-      SUBTASK_REWARDS: [],
-      SELECTED_IMAGE_VAULT_PATH: "",
-      SELECTED_IMAGE_SOURCE_URL: "",
-      SELECTED_IMAGE_TITLE: "",
-      IMAGE_LUMINANCE: null,
-      SOUND_WAV_BYTES: null,
-      AUDIO_SAMPLES: null
-    };
-    await this.STAMP_RECEIPT();
-  }
-  async loadReceiptImage(nextRnd, payload) {
-    const localImgs = this.app.vault.getFiles().filter((f2) => f2.path.startsWith(normalizePath(SETTINGS.IMAGES_DIRECTORY) + "/") && ["jpg", "jpeg", "png", "webp"].includes(f2.extension.toLowerCase()));
-    let imgBytes = null, mime = "image/jpeg", vaultPath = "";
-    if (SETTINGS.NASA_ENABLED && (localImgs.length === 0 || nextRnd() < 0.5)) {
+  async loadReceiptImage(nextPrng, payload) {
+    const localImages = this.app.vault.getFiles().filter((f2) => f2.path.startsWith(normalizePath(SETTINGS.IMAGES_DIRECTORY) + "/") && ["jpg", "jpeg", "png", "webp"].includes(f2.extension.toLowerCase()));
+    let imageBytes = null, mimeType = "image/jpeg", vaultPath = "";
+    if (SETTINGS.NASA_ENABLED && (localImages.length === 0 || nextPrng() < 0.5)) {
       try {
-        const apod = await requestUrl({ url: `https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=10&page=${1 + Math.floor(nextRnd() * 60)}&api_key=${encodeURIComponent(apikeys[0])}` });
-        const valid = (Array.isArray(apod.json) ? apod.json : [apod.json]).filter((e2) => e2?.media_type === "image" && /\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(e2.hdurl || e2.url || ""));
-        const pick = valid.length > 0 ? valid[Math.floor(nextRnd() * valid.length)] : null;
-        const url = pick ? /\.(jpe?g|png|webp|gif)/i.test(pick.hdurl || "") ? pick.hdurl : pick.url : "";
-        if (url && !url.toLowerCase().includes("nasa_logo")) {
-          const dl = await requestUrl({ url });
-          imgBytes = new Uint8Array(dl.arrayBuffer);
-          await ensureVaultFolder(this.app.vault, SETTINGS.NASA_DIRECTORY);
-          vaultPath = normalizePath(`${SETTINGS.NASA_DIRECTORY}/NASA - ${sanitizePathSegment(pick.title || "SPACE", 40)} - ${this.RUNTIME.datetime}.jpg`);
-          payload.SELECTED_IMAGE_TITLE = pick.title || "NASA APOD";
-          payload.SELECTED_IMAGE_SOURCE_URL = pick.url && !/\.(jpe?g|png|webp)/i.test(pick.url) ? pick.url : "https://apod.nasa.gov/apod/astropix.html";
-          await writeVaultBinary(this.app.vault, vaultPath, imgBytes);
+        const page = 1 + Math.floor(nextPrng() * 60);
+        const resp = await requestUrl({ url: `https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=10&page=${page}&api_key=${encodeURIComponent(apikeys[0])}` });
+        const entries = (Array.isArray(resp.json) ? resp.json : [resp.json]).filter((e2) => e2?.media_type === "image" && /\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(e2.hdurl || e2.url || ""));
+        if (entries.length > 0) {
+          const chosen = entries[Math.floor(nextPrng() * entries.length)];
+          const dlUrl = chosen.hdurl && /\.(jpe?g|png|webp|gif)/i.test(chosen.hdurl) ? chosen.hdurl : chosen.url;
+          if (dlUrl && !dlUrl.toLowerCase().includes("nasa_logo")) {
+            const dl = await requestUrl({ url: dlUrl });
+            imageBytes = new Uint8Array(dl.arrayBuffer);
+            await ensureVaultFolder(this.app.vault, SETTINGS.NASA_DIRECTORY);
+            vaultPath = normalizePath(`${SETTINGS.NASA_DIRECTORY}/NASA - ${sanitizePathSegment(chosen.title || "SPACE", 40)} - ${this.RUNTIME.datetime}.jpg`);
+            payload.SELECTED_IMAGE_TITLE = chosen.title || "NASA APOD";
+            payload.SELECTED_IMAGE_SOURCE_URL = chosen.url && !/\.(jpe?g|png|webp)/i.test(chosen.url) ? chosen.url : "https://apod.nasa.gov/apod/astropix.html";
+            await writeVaultBinary(this.app.vault, vaultPath, imageBytes);
+          }
         }
       } catch (e2) {
       }
     }
-    if (!imgBytes && localImgs.length > 0) {
-      const picked = localImgs[Math.floor(nextRnd() * localImgs.length)];
-      imgBytes = new Uint8Array(await this.app.vault.readBinary(picked));
+    if (!imageBytes && localImages.length > 0) {
+      const picked = localImages[Math.floor(nextPrng() * localImages.length)];
+      imageBytes = new Uint8Array(await this.app.vault.readBinary(picked));
       vaultPath = picked.path;
-      if (picked.extension.toLowerCase() === "png") mime = "image/png";
-      else if (picked.extension.toLowerCase() === "webp") mime = "image/webp";
+      if (picked.extension.toLowerCase() === "png") mimeType = "image/png";
+      else if (picked.extension.toLowerCase() === "webp") mimeType = "image/webp";
     }
     payload.SELECTED_IMAGE_VAULT_PATH = vaultPath;
-    if (imgBytes) {
-      const objUrl = URL.createObjectURL(new Blob([imgBytes], { type: mime }));
-      try {
-        const imgEl = await new Promise((res, rej) => {
-          const el = new Image();
-          el.onload = () => res(el);
-          el.onerror = rej;
-          el.src = objUrl;
-        });
-        const cols = 80, rows = 50, sc2 = document.createElement("canvas");
-        sc2.width = cols;
-        sc2.height = rows;
-        sc2.getContext("2d").drawImage(imgEl, 0, 0, cols, rows);
-        const px = sc2.getContext("2d").getImageData(0, 0, cols, rows).data, lum = new Float32Array(cols * rows);
-        for (let i2 = 0; i2 < cols * rows; i2++) lum[i2] = (0.299 * px[i2 * 4] + 0.587 * px[i2 * 4 + 1] + 0.114 * px[i2 * 4 + 2]) / 255;
-        payload.IMAGE_LUMINANCE = { cols, rows, data: lum };
-      } catch (e2) {
-      } finally {
-        URL.revokeObjectURL(objUrl);
-      }
-    }
   }
-  async collectRewardQuotes(nextRnd, count) {
+  async collectRewardQuotes(nextPrng, count) {
     const pdfPaths = [];
     if (SETTINGS.USE_BOOKS_QUOTES && SETTINGS.BOOKS_DIRECTORY.trim()) {
       try {
         const q2 = [SETTINGS.BOOKS_DIRECTORY.trim()];
         while (q2.length > 0) {
-          const d2 = q2.shift();
-          if (!FILE_SYSTEM.existsSync(d2)) continue;
-          for (const e2 of FILE_SYSTEM.readdirSync(d2, { withFileTypes: true })) {
-            const fp = PATH_MODULE.join(d2, e2.name);
-            if (e2.isDirectory()) q2.push(fp);
-            else if (e2.isFile() && e2.name.toLowerCase().endsWith(".pdf")) pdfPaths.push(fp);
+          const cur = q2.shift();
+          if (FILE_SYSTEM.existsSync(cur)) {
+            for (const e2 of FILE_SYSTEM.readdirSync(cur, { withFileTypes: true })) {
+              const fp = PATH_MODULE.join(cur, e2.name);
+              if (e2.isDirectory()) q2.push(fp);
+              else if (e2.isFile() && e2.name.toLowerCase().endsWith(".pdf")) pdfPaths.push(fp);
+            }
           }
         }
       } catch (e2) {
@@ -39184,28 +44273,26 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
     }
     const vaultFiles = [];
     if (SETTINGS.USE_VAULT_QUOTES) {
-      let pfx = normalizePath(SETTINGS.VAULT_QUOTES_DIRECTORY.trim());
-      pfx = pfx === "/" || pfx === "" ? "" : `${pfx}/`;
-      for (const mf of this.app.vault.getMarkdownFiles()) if (!pfx || mf.path.startsWith(pfx)) vaultFiles.push(mf);
+      let prefix = normalizePath(SETTINGS.VAULT_QUOTES_DIRECTORY.trim());
+      prefix = prefix === "/" || prefix === "." || prefix === "" ? "" : `${prefix}/`;
+      for (const mf of this.app.vault.getMarkdownFiles()) if (!prefix || mf.path.startsWith(prefix)) vaultFiles.push(mf);
     }
     const rewards = [];
     for (let i2 = 0; i2 < count; i2++) {
       const sources = [];
-      if (SETTINGS.USE_BOOKS_QUOTES && pdfPaths.length) sources.push("BOOK_PDF");
-      if (SETTINGS.USE_VAULT_QUOTES && vaultFiles.length) sources.push("VAULT_QUOTE");
+      if (SETTINGS.USE_BOOKS_QUOTES && pdfPaths.length > 0) sources.push("BOOK_PDF");
+      if (SETTINGS.USE_VAULT_QUOTES && vaultFiles.length > 0) sources.push("VAULT_QUOTE");
       if (SETTINGS.USE_RANDOM_FACT_API) sources.push("FACT_API");
-      for (let k2 = sources.length - 1; k2 > 0; k2--) {
-        const j2 = Math.floor(nextRnd() * (k2 + 1));
-        [sources[k2], sources[j2]] = [sources[j2], sources[k2]];
-      }
       let reward = "";
       for (const src of sources) {
         if (reward) break;
         if (src === "BOOK_PDF") {
           try {
-            const fp = pdfPaths[Math.floor(nextRnd() * pdfPaths.length)], doc = await getDocumentProxy(new Uint8Array(FILE_SYSTEM.readFileSync(fp)));
+            const { getDocumentProxy } = require_dist();
+            const fp = pdfPaths[Math.floor(nextPrng() * pdfPaths.length)];
+            const doc = await getDocumentProxy(new Uint8Array(FILE_SYSTEM.readFileSync(fp)));
             if (doc.numPages > 0) {
-              const pn2 = 1 + Math.floor(nextRnd() * doc.numPages), page = await doc.getPage(pn2), tc2 = await page.getTextContent();
+              const pn2 = 1 + Math.floor(nextPrng() * doc.numPages), page = await doc.getPage(pn2), tc2 = await page.getTextContent();
               const raw = tc2.items.map((it2) => (it2?.str || "") + (it2?.hasEOL ? "\n" : " ")).join("");
               page.cleanup();
               await doc.destroy();
@@ -39213,7 +44300,7 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
               const sents = prose.split(/(?<=[.!?])\s+/).map((s2) => s2.trim()).filter((s2) => s2.split(/\s+/).length > 3);
               const bname = PATH_MODULE.basename(fp, ".pdf");
               if (sents.length > 0) {
-                const si2 = Math.floor(nextRnd() * sents.length), tgt = 700 + Math.floor(nextRnd() * 500);
+                const si2 = Math.floor(nextPrng() * sents.length), tgt = 700 + Math.floor(nextPrng() * 500);
                 let ex = "";
                 for (let c2 = si2; c2 < sents.length; c2++) {
                   const cd = ex ? `${ex} ${sents[c2]}` : sents[c2];
@@ -39221,16 +44308,16 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
                   ex = cd;
                 }
                 reward = `[${bname} | Page ${pn2}]: "${ex}"`;
-              } else if (prose.length > 20) reward = `[${bname} | Page ${pn2}]: "${prose}"`;
+              }
             }
           } catch (e2) {
           }
         } else if (src === "VAULT_QUOTE") {
           try {
-            const note = vaultFiles[Math.floor(nextRnd() * vaultFiles.length)];
+            const note = vaultFiles[Math.floor(nextPrng() * vaultFiles.length)];
             const body = (await this.app.vault.cachedRead(note)).replace(/^---[\s\S]*?---\s*/m, "").replace(/```[\s\S]*?```/g, "").replace(/---STAMPSTAMPSTAMP---[\s\S]*?---STAMPSTAMPSTAMP---/g, "").replace(/^.*---STAMPSTAMPSTAMP---.*$/gm, "").replace(/^\s*-\s*\[[ xX]\].*$/gm, "");
             const valid = body.split(/\r?\n/).map((l2) => l2.trim()).filter((l2) => l2 && !l2.startsWith("#")).join(" ").split(/(?<=[.!?])\s+/).map((s2) => s2.replace(/\s+/g, " ").trim()).filter((s2) => s2.split(/\s+/).length > 3);
-            if (valid.length > 0) reward = `[Vault Note: [[${note.basename}]]]: "${valid[Math.floor(nextRnd() * valid.length)]}"`;
+            if (valid.length > 0) reward = `[Vault Note: [[${note.basename}]]]: "${valid[Math.floor(nextPrng() * valid.length)]}"`;
           } catch (e2) {
           }
         } else if (src === "FACT_API") {
@@ -39245,182 +44332,691 @@ var STAMP_STAMP_STAMP_PLUGIN = class extends Plugin {
     }
     return rewards;
   }
-  async STAMP_RECEIPT() {
-    const payload = this.RUNTIME.ACTIVE_RECEIPT_PAYLOAD;
-    if (!payload) return;
-    const { theme, barcodeItems, seedLabel, markdownHtml, nextPrng } = buildThemeAndBarcode(payload.SEED_HASH);
-    payload.PAPER_THEME = theme;
-    payload.BARCODE_ITEMS = barcodeItems;
-    payload.BARCODE_SEED_LABEL = seedLabel;
-    payload.BARCODE_MARKDOWN_HTML = markdownHtml;
-    await this.loadReceiptImage(nextPrng, payload);
-    const uncheckedCount = payload.CHILDREN.filter((c2) => c2.IS_CHECKBOX && !c2.IS_CHECKED).length;
-    const ALL_CHECKBOXES = payload.CHILDREN.filter((c2) => c2.IS_CHECKBOX);
-    const rewards = await this.collectRewardQuotes(nextPrng, 1 + ALL_CHECKBOXES.length);
-    payload.MAIN_REWARD_TEXT = rewards[0];
-    payload.SUBTASK_REWARDS = rewards.slice(1);
-    const stampMix = getVisualMixProfile(payload.SEED_HASH);
-    const STAMP_COUNT_ROLL = nextPrng();
-    const STAMP_COUNT = stampMix.MODE === "HYPER_VIVID" ? 1 + Math.floor(Math.pow(STAMP_COUNT_ROLL, 7) * 99) : stampMix.STAMP_STYLE === "HYPER" ? 1 + Math.floor(STAMP_COUNT_ROLL * 3) : 1;
-    payload.STAMP_COUNT = STAMP_COUNT;
-    const artProbe = renderBackgroundArtwork(160, 120, payload.SEED_HASH, theme, { maxFrames: 60, taskText: payload.TASK_TEXT });
-    const tiers = SEEDS.STAMP_ART_COMPONENTS.RARITY_TIERS;
-    const LAYER_FACTOR = (artProbe.layerCount - 1) / 6;
-    const STAMP_FACTOR = Math.log(STAMP_COUNT) / Math.log(100);
-    const COMBINED_RARITY_PROGRESS = Math.min(1, LAYER_FACTOR * 0.55 + STAMP_FACTOR * 0.45);
-    let tierIdx = 0;
-    if (COMBINED_RARITY_PROGRESS < 0.22) {
-      tierIdx = Math.floor(nextPrng() * 5);
-    } else if (COMBINED_RARITY_PROGRESS < 0.44) {
-      tierIdx = 5 + Math.floor(nextPrng() * 5);
-    } else if (COMBINED_RARITY_PROGRESS < 0.68) {
-      const MID_END = Math.min(tiers.length, 34);
-      tierIdx = 10 + Math.floor(nextPrng() * Math.max(1, MID_END - 10));
+  async BUILD_CONTRACT(IS_QUICK_MODE) {
+    const candidates = [];
+    for (const block of this.RUNTIME.CURRENT_WORK_CHECKLISTS) {
+      for (const task of block.TASKS) candidates.push({ block, task });
+    }
+    if (candidates.length === 0) {
+      new Notice("All checklist tasks are already completed!");
+      return;
+    }
+    const chosen = SETTINGS.CONTRACT_SELECTION_MODE === "RANDOM" ? candidates[Math.floor(Math.random() * candidates.length)] : candidates[0];
+    const { SOURCE_FILE, CHECKLIST_HEADING, DESCRIPTION_LINES, COMMENTARY_LINES } = chosen.block;
+    const chosenTask = chosen.task;
+    const desc = DESCRIPTION_LINES.join("\n").trim(), comm = COMMENTARY_LINES.join("\n").trim();
+    let safeH = sanitizePathSegment(CHECKLIST_HEADING, 24) || "CHECKLIST";
+    let safeT = sanitizePathSegment(chosenTask.TASK_TEXT, 32) || "TASK";
+    const seedHash = computeSeedHash(`${SOURCE_FILE.path}|${CHECKLIST_HEADING}|${chosenTask.TASK_TEXT}|${this.RUNTIME.datetime}|${Date.now()}`);
+    const { theme, barcodeItems, seedLabel, markdownHtml, nextPrng } = buildThemeAndBarcode(seedHash);
+    let VAULT_BASE_PATH_LENGTH = 90;
+    if (this.app.vault.adapter && typeof this.app.vault.adapter.basePath === "string") {
+      VAULT_BASE_PATH_LENGTH = this.app.vault.adapter.basePath.length + 1;
+    }
+    const RESERVED_SUFFIX_LENGTH = normalizePath(`${SETTINGS.CONTRACTS_DIRECTORY}/${this.RUNTIME.DATE_FOLDER}`).length + 2 + `CONTRACT -  - ${this.RUNTIME.datetime} - CONTRACT_PAPER.png`.length;
+    const AVAILABLE_NAME_BUDGET = Math.max(16, 232 - VAULT_BASE_PATH_LENGTH - RESERVED_SUFFIX_LENGTH);
+    if (safeH.length + safeT.length > AVAILABLE_NAME_BUDGET) {
+      const HEADING_BUDGET = Math.max(8, Math.floor(AVAILABLE_NAME_BUDGET * 0.4));
+      const TASK_BUDGET = Math.max(8, AVAILABLE_NAME_BUDGET - HEADING_BUDGET);
+      safeH = safeH.slice(0, HEADING_BUDGET).trim() || "CHECKLIST";
+      safeT = safeT.slice(0, TASK_BUDGET).trim() || "TASK";
+    }
+    const targetFolder = normalizePath(`${SETTINGS.CONTRACTS_DIRECTORY}/${this.RUNTIME.DATE_FOLDER}/${safeH}`);
+    await ensureVaultFolder(this.app.vault, targetFolder);
+    const contractBase = `CONTRACT - ${safeT} - ${this.RUNTIME.datetime}`;
+    const contractPath = normalizePath(`${targetFolder}/${contractBase}.md`);
+    const contractPngPath = normalizePath(`${targetFolder}/${contractBase} - CONTRACT_PAPER.png`);
+    const allCheckboxes = chosenTask.CHILDREN.filter((c2) => c2.IS_CHECKBOX);
+    const totalBoxes = 1 + allCheckboxes.length;
+    let rewards = [];
+    let mainReward = "", subRewards = [];
+    if (SETTINGS.GENERATE_REWARDS) {
+      rewards = await this.collectRewardQuotes(nextPrng, totalBoxes);
+      mainReward = rewards[0];
+      subRewards = rewards.slice(1);
+    }
+    const mode = SETTINGS.VISUAL_INTENSITY || "MIXED";
+    let rawMultiplier = 1;
+    let maxCap = 20;
+    if (mode === "CALM") {
+      maxCap = Math.max(1, Number(SETTINGS.MAX_STAMPS_CALM) || 3);
+      rawMultiplier = 1 + Math.floor(nextPrng() * maxCap);
+    } else if (mode === "MIXED") {
+      maxCap = Math.max(1, Number(SETTINGS.MAX_STAMPS_MIXED) || 12);
+      rawMultiplier = 1 + Math.floor(nextPrng() * maxCap);
     } else {
-      const HIGH_START = Math.min(tiers.length - 1, 34);
-      tierIdx = HIGH_START + Math.floor(nextPrng() * Math.max(1, tiers.length - HIGH_START));
+      maxCap = Math.max(1, Number(SETTINGS.MAX_STAMPS_HYPER) || 30);
+      rawMultiplier = 1 + Math.floor(Math.pow(nextPrng(), 5) * maxCap);
     }
-    payload.RARITY_TIER = `${tiers[tierIdx]} (${STAMP_COUNT}x)`;
-    const audioTrack = buildModularAudioTrack(payload.SEED_HASH, `${payload.CHECKLIST_HEADING} ${payload.TASK_TEXT} ${payload.MAIN_REWARD_TEXT}`, Math.min(8, Math.max(2, artProbe.layerCount + 1)), 2.85, 44100, theme.MASTER_ELEMENT);
-    payload.AUDIO_SAMPLES = audioTrack.samples;
-    payload.SOUND_WAV_BYTES = audioTrack.wavBytes;
-    payload.SYNTH_GENRE = `${theme.MASTER_ELEMENT} // ${audioTrack.activeStems.join(" + ")}`;
-    const ph2 = SEEDS.STAMP_PHRASE_LIST;
-    payload.SLOT_OUTCOME = [ph2.OPENERS[Math.floor(nextPrng() * ph2.OPENERS.length)], ph2.SUBJECTS[Math.floor(nextPrng() * ph2.SUBJECTS.length)], ph2.ENDINGS[Math.floor(nextPrng() * ph2.ENDINGS.length)]];
-    payload.WORD_STAMP_IMAGES = await buildWordStampImages(payload, theme, nextPrng, this.RUNTIME.datetime);
-    if (payload.WORD_STAMP_IMAGES[0]) {
-      payload.ROUND_STAMP_PNG_BYTES = payload.WORD_STAMP_IMAGES[0].PNG_BYTES;
-      payload.STAMP_SHAPE_STYLE = payload.WORD_STAMP_IMAGES[0].SHAPE_STYLE;
+    let finalStampMultiplier = Math.max(totalBoxes, rawMultiplier);
+    finalStampMultiplier = Math.min(maxCap, finalStampMultiplier);
+    const tiers = SEEDS.STAMP_ART_COMPONENTS.RARITY_TIERS;
+    const rarityTier = `${tiers[Math.floor(nextPrng() * tiers.length)]} (${finalStampMultiplier}x)`;
+    let audioTrack = null;
+    if (SETTINGS.ENABLE_AUDIO) {
+      audioTrack = buildModularAudioTrack(
+        seedHash,
+        `${CHECKLIST_HEADING} ${chosenTask.TASK_TEXT} ${mainReward}`,
+        null,
+        null,
+        44100,
+        theme.MASTER_ELEMENT,
+        {
+          VISUAL_INTENSITY: SETTINGS.VISUAL_INTENSITY,
+          STAMP_ELEMENT: theme.STAMP_ELEMENT
+        }
+      );
     }
-    if (payload.WORD_STAMP_IMAGES[0]) {
-      payload.ROUND_STAMP_PNG_BYTES = payload.WORD_STAMP_IMAGES[0].PNG_BYTES;
-      payload.STAMP_SHAPE_STYLE = payload.WORD_STAMP_IMAGES[0].SHAPE_STYLE;
+    const contractPayload = {
+      IS_QUICK_MODE: Boolean(IS_QUICK_MODE),
+      IS_PRINTING: Boolean(SETTINGS.ENABLE_PRINT_ANIMATION && !IS_QUICK_MODE),
+      SEED_HASH: seedHash,
+      CONTRACT_FILE: null,
+      CONTRACT_NAME: contractBase,
+      CONTRACT_DATE: this.RUNTIME.datetime,
+      SOURCE_FILE,
+      CHECKLIST_HEADING,
+      TASK_TEXT: chosenTask.TASK_TEXT,
+      IS_MAIN_CHECKED: false,
+      CHILDREN: chosenTask.CHILDREN,
+      DESCRIPTION_TEXT: desc,
+      COMMENTARY_TEXT: comm,
+      PAPER_THEME: theme,
+      ACTIVE_STYLES: null,
+      AUDIO_SCALE_RATIOS: audioTrack?.scaleRatios || null,
+      BARCODE_ITEMS: barcodeItems,
+      BARCODE_SEED_LABEL: seedLabel,
+      BARCODE_MARKDOWN_HTML: markdownHtml,
+      RARITY_TIER: rarityTier,
+      SERIAL_NUMBER: String(seedHash).padStart(39, "0"),
+      STAMP_COUNT: finalStampMultiplier,
+      MAIN_REWARD_TEXT: mainReward,
+      SUBTASK_REWARDS: subRewards,
+      AUDIO_SAMPLES: audioTrack?.samples || null,
+      AUDIO_SAMPLES_LEFT: audioTrack?.samplesL || null,
+      AUDIO_SAMPLES_RIGHT: audioTrack?.samplesR || null,
+      SOUND_WAV_BYTES: audioTrack?.wavBytes || null,
+      SYNTH_GENRE: audioTrack ? `${theme.MASTER_ELEMENT} // ${audioTrack.genreLabel}` : `${theme.MASTER_ELEMENT} // SILENT`,
+      IMAGE_LUMINANCE: null,
+      WORD_STAMP_IMAGES: [],
+      STAMP_VECTORS: [],
+      PLACED_STAMPS: [],
+      FINAL_PAPER_PNG_BYTES: null
+    };
+    await this.loadReceiptImage(nextPrng, contractPayload);
+    contractPayload.WORD_STAMP_IMAGES = await buildWordStampImages(contractPayload, theme, nextPrng, this.RUNTIME.datetime);
+    contractPayload.STAMP_SHAPE_STYLE = contractPayload.WORD_STAMP_IMAGES[0]?.SHAPE_STYLE || "CIRCLE_DOUBLE";
+    const contractAudioPath = normalizePath(`${targetFolder}/${contractBase}.wav`);
+    if (SETTINGS.ENABLE_AUDIO && contractPayload.SOUND_WAV_BYTES) {
+      await writeVaultBinary(this.app.vault, contractAudioPath, contractPayload.SOUND_WAV_BYTES);
     }
-    const shouldCommit = await new Promise((res) => new STAMP_MODAL(this.app, this, "RECEIPT_STAMP", payload, res).open());
-    if (shouldCommit) await this.SAVE_RECEIPT();
-    else {
-      this.RUNTIME.ACTIVE_RECEIPT_PAYLOAD = null;
-      new Notice("Stamping cancelled.");
+    const bodyLines = [
+      "# CONTRACT",
+      `Checklist: [[${SOURCE_FILE.basename}#${CHECKLIST_HEADING}|[ ${SOURCE_FILE.basename} ] # ${CHECKLIST_HEADING}]]`,
+      `CONTRACTSEED#${seedHash}`
+    ];
+    if (desc) bodyLines.push("", desc);
+    bodyLines.push("", `- [ ] ${chosenTask.TASK_TEXT}`);
+    for (const c2 of chosenTask.CHILDREN) bodyLines.push(c2.RAW_LINE);
+    if (comm) bodyLines.push("", comm);
+    bodyLines.push("", "## REWARDS & ARCHIVE");
+    if (contractPayload.MAIN_REWARD_TEXT) {
+      bodyLines.push(`- **Main Reward (${contractPayload.TASK_TEXT})**: ${contractPayload.MAIN_REWARD_TEXT}`);
+    }
+    const cbList = (contractPayload.CHILDREN || []).filter((c2) => c2.IS_CHECKBOX);
+    for (let i2 = 0; i2 < cbList.length; i2++) {
+      if (!contractPayload.SUBTASK_REWARDS || !contractPayload.SUBTASK_REWARDS[i2]) continue;
+      const label = cbList[i2].SUBTASK_TEXT ? `${cbList[i2].SUBTASK_TEXT}` : `Subtask ${i2 + 1}`;
+      bodyLines.push(`- **Reward (${label})**: ${contractPayload.SUBTASK_REWARDS[i2]}`);
+    }
+    if (contractPayload.SELECTED_IMAGE_VAULT_PATH) {
+      bodyLines.push("", `![[${contractPayload.SELECTED_IMAGE_VAULT_PATH}]]`);
+      if (contractPayload.SELECTED_IMAGE_SOURCE_URL) {
+        bodyLines.push(`**Image Source:** [${contractPayload.SELECTED_IMAGE_TITLE || "NASA Source Page"}](${contractPayload.SELECTED_IMAGE_SOURCE_URL})`);
+      }
+    }
+    bodyLines.push(
+      "",
+      "```stamp-contract",
+      "```",
+      "",
+      `![[${contractPngPath}]]`
+    );
+    if (SETTINGS.ENABLE_AUDIO && contractPayload.SOUND_WAV_BYTES) {
+      bodyLines.push(`![[${contractAudioPath}]]`);
+    }
+    bodyLines.push(
+      "",
+      "---",
+      markdownHtml
+    );
+    const yamlLines = ["---"];
+    if (SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim()) {
+      yamlLines.push(`${SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim()}:`);
+      yamlLines.push("  - UNSTAMPED");
+    }
+    yamlLines.push("---");
+    const contractFile = await createNoteWithOptionalTemplate(
+      this.app,
+      contractPath,
+      yamlLines.join("\n") + "\n",
+      bodyLines.join("\n"),
+      SETTINGS.CONTRACT_TEMPLATE_PATH
+    );
+    if (!contractFile) return;
+    contractPayload.CONTRACT_FILE = contractFile;
+    const contractLink = `[[${contractFile.basename}]]`;
+    const srcContent = await this.app.vault.read(SOURCE_FILE);
+    const srcLines = srcContent.split(/\r?\n/);
+    const taskIdx = srcLines.findIndex((l2) => /^[-*+]\s+\[\s\]/.test(l2) && (l2.includes(chosenTask.TASK_TEXT) || chosenTask.RAW_TASK_TEXT && l2.includes(chosenTask.RAW_TASK_TEXT)));
+    if (taskIdx >= 0 && !srcLines[taskIdx].includes(contractLink)) {
+      srcLines[taskIdx] = `${srcLines[taskIdx]} ${contractLink}`;
+      const newContent = srcLines.join("\n");
+      for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+        if (leaf.view?.file?.path === SOURCE_FILE.path && leaf.view?.editor) {
+          leaf.view.editor.setValue(newContent);
+        }
+      }
+      this.RUNTIME.SYNC_GUARD_PATHS.add(SOURCE_FILE.path);
+      await this.app.vault.modify(SOURCE_FILE, newContent);
+      setTimeout(() => this.RUNTIME.SYNC_GUARD_PATHS.delete(SOURCE_FILE.path), 750);
+    }
+    if (SETTINGS.OUTBOUND_CONTRACTS_PROPERTY_NAME.trim()) {
+      await this.app.fileManager.processFrontMatter(SOURCE_FILE, (fm) => {
+        const prop = SETTINGS.OUTBOUND_CONTRACTS_PROPERTY_NAME.trim();
+        if (!Array.isArray(fm[prop])) fm[prop] = [];
+        if (!fm[prop].includes(contractLink)) fm[prop].push(contractLink);
+      });
+    }
+    const initCanvas = await renderPaperToCanvas(contractPayload, chosenTask.CHILDREN.map((c2) => Boolean(c2.IS_CHECKED)), {
+      exportWidth: 1400,
+      visibleStampCount: 0
+    });
+    const initBytes = await canvasToPngBytes(initCanvas);
+    if (initBytes) await writeVaultBinary(this.app.vault, contractPngPath, initBytes);
+    await this.app.workspace.getLeaf(false).openFile(contractFile);
+    await new Promise((res) => new STAMP_MODAL(this.app, this, "CONTRACT_VIEW", contractPayload, res).open());
+  }
+  async OPEN_CONTRACT_EDITOR(contractFile) {
+    if (!contractFile || contractFile.extension !== "md") {
+      contractFile = await new Promise((res) => new CONTRACT_PICKER_MODAL(this.app, this, res).open());
+      if (!contractFile) return;
+    }
+    let content = "";
+    if (this.app.workspace.activeEditor && this.app.workspace.activeEditor.file && this.app.workspace.activeEditor.file.path === contractFile.path && this.app.workspace.activeEditor.editor) {
+      content = this.app.workspace.activeEditor.editor.getValue();
+    } else {
+      content = await this.app.vault.read(contractFile);
+    }
+    const seedMatch = content.match(/CONTRACTSEED#(\d+)/);
+    let seedHash = computeSeedHash(contractFile.basename);
+    if (seedMatch) {
+      seedHash = BigInt(seedMatch[1]);
+    }
+    const BODY_WITHOUT_FRONTMATTER = content.replace(/^\uFEFF?\s*---[ \t]*\r?\n(?:[\s\S]*?\r?\n)??---[ \t]*(?:\r?\n|$)/, "");
+    const lines = BODY_WITHOUT_FRONTMATTER.split(/\r?\n/);
+    let sourceName = "", heading = "", mainTaskText = "", isMainChecked = false, seenMain = false;
+    let INSIDE_CODE_BLOCK = false;
+    const children = [], descParts = [], commentParts = [];
+    for (let i2 = 0; i2 < lines.length; i2++) {
+      const line = lines[i2], trimmed = line.trim();
+      if (trimmed.includes("## REWARDS & ARCHIVE") || trimmed.includes("```stamp-contract") || trimmed.startsWith("<div")) break;
+      if (trimmed === "---") break;
+      if (trimmed.startsWith("```")) {
+        INSIDE_CODE_BLOCK = !INSIDE_CODE_BLOCK;
+        continue;
+      }
+      if (INSIDE_CODE_BLOCK) continue;
+      const lm = line.match(/Checklist:\s*\[\[([^#|\]]+)#([^|\]]+)/);
+      if (lm) {
+        sourceName = lm[1].trim();
+        heading = lm[2].trim();
+        continue;
+      }
+      const mm = line.match(/^-\s+\[([ xX])\]\s+(.+)$/);
+      if (mm && !seenMain) {
+        seenMain = true;
+        isMainChecked = mm[1].toLowerCase() === "x";
+        mainTaskText = mm[2].replace(/<[^>]*>?/gm, "").trim();
+        continue;
+      }
+      if (seenMain && /^(?:\t+| +)/.test(line)) {
+        const cm = line.match(/^(\s+)-\s+\[([ xX])\]\s+(.+)$/);
+        if (cm) {
+          children.push({ RAW_LINE: line, INDENT: cm[1], DEPTH: Math.max(1, computeIndentDepth(cm[1])), IS_CHECKBOX: true, IS_CHECKED: cm[2].toLowerCase() === "x", SUBTASK_TEXT: cm[3].replace(/<[^>]*>?/gm, "").trim() });
+        } else if (trimmed.length > 0) {
+          const ind = line.match(/^(\s+)/)?.[1] || "	";
+          children.push({ RAW_LINE: line, INDENT: ind, DEPTH: Math.max(1, computeIndentDepth(ind)), IS_CHECKBOX: false, IS_CHECKED: false, SUBTASK_TEXT: trimmed.replace(/<[^>]*>?/gm, "").trim() });
+        }
+        continue;
+      }
+      if (trimmed.length > 0 && !trimmed.startsWith("#") && !trimmed.startsWith("CONTRACTSEED#") && !trimmed.startsWith("![[") && !trimmed.startsWith("**Image Source:**")) {
+        const cleanLine = line.replace(/<[^>]*>?/gm, "").trim();
+        if (cleanLine) {
+          if (!seenMain) descParts.push(cleanLine);
+          else commentParts.push(cleanLine);
+        }
+      }
+    }
+    const sourceFile = sourceName ? this.app.metadataCache.getFirstLinkpathDest(sourceName, contractFile.path) || contractFile : contractFile;
+    const { theme, barcodeItems, seedLabel, markdownHtml, nextPrng } = buildThemeAndBarcode(seedHash);
+    const allCheckboxes = children.filter((c2) => c2.IS_CHECKBOX);
+    const rewards = await this.collectRewardQuotes(nextPrng, 1 + allCheckboxes.length);
+    const safeH = sanitizePathSegment(heading, 40) || "CHECKLIST";
+    const contractDir = contractFile.parent?.path || `${SETTINGS.CONTRACTS_DIRECTORY}/${this.RUNTIME.DATE_FOLDER}/${safeH}`;
+    const contractPngPath = normalizePath(`${contractDir}/${contractFile.basename} - CONTRACT_PAPER.png`);
+    const pngFile = this.app.vault.getAbstractFileByPath(contractPngPath);
+    let existingVectors = [];
+    if (pngFile) {
+      try {
+        const bytes = await this.app.vault.readBinary(pngFile);
+        existingVectors = await this.DECODE_CORNER_STAMP_VECTORS(bytes);
+      } catch (e2) {
+      }
+    }
+    const VISUAL_MODE = SETTINGS.VISUAL_INTENSITY || "MIXED";
+    let RAW_MULTIPLIER = 1;
+    let MAX_STAMP_CAP = 12;
+    if (VISUAL_MODE === "CALM") {
+      MAX_STAMP_CAP = Math.max(1, Number(SETTINGS.MAX_STAMPS_CALM) || 3);
+      RAW_MULTIPLIER = 1 + Math.floor(nextPrng() * MAX_STAMP_CAP);
+    } else if (VISUAL_MODE === "MIXED") {
+      MAX_STAMP_CAP = Math.max(1, Number(SETTINGS.MAX_STAMPS_MIXED) || 12);
+      RAW_MULTIPLIER = 1 + Math.floor(nextPrng() * MAX_STAMP_CAP);
+    } else {
+      MAX_STAMP_CAP = Math.max(1, Number(SETTINGS.MAX_STAMPS_HYPER) || 30);
+      RAW_MULTIPLIER = 1 + Math.floor(Math.pow(nextPrng(), 5) * MAX_STAMP_CAP);
+    }
+    const totalBoxes = 1 + allCheckboxes.length;
+    let stampCount = Math.min(MAX_STAMP_CAP, Math.max(totalBoxes, RAW_MULTIPLIER));
+    if (existingVectors.length > stampCount) {
+      stampCount = existingVectors.length;
+    }
+    const tiers = SEEDS.STAMP_ART_COMPONENTS.RARITY_TIERS;
+    const rarityTier = `${tiers[Math.floor(nextPrng() * tiers.length)]} (${stampCount}x)`;
+    let audioTrack = null;
+    if (SETTINGS.ENABLE_AUDIO) {
+      audioTrack = buildModularAudioTrack(
+        seedHash,
+        `${heading} ${mainTaskText} ${rewards[0]}`,
+        null,
+        null,
+        44100,
+        theme.MASTER_ELEMENT,
+        {
+          VISUAL_INTENSITY: SETTINGS.VISUAL_INTENSITY,
+          STAMP_ELEMENT: theme.STAMP_ELEMENT
+        }
+      );
+    }
+    const contractPayload = {
+      IS_QUICK_MODE: false,
+      IS_PRINTING: false,
+      // Opened existing contract -> start directly in interactive mode
+      SEED_HASH: seedHash,
+      CONTRACT_FILE: contractFile,
+      CONTRACT_NAME: contractFile.basename,
+      CONTRACT_DATE: this.RUNTIME.datetime,
+      SOURCE_FILE: sourceFile,
+      CHECKLIST_HEADING: heading,
+      TASK_TEXT: mainTaskText,
+      IS_MAIN_CHECKED: isMainChecked,
+      CHILDREN: children,
+      DESCRIPTION_TEXT: descParts.join("\n").trim(),
+      COMMENTARY_TEXT: commentParts.join("\n").trim(),
+      PAPER_THEME: theme,
+      ACTIVE_STYLES: null,
+      AUDIO_SCALE_RATIOS: audioTrack?.scaleRatios || null,
+      BARCODE_ITEMS: barcodeItems,
+      BARCODE_SEED_LABEL: seedLabel,
+      BARCODE_MARKDOWN_HTML: markdownHtml,
+      RARITY_TIER: rarityTier,
+      SERIAL_NUMBER: String(seedHash).padStart(39, "0"),
+      STAMP_COUNT: stampCount,
+      MAIN_REWARD_TEXT: rewards[0],
+      SUBTASK_REWARDS: rewards.slice(1),
+      AUDIO_SAMPLES: audioTrack?.samples || null,
+      AUDIO_SAMPLES_LEFT: audioTrack?.samplesL || null,
+      AUDIO_SAMPLES_RIGHT: audioTrack?.samplesR || null,
+      SOUND_WAV_BYTES: audioTrack?.wavBytes || null,
+      SYNTH_GENRE: audioTrack ? `${theme.MASTER_ELEMENT} // ${audioTrack.genreLabel}` : `${theme.MASTER_ELEMENT} // SILENT`,
+      IMAGE_LUMINANCE: null,
+      WORD_STAMP_IMAGES: [],
+      STAMP_VECTORS: existingVectors,
+      PLACED_STAMPS: [],
+      FINAL_PAPER_PNG_BYTES: null
+    };
+    await this.loadReceiptImage(nextPrng, contractPayload);
+    contractPayload.WORD_STAMP_IMAGES = await buildWordStampImages(contractPayload, theme, nextPrng, this.RUNTIME.datetime);
+    contractPayload.STAMP_SHAPE_STYLE = contractPayload.WORD_STAMP_IMAGES[0]?.SHAPE_STYLE || "CIRCLE_DOUBLE";
+    await new Promise((res) => new STAMP_MODAL(this.app, this, "CONTRACT_VIEW", contractPayload, res).open());
+  }
+  async DECODE_CORNER_STAMP_VECTORS(pngUint8Bytes) {
+    const blobUrl = URL.createObjectURL(new Blob([pngUint8Bytes], { type: "image/png" }));
+    try {
+      const img = await new Promise((res, rej) => {
+        const el = new Image();
+        el.onload = () => res(el);
+        el.onerror = rej;
+        el.src = blobUrl;
+      });
+      const cv = document.createElement("canvas");
+      cv.width = img.width;
+      cv.height = img.height;
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const cornerSlots = [];
+      for (let offset = 0; offset < 260; offset += 4) {
+        cornerSlots.push([offset, 0]);
+        cornerSlots.push([cv.width - 2 - offset, 0]);
+        cornerSlots.push([cv.width - 2 - offset, cv.height - 2]);
+        cornerSlots.push([offset, cv.height - 2]);
+      }
+      const readSlot = (i2) => {
+        if (i2 >= cornerSlots.length) return [0, 0, 0];
+        const [x2, y2] = cornerSlots[i2], d2 = ctx.getImageData(x2, y2, 1, 1).data;
+        return [d2[0], d2[1], d2[2]];
+      };
+      const head = readSlot(0);
+      if (head[0] !== 83 || head[1] !== 84) return [];
+      const count = head[2], vectors = [];
+      for (let i2 = 0; i2 < count; i2++) {
+        const pA2 = readSlot(1 + i2 * 2), pB = readSlot(2 + i2 * 2);
+        vectors.push({
+          OFFSET_X_PERCENT: pA2[0] / 255 * 100,
+          OFFSET_Y_PERCENT: pA2[1] / 255 * 100,
+          SIZE_SCALE: 0.2 + pA2[2] / 255 * 2,
+          ROTATION_DEGREES: pB[0] / 255 * 360 - 180,
+          SHAPE_INDEX: pB[1]
+        });
+      }
+      return vectors;
+    } finally {
+      URL.revokeObjectURL(blobUrl);
     }
   }
-  async SAVE_RECEIPT() {
-    const payload = this.RUNTIME.ACTIVE_RECEIPT_PAYLOAD;
-    if (!payload) return;
-    const safeH = sanitizePathSegment(payload.CHECKLIST_HEADING, 40) || "CHECKLIST", safeT = sanitizePathSegment(payload.TASK_TEXT, 50) || "TASK";
-    const receiptsFolder = normalizePath(`${SETTINGS.RECEIPTS_DIRECTORY}/${this.RUNTIME.DATE_FOLDER}/${safeH}`);
-    await ensureVaultFolder(this.app.vault, receiptsFolder);
-    const ticketDir = payload.TICKET_FILE.parent?.path || normalizePath(`${SETTINGS.TICKETS_DIRECTORY}/${this.RUNTIME.DATE_FOLDER}/${safeH}`);
-    await ensureVaultFolder(this.app.vault, ticketDir);
-    const receiptBase = `RECEIPT - ${safeH} - ${safeT} - ${this.RUNTIME.datetime}`;
-    const receiptPath = normalizePath(`${receiptsFolder}/${receiptBase}.md`);
-    const receiptPngPath = normalizePath(`${receiptsFolder}/${receiptBase} - PAPER.png`);
-    const audioPath = normalizePath(`${receiptsFolder}/${receiptBase}.wav`);
-    const ticketStampPath = normalizePath(`${ticketDir}/${sanitizePathSegment(payload.TICKET_FILE.basename, 120)} - STAMP.png`);
-    let savedVideoPath = "";
-    if (payload.FINAL_VIDEO_OBJ?.bytes) {
-      savedVideoPath = normalizePath(`${receiptsFolder}/${receiptBase}.${payload.FINAL_VIDEO_OBJ.ext}`);
-      await writeVaultBinary(this.app.vault, savedVideoPath, payload.FINAL_VIDEO_OBJ.bytes);
+  // Added SKIP_PNG_REBUILD parameter so modal saves do not get overwritten by markdown checkbox sync
+  async SYNC_SOURCE_CHECKLIST(contractFile, sourceFile, mainTaskText, isMainChecked, subStates = [], heading = "") {
+    try {
+      if (!sourceFile && contractFile) {
+        const cContent = await this.app.vault.read(contractFile);
+        const linkMatch = cContent.match(/Checklist:\s*\[\[([^#|\]]+)(?:#([^|\]]+))?/);
+        if (linkMatch) {
+          const linkPath = linkMatch[1].trim();
+          if (!heading && linkMatch[2]) heading = linkMatch[2].trim();
+          sourceFile = this.app.vault.getAbstractFileByPath(normalizePath(linkPath)) || this.app.metadataCache.getFirstLinkpathDest(linkPath, contractFile.path) || this.app.vault.getMarkdownFiles().find((f2) => f2.basename === linkPath || f2.path === linkPath || f2.path.endsWith("/" + linkPath + ".md"));
+        }
+      }
+      if (!sourceFile || sourceFile.extension !== "md") return;
+      if (contractFile && sourceFile.path === contractFile.path) return;
+      if (contractFile && (mainTaskText === void 0 || mainTaskText === null)) {
+        const cContent = await this.app.vault.read(contractFile);
+        const cLines = cContent.split(/\r?\n/);
+        let seen = false;
+        subStates = [];
+        for (const cl of cLines) {
+          if (cl.trim().startsWith("## REWARDS & ARCHIVE") || cl.trim() === "```stamp-contract") break;
+          const mm = cl.match(/^-\s+\[([ xX])\]\s+(.+)$/);
+          if (mm && !seen) {
+            seen = true;
+            isMainChecked = mm[1].toLowerCase() === "x";
+            mainTaskText = mm[2].trim();
+            continue;
+          }
+          if (seen && /^(?:\t+| +)/.test(cl)) {
+            const sm = cl.match(/^(\s+)-\s+\[([ xX])\]\s+(.+)$/);
+            if (sm) {
+              subStates.push({ text: sm[3].trim(), isChecked: sm[2].toLowerCase() === "x" });
+            }
+          }
+        }
+      }
+      const srcContent = await this.app.vault.read(sourceFile);
+      const srcLines = srcContent.split(/\r?\n/);
+      const contractBase = contractFile ? contractFile.basename : "";
+      const cleanMain = String(mainTaskText || "").replace(/\[\[CONTRACT\s*-[^\]]*\]\]/g, "").replace(/\[\[[^\]]*\]\]/g, "").trim();
+      let mIdx = -1;
+      if (contractBase) {
+        mIdx = srcLines.findIndex((l2) => /^[-*+]\s+\[[ xX]\]/.test(l2) && l2.includes(`[[${contractBase}]]`));
+      }
+      if (mIdx < 0 && heading) {
+        let inHeading = false;
+        for (let i2 = 0; i2 < srcLines.length; i2++) {
+          const hm = srcLines[i2].match(/^#{1,6}\s+(.+?)\s*$/);
+          if (hm) {
+            inHeading = hm[1].trim().toLowerCase() === heading.trim().toLowerCase();
+            continue;
+          }
+          if (inHeading && /^[-*+]\s+\[[ xX]\]/.test(srcLines[i2])) {
+            const cleanLine = srcLines[i2].replace(/\[\[[^\]]*\]\]/g, "").replace(/^[-*+]\s+\[[ xX]\]\s*/, "").trim();
+            if (cleanLine.includes(cleanMain) || cleanMain.includes(cleanLine)) {
+              mIdx = i2;
+              break;
+            }
+          }
+        }
+      }
+      if (mIdx < 0 && cleanMain) {
+        mIdx = srcLines.findIndex((l2) => {
+          if (!/^[-*+]\s+\[[ xX]\]/.test(l2)) return false;
+          const cleanLine = l2.replace(/\[\[[^\]]*\]\]/g, "").replace(/^[-*+]\s+\[[ xX]\]\s*/, "").trim();
+          return cleanLine.includes(cleanMain) || cleanMain.includes(cleanLine);
+        });
+      }
+      if (mIdx >= 0) {
+        let modified = false;
+        const targetCheckChar = isMainChecked ? "x" : " ";
+        const currentMainMatch = srcLines[mIdx].match(/^((?:[-*+]\s+\[))[ xX](\]\s+)(.+)$/);
+        if (currentMainMatch && currentMainMatch[2] !== `] ` || currentMainMatch && currentMainMatch[0][currentMainMatch[1].length] !== targetCheckChar) {
+          srcLines[mIdx] = srcLines[mIdx].replace(/^([-*+]\s+\[)[ xX](\])/, `$1${targetCheckChar}$2`);
+          modified = true;
+        }
+        if (contractBase && !srcLines[mIdx].includes(`[[${contractBase}]]`)) {
+          srcLines[mIdx] = `${srcLines[mIdx]} [[${contractBase}]]`;
+          modified = true;
+        }
+        let subIdx = 0;
+        for (let k2 = mIdx + 1; k2 < srcLines.length; k2++) {
+          const sLine = srcLines[k2];
+          if (/^(?:\t+| +)/.test(sLine)) {
+            const subMatch = sLine.match(/^(\s+[-*+]\s+\[)[ xX](\]\s+)(.+)$/);
+            if (subMatch) {
+              const srcSubText = subMatch[3].replace(/\[\[[^\]]*\]\]/g, "").trim();
+              let targetSubState = null;
+              if (Array.isArray(subStates) && subStates.length > 0) {
+                targetSubState = subStates.find((s2) => {
+                  const cleanS = s2.text.replace(/\[\[[^\]]*\]\]/g, "").trim();
+                  return cleanS === srcSubText || cleanS.includes(srcSubText) || srcSubText.includes(cleanS);
+                });
+                if (!targetSubState && subIdx < subStates.length) {
+                  targetSubState = subStates[subIdx];
+                }
+              }
+              if (targetSubState) {
+                const subTargetChar = targetSubState.isChecked ? "x" : " ";
+                srcLines[k2] = srcLines[k2].replace(/^(\s*[-*+]\s+\[)[ xX](\])/, `$1${subTargetChar}$2`);
+                modified = true;
+                subIdx++;
+              } else if (isMainChecked) {
+                srcLines[k2] = srcLines[k2].replace(/^(\s*[-*+]\s+\[)[ xX](\])/, `$1x$2`);
+                modified = true;
+              }
+            }
+          } else if (sLine.trim().length === 0) {
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (modified) {
+          const newSrcContent = srcLines.join("\n");
+          for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+            if (leaf.view?.file?.path === sourceFile.path && leaf.view?.editor) {
+              if (leaf.view.editor.getValue() !== newSrcContent) {
+                leaf.view.editor.setValue(newSrcContent);
+              }
+            }
+          }
+          this.RUNTIME.SYNC_GUARD_PATHS.add(sourceFile.path);
+          await this.app.vault.modify(sourceFile, newSrcContent);
+          setTimeout(() => this.RUNTIME.SYNC_GUARD_PATHS.delete(sourceFile.path), 750);
+        }
+      }
+    } catch (err) {
+      console.error("[STAMP] Error syncing checklist to source note:", err);
+    }
+  }
+  async HANDLE_MARKDOWN_CHECKBOX_SYNC(modifiedFile, SKIP_PNG_REBUILD = false) {
+    const content = await this.app.vault.read(modifiedFile);
+    const isContract = /CONTRACTSEED#\d+/.test(content);
+    if (isContract) {
+      const contractLines = content.split(/\r?\n/);
+      let mainChecked = false, mainText = "", seenMain = false;
+      const subStates = [];
+      for (const line of contractLines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("## REWARDS & ARCHIVE") || trimmed === "```stamp-contract") break;
+        const mm = line.match(/^-\s+\[([ xX])\]\s+(.+)$/);
+        if (mm && !seenMain) {
+          seenMain = true;
+          mainChecked = mm[1].toLowerCase() === "x";
+          mainText = mm[2].trim();
+          continue;
+        }
+        if (seenMain && /^(?:\t+| +)/.test(line)) {
+          const sm = line.match(/^(\s+)-\s+\[([ xX])\]\s+(.+)$/);
+          if (sm) subStates.push({ text: sm[3].trim(), isChecked: sm[2].toLowerCase() === "x" });
+        }
+      }
+      await this.SYNC_SOURCE_CHECKLIST(modifiedFile, null, mainText, mainChecked, subStates);
+      if (!SKIP_PNG_REBUILD) {
+        const pngMatch = content.match(/!\[\[([^\]]+ - CONTRACT_PAPER\.png)\]\]/);
+        if (pngMatch) {
+          const pngPath = normalizePath(pngMatch[1]);
+          let pngAbstract = this.app.vault.getAbstractFileByPath(pngPath);
+          if (!pngAbstract && modifiedFile.parent) {
+            pngAbstract = this.app.vault.getAbstractFileByPath(normalizePath(`${modifiedFile.parent.path}/${modifiedFile.basename} - CONTRACT_PAPER.png`));
+          }
+          if (pngAbstract) {
+            const pngBytes = await this.app.vault.readBinary(pngAbstract);
+            const existingVectors = await this.DECODE_CORNER_STAMP_VECTORS(pngBytes);
+            const seedNum = BigInt(content.match(/CONTRACTSEED#(\d+)/)[1]);
+            const { theme, barcodeItems, seedLabel, nextPrng } = buildThemeAndBarcode(seedNum);
+            const done = (mainChecked ? 1 : 0) + subStates.filter((s2) => s2.isChecked).length;
+            let TARGET_STAMP_COUNT = Math.max(existingVectors.length, done);
+            const linkMatch = content.match(/Checklist:\s*\[\[([^#|\]]+)(?:#([^|\]]+))?/);
+            const heading = linkMatch?.[2] ? linkMatch[2].trim() : "CHECKLIST";
+            const rePayload = {
+              SEED_HASH: seedNum,
+              CONTRACT_NAME: modifiedFile.basename,
+              CONTRACT_DATE: this.RUNTIME.datetime || "",
+              CHECKLIST_HEADING: heading,
+              TASK_TEXT: mainText,
+              IS_MAIN_CHECKED: mainChecked,
+              CHILDREN: subStates.map((s2) => ({ IS_CHECKBOX: true, IS_CHECKED: s2.isChecked, SUBTASK_TEXT: s2.text, DEPTH: 1 })),
+              PAPER_THEME: theme,
+              BARCODE_ITEMS: barcodeItems,
+              BARCODE_SEED_LABEL: seedLabel,
+              RARITY_TIER: "CLERK VERIFIED",
+              SERIAL_NUMBER: String(seedNum).padStart(39, "0"),
+              STAMP_COUNT: TARGET_STAMP_COUNT,
+              MAIN_REWARD_TEXT: "Contract verified.",
+              SUBTASK_REWARDS: subStates.map(() => "Verified."),
+              STAMP_VECTORS: existingVectors,
+              WORD_STAMP_IMAGES: []
+            };
+            rePayload.WORD_STAMP_IMAGES = await buildWordStampImages(rePayload, theme, nextPrng, this.RUNTIME.datetime || "");
+            const updatedCanvas = await renderPaperToCanvas(rePayload, subStates.map((s2) => s2.isChecked), {
+              exportWidth: 1400,
+              visibleStampCount: TARGET_STAMP_COUNT
+            });
+            const updatedBytes = await canvasToPngBytes(updatedCanvas);
+            if (updatedBytes) await writeVaultBinary(this.app.vault, pngPath, updatedBytes);
+          }
+        }
+      }
     } else {
-      if (payload.FINAL_PAPER_PNG_BYTES) await writeVaultBinary(this.app.vault, receiptPngPath, payload.FINAL_PAPER_PNG_BYTES);
-      if (payload.SOUND_WAV_BYTES) await writeVaultBinary(this.app.vault, audioPath, payload.SOUND_WAV_BYTES);
+      const contractLinks = content.match(/\[\[(CONTRACT\s*-[^\]|]+)\]\]/g) || [];
+      for (const raw of contractLinks) {
+        const base = raw.replace(/^\[\[/, "").replace(/\]\]$/, "").split("|")[0].trim();
+        let cFile = this.app.metadataCache.getFirstLinkpathDest(base, modifiedFile.path) || this.app.vault.getMarkdownFiles().find((f2) => f2.basename === base || f2.path.endsWith("/" + base + ".md"));
+        if (!cFile) continue;
+        const cContent = await this.app.vault.read(cFile);
+        const cLines = cContent.split(/\r?\n/), sLines = content.split(/\r?\n/);
+        let seenM = false, modified = false, mStr = "";
+        const sMainIdx = sLines.findIndex((l2) => /^[-*+]\s+\[[ xX]\]/.test(l2) && l2.includes(`[[${base}]]`));
+        let sMainChecked = false;
+        if (sMainIdx >= 0) {
+          const sm = sLines[sMainIdx].match(/^[-*+]\s+\[([ xX])\]/);
+          if (sm) sMainChecked = sm[1].toLowerCase() === "x";
+        }
+        for (let i2 = 0; i2 < cLines.length; i2++) {
+          const mm = cLines[i2].match(/^-\s+\[([ xX])\]\s+(.+)$/);
+          if (mm && !seenM) {
+            seenM = true;
+            mStr = mm[2].trim();
+            let targetChecked = sMainChecked;
+            if (sMainIdx < 0) {
+              const sl = sLines.find((l2) => /^[-*+]\s+\[[ xX]\]/.test(l2) && l2.includes(mStr));
+              if (sl) targetChecked = /^[-*+]\s+\[[xX]\]/.test(sl);
+            }
+            if (mm[1].toLowerCase() !== (targetChecked ? "x" : " ")) {
+              cLines[i2] = cLines[i2].replace(/^-\s+\[[ xX]\]/, `- [${targetChecked ? "x" : " "}]`);
+              modified = true;
+            }
+            continue;
+          }
+          if (seenM && /^(?:\t+| +)/.test(cLines[i2])) {
+            const sm = cLines[i2].match(/^(\s+)-\s+\[([ xX])\]\s+(.+)$/);
+            if (sm) {
+              const subText = sm[3].trim();
+              let subChecked = false;
+              let foundSub = false;
+              if (sMainIdx >= 0) {
+                for (let k2 = sMainIdx + 1; k2 < sLines.length; k2++) {
+                  if (/^(?:\t+| +)/.test(sLines[k2])) {
+                    const sSubMatch = sLines[k2].match(/^(\s+)[-*+]\s+\[([ xX])\]\s+(.+)$/);
+                    if (sSubMatch && sSubMatch[3].trim().includes(subText)) {
+                      subChecked = sSubMatch[2].toLowerCase() === "x";
+                      foundSub = true;
+                      break;
+                    }
+                  } else if (sLines[k2].trim().length === 0) continue;
+                  else break;
+                }
+              }
+              if (!foundSub) {
+                const sl = sLines.find((l2) => /^\s+[-*+]\s+\[[ xX]\]/.test(l2) && l2.includes(subText));
+                if (sl) {
+                  subChecked = /^\s*[-*+]\s+\[[xX]\]/.test(sl);
+                  foundSub = true;
+                }
+              }
+              if (foundSub && sm[2].toLowerCase() !== (subChecked ? "x" : " ")) {
+                cLines[i2] = cLines[i2].replace(/^(\s*)-\s+\[[ xX]\]/, `$1- [${subChecked ? "x" : " "}]`);
+                modified = true;
+              }
+            }
+          } else if (seenM && cLines[i2].trim().length > 0) {
+            break;
+          }
+        }
+        if (modified) {
+          const updatedText = cLines.join("\n");
+          for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+            if (leaf.view?.file?.path === cFile.path && leaf.view?.editor) {
+              if (leaf.view.editor.getValue() !== updatedText) {
+                leaf.view.editor.setValue(updatedText);
+              }
+            }
+          }
+          this.RUNTIME.SYNC_GUARD_PATHS.add(cFile.path);
+          await this.app.vault.modify(cFile, updatedText);
+          setTimeout(() => this.RUNTIME.SYNC_GUARD_PATHS.delete(cFile.path), 750);
+          await this.HANDLE_MARKDOWN_CHECKBOX_SYNC(cFile);
+        }
+      }
     }
-    if (payload.ROUND_STAMP_PNG_BYTES) await writeVaultBinary(this.app.vault, ticketStampPath, payload.ROUND_STAMP_PNG_BYTES);
-    const bodyLines = ["# RECEIPT", `Checklist: [[${payload.SOURCE_FILE.basename}#${payload.CHECKLIST_HEADING}|[ ${payload.SOURCE_FILE.basename} ] # ${payload.CHECKLIST_HEADING}]]`];
-    if (SETTINGS.ENABLE_RECEIPT_TO_TICKET_BODY_BACKLINK) bodyLines.push(`Ticket: [[${payload.TICKET_FILE.basename}]]`);
-    if (payload.DESCRIPTION_TEXT) bodyLines.push("", payload.DESCRIPTION_TEXT);
-    bodyLines.push("", `- [x] ${payload.TASK_TEXT}`);
-    for (const c2 of payload.CHILDREN) bodyLines.push(c2.IS_CHECKBOX ? `${c2.INDENT}- [x] ${c2.SUBTASK_TEXT}` : c2.RAW_LINE);
-    if (payload.COMMENTARY_TEXT) bodyLines.push("", payload.COMMENTARY_TEXT);
-    bodyLines.push("", "## STAMP");
-    if (savedVideoPath) bodyLines.push(`![[${savedVideoPath}]]`);
-    else {
-      if (payload.FINAL_PAPER_PNG_BYTES) bodyLines.push(`![[${receiptPngPath}]]`);
-      if (payload.SOUND_WAV_BYTES) bodyLines.push(`![[${audioPath}]]`);
-    }
-    bodyLines.push("", `**Tier:** ${payload.RARITY_TIER} | **Shape:** ${payload.STAMP_SHAPE_STYLE} | **Stems:** ${payload.SYNTH_GENRE}`);
-    if (payload.MAIN_REWARD_TEXT) bodyLines.push("", `**Reward:** ${payload.MAIN_REWARD_TEXT}`);
-    const cbList = (payload.CHILDREN || []).filter((c2) => c2.IS_CHECKBOX);
-    for (let i2 = 0; i2 < cbList.length; i2++) {
-      if (!payload.SUBTASK_REWARDS || !payload.SUBTASK_REWARDS[i2]) continue;
-      const label = cbList[i2].SUBTASK_TEXT ? `**${cbList[i2].SUBTASK_TEXT}**` : `Subtask ${i2 + 1}`;
-      bodyLines.push(`- ${label}: ${payload.SUBTASK_REWARDS[i2]}`);
-    }
-    if (payload.SELECTED_IMAGE_VAULT_PATH) {
-      bodyLines.push("", `![[${payload.SELECTED_IMAGE_VAULT_PATH}]]`);
-      if (payload.SELECTED_IMAGE_SOURCE_URL) bodyLines.push(`**Image Source:** [${payload.SELECTED_IMAGE_TITLE || "NASA Source Page"}](${payload.SELECTED_IMAGE_SOURCE_URL})`);
-    }
-    bodyLines.push("", "---", payload.BARCODE_MARKDOWN_HTML);
-    const yamlLines = ["---", `STAMP_SEED: ${payload.SEED_HASH}`];
-    if (SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim()) yamlLines.push(`${SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim()}:`, `  - ${SETTINGS.STAMPED_PROPERTY_VALUE}`);
-    yamlLines.push("---");
-    const receiptFile = await createNoteWithOptionalTemplate(this.app, receiptPath, yamlLines.join("\n") + "\n", bodyLines.join("\n"), SETTINGS.RECEIPT_TEMPLATE_PATH);
-    if (!receiptFile) return;
-    await waitForMetadataCache(this.app, receiptFile);
-    const srcCache = this.app.metadataCache.getFileCache(payload.SOURCE_FILE);
-    const existingRec = Array.isArray(srcCache?.frontmatter?.[SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME]) ? [...srcCache.frontmatter[SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME]] : [];
-    const recLink = `[[${receiptFile.basename}]]`, tktLink = `[[${payload.TICKET_FILE.basename}]]`;
-    await this.app.fileManager.processFrontMatter(receiptFile, (fm) => {
-      fm.STAMP_SEED = payload.SEED_HASH;
-      const sp = SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim();
-      if (sp) fm[sp] = [SETTINGS.STAMPED_PROPERTY_VALUE];
-      const bp = SETTINGS.RECEIPT_TO_TICKET_FRONTMATTER_PROPERTY.trim();
-      if (bp) {
-        if (!Array.isArray(fm[bp])) fm[bp] = [];
-        if (!fm[bp].includes(tktLink)) fm[bp].push(tktLink);
-      }
-      for (const p2 of SETTINGS.RECIEPT_LINK_PROPERTY) {
-        if (!Array.isArray(fm[p2])) fm[p2] = [];
-        if (!fm[p2].includes(tktLink)) fm[p2].push(tktLink);
-        for (const s2 of existingRec) if (s2 !== recLink && !fm[p2].includes(s2)) fm[p2].push(s2);
-      }
-    });
-    await syncSiblingFrontmatter(this.app, payload.SOURCE_FILE, receiptFile, existingRec, SETTINGS.RECIEPT_LINK_PROPERTY);
-    let ticketBody = (await this.app.vault.read(payload.TICKET_FILE)).replace(/^(\s*)-\s+\[\s\]\s+/gm, "$1- [x] ");
-    if (SETTINGS.ENABLE_TICKET_TO_RECEIPT_BODY_BACKLINK) ticketBody = `${ticketBody.trimEnd()}
-
-Receipt: ${recLink}`;
-    if (payload.ROUND_STAMP_PNG_BYTES) ticketBody = `${ticketBody.trimEnd()}
-
-![[${ticketStampPath}|220]]
-`;
-    await this.app.vault.modify(payload.TICKET_FILE, ticketBody);
-    await this.app.fileManager.processFrontMatter(payload.TICKET_FILE, (fm) => {
-      const sp = SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim();
-      if (sp) {
-        const a2 = Array.isArray(fm[sp]) ? fm[sp].filter((v2) => v2 !== "UNSTAMPED") : [];
-        if (!a2.includes(SETTINGS.STAMPED_PROPERTY_VALUE)) a2.push(SETTINGS.STAMPED_PROPERTY_VALUE);
-        fm[sp] = a2;
-      }
-      const ip = SETTINGS.TICKET_TO_RECEIPT_FRONTMATTER_PROPERTY.trim();
-      if (ip) {
-        if (!Array.isArray(fm[ip])) fm[ip] = [];
-        if (!fm[ip].includes(recLink)) fm[ip].push(recLink);
-      }
-      for (const p2 of SETTINGS.TICKET_LINK_PROPERTY) {
-        if (!Array.isArray(fm[p2])) fm[p2] = [];
-        if (!fm[p2].includes(recLink)) fm[p2].push(recLink);
-      }
-    });
-    await this.app.fileManager.processFrontMatter(payload.SOURCE_FILE, (fm) => {
-      if (!Array.isArray(fm[SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME])) fm[SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME] = [];
-      if (!fm[SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME].includes(recLink)) fm[SETTINGS.OUTBOUND_RECEIPTS_PROPERTY_NAME].push(recLink);
-    });
-    const srcLines = (await this.app.vault.read(payload.SOURCE_FILE)).split(/\r?\n/);
-    let ml = srcLines.findIndex((l2) => /^-\s+\[\s\]\s+/.test(l2) && l2.replace(/^-\s+\[\s\]\s+/, "").trim() === payload.TASK_TEXT);
-    if (ml < 0) ml = srcLines.findIndex((l2) => /^-\s+\[\s\]\s+/.test(l2) && l2.includes(payload.TASK_TEXT));
-    if (ml >= 0) {
-      srcLines[ml] = `${srcLines[ml].replace(/^-\s+\[\s\]\s+/, "- [x] ")} ${recLink}`;
-      for (let k2 = ml + 1; k2 < srcLines.length; k2++) {
-        const l2 = srcLines[k2];
-        if (/^(?:\t+| +)/.test(l2)) srcLines[k2] = l2.replace(/^(\s*)-\s+\[\s\]\s+/, "$1- [x] ");
-        else if (l2.trim().length === 0 && srcLines[k2 + 1] && /^(?:\t+| +)/.test(srcLines[k2 + 1])) continue;
-        else break;
-      }
-      await this.app.vault.modify(payload.SOURCE_FILE, srcLines.join("\n"));
-    }
-    if (!payload.IS_QUICK_MODE) await this.app.workspace.getLeaf(false).openFile(receiptFile);
-    new Notice(`Receipt saved: ${receiptFile.basename}`);
-    this.RUNTIME.ACTIVE_RECEIPT_PAYLOAD = null;
   }
 };
 var STAMP_MODAL = class extends Modal {
@@ -39435,6 +45031,18 @@ var STAMP_MODAL = class extends Modal {
     this.ACTIVE_TIMERS = [];
     this.ACTIVE_INTERVALS = [];
     this.CHARGE_OSCILLATOR = null;
+    this.CHARGE_GAIN_NODE = null;
+    this.CHARGE_FILTER_NODE = null;
+    this.MOUSE_CHARGE_SOURCE = null;
+    this.MOUSE_CHARGE_GAIN_NODE = null;
+    this.MOUSE_CHARGE_FILTER_NODE = null;
+    this.MOUSE_HOLD_TIMER = null;
+    this.SEAL_HOLD_INTERVAL = null;
+    this.SEEDED_FULL_AUDIO_BUFFER = null;
+    this.SEEDED_CHARGE_LOOP_BUFFER = null;
+    this.PRINT_SAMPLE_CURSOR = 0;
+    this.LAST_PRINT_PULSE_TIME_MS = 0;
+    this.IS_CLOSED = false;
     this.WORD_STAMP_URLS = [];
     this.IS_COMPLETED = false;
     this.IS_WINDOW_FOCUSED = true;
@@ -39455,51 +45063,186 @@ var STAMP_MODAL = class extends Modal {
       const delay = Math.max(2, Math.min(24, Math.floor(totalMs / Math.max(1, fullText.length)))), stepSz = quick && fullText.length > 36 ? 4 : 1;
       let cur = 0;
       const step = () => {
+        if (this.IS_CLOSED) {
+          res();
+          return;
+        }
         if (cur < fullText.length) {
+          const PREVIOUS_INDEX = cur;
           cur = Math.min(fullText.length, cur + stepSz);
-          const oi2 = fullText.lastIndexOf("[[", cur - 1), ci2 = fullText.lastIndexOf("]]", cur - 1);
-          if (oi2 > ci2) {
-            const ei2 = fullText.indexOf("]]", oi2 + 2);
-            if (ei2 !== -1) cur = ei2 + 2;
-          }
+          const PRINTED_SEGMENT = fullText.slice(PREVIOUS_INDEX, cur);
           appendWikilinkText(this.app, el, fullText.slice(0, cur), srcPath);
-          if (onChar) onChar();
+          if (onChar) onChar(PRINTED_SEGMENT);
           this.scheduleTimeout(step, delay);
         } else res();
       };
       step();
     });
   }
+  // Smooth zero-click fade-out stop for the seeded Space/Seal hold charging sound
   stopChargeOsc() {
-    try {
-      this.CHARGE_OSCILLATOR?.stop();
-    } catch (e2) {
+    if (this.CHARGE_OSCILLATOR && this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+      const CURRENT_TIME = this.AUDIO_CONTEXT.currentTime;
+      const STOPPING_SOURCE = this.CHARGE_OSCILLATOR;
+      const STOPPING_GAIN = this.CHARGE_GAIN_NODE;
+      try {
+        if (STOPPING_GAIN) {
+          STOPPING_GAIN.gain.cancelScheduledValues(CURRENT_TIME);
+          STOPPING_GAIN.gain.setValueAtTime(Math.max(1e-4, STOPPING_GAIN.gain.value), CURRENT_TIME);
+          STOPPING_GAIN.gain.exponentialRampToValueAtTime(1e-4, CURRENT_TIME + 0.028);
+        }
+        STOPPING_SOURCE.stop(CURRENT_TIME + 0.032);
+      } catch (ERROR) {
+      }
     }
     this.CHARGE_OSCILLATOR = null;
+    this.CHARGE_GAIN_NODE = null;
+    this.CHARGE_FILTER_NODE = null;
   }
   async onOpen() {
     this.modalEl.parentElement.addClass("stamp-modal-shell");
     this.modalEl.setAttribute("tabindex", "-1");
     this.scope.register([], "Escape", () => false);
-    const theme = this.PAYLOAD_DATA.PAPER_THEME, rnd = createPrng(this.PAYLOAD_DATA.SEED_HASH >>> 0 ^ 2654435769), root = this.contentEl;
+    const theme = this.PAYLOAD_DATA.PAPER_THEME;
+    const rnd = createPrng(this.PAYLOAD_DATA.SEED_HASH, 0x9E3779B9n);
+    const root = this.contentEl;
     root.empty();
-    this.AUDIO_CONTEXT = new window.AudioContext();
-    this.MASTER_GAIN_NODE = this.AUDIO_CONTEXT.createGain();
-    this.MASTER_GAIN_NODE.gain.setValueAtTime(SETTINGS.SOUND_LOUDNESS, this.AUDIO_CONTEXT.currentTime);
-    this.MASTER_GAIN_NODE.connect(this.AUDIO_CONTEXT.destination);
-    if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
-    const playPulse = (t2) => {
-      if (!this.PAYLOAD_DATA.IS_QUICK_MODE) playCharacterMicroPulse(this.AUDIO_CONTEXT, this.MASTER_GAIN_NODE, this.PAYLOAD_DATA.SEED_HASH, t2);
+    if (SETTINGS.ENABLE_AUDIO) {
+      this.AUDIO_CONTEXT = new window.AudioContext();
+      this.MASTER_GAIN_NODE = this.AUDIO_CONTEXT.createGain();
+      this.MASTER_GAIN_NODE.gain.setValueAtTime(SETTINGS.SOUND_LOUDNESS, this.AUDIO_CONTEXT.currentTime);
+      this.AUDIO_CONTEXT = new window.AudioContext();
+      this.MASTER_GAIN_NODE = this.AUDIO_CONTEXT.createGain();
+      this.MASTER_GAIN_NODE.gain.setValueAtTime(SETTINGS.SOUND_LOUDNESS, this.AUDIO_CONTEXT.currentTime);
+      this.MUSIC_GAIN_NODE = this.AUDIO_CONTEXT.createGain();
+      this.MUSIC_GAIN_NODE.gain.setValueAtTime(0.72, this.AUDIO_CONTEXT.currentTime);
+      const MUSIC_HIGHPASS_NODE = this.AUDIO_CONTEXT.createBiquadFilter();
+      MUSIC_HIGHPASS_NODE.type = "highpass";
+      MUSIC_HIGHPASS_NODE.frequency.setValueAtTime(36, this.AUDIO_CONTEXT.currentTime);
+      MUSIC_HIGHPASS_NODE.Q.setValueAtTime(0.707, this.AUDIO_CONTEXT.currentTime);
+      const MUSIC_CARVE_NODE = this.AUDIO_CONTEXT.createBiquadFilter();
+      MUSIC_CARVE_NODE.type = "peaking";
+      MUSIC_CARVE_NODE.frequency.setValueAtTime(2200, this.AUDIO_CONTEXT.currentTime);
+      MUSIC_CARVE_NODE.Q.setValueAtTime(1, this.AUDIO_CONTEXT.currentTime);
+      MUSIC_CARVE_NODE.gain.setValueAtTime(-2.5, this.AUDIO_CONTEXT.currentTime);
+      this.MUSIC_GAIN_NODE.connect(MUSIC_HIGHPASS_NODE);
+      MUSIC_HIGHPASS_NODE.connect(MUSIC_CARVE_NODE);
+      MUSIC_CARVE_NODE.connect(this.MASTER_GAIN_NODE);
+      this.SFX_GAIN_NODE = this.AUDIO_CONTEXT.createGain();
+      this.SFX_GAIN_NODE.gain.setValueAtTime(0.85, this.AUDIO_CONTEXT.currentTime);
+      this.SFX_GAIN_NODE.connect(this.MASTER_GAIN_NODE);
+      const EQUALIZER_WARMTH_NODE = this.AUDIO_CONTEXT.createBiquadFilter();
+      EQUALIZER_WARMTH_NODE.type = "lowshelf";
+      EQUALIZER_WARMTH_NODE.frequency.setValueAtTime(140, this.AUDIO_CONTEXT.currentTime);
+      EQUALIZER_WARMTH_NODE.gain.setValueAtTime(1.5, this.AUDIO_CONTEXT.currentTime);
+      const EQUALIZER_PRESENCE_CUT_NODE = this.AUDIO_CONTEXT.createBiquadFilter();
+      EQUALIZER_PRESENCE_CUT_NODE.type = "peaking";
+      EQUALIZER_PRESENCE_CUT_NODE.frequency.setValueAtTime(3200, this.AUDIO_CONTEXT.currentTime);
+      EQUALIZER_PRESENCE_CUT_NODE.Q.setValueAtTime(1.1, this.AUDIO_CONTEXT.currentTime);
+      EQUALIZER_PRESENCE_CUT_NODE.gain.setValueAtTime(-2, this.AUDIO_CONTEXT.currentTime);
+      const EQUALIZER_AIR_SMOOTH_NODE = this.AUDIO_CONTEXT.createBiquadFilter();
+      EQUALIZER_AIR_SMOOTH_NODE.type = "lowpass";
+      EQUALIZER_AIR_SMOOTH_NODE.frequency.setValueAtTime(14500, this.AUDIO_CONTEXT.currentTime);
+      EQUALIZER_AIR_SMOOTH_NODE.Q.setValueAtTime(0.707, this.AUDIO_CONTEXT.currentTime);
+      const OUTPUT_LIMITER_NODE = this.AUDIO_CONTEXT.createDynamicsCompressor();
+      OUTPUT_LIMITER_NODE.threshold.setValueAtTime(-8, this.AUDIO_CONTEXT.currentTime);
+      OUTPUT_LIMITER_NODE.knee.setValueAtTime(4, this.AUDIO_CONTEXT.currentTime);
+      OUTPUT_LIMITER_NODE.ratio.setValueAtTime(18, this.AUDIO_CONTEXT.currentTime);
+      OUTPUT_LIMITER_NODE.attack.setValueAtTime(2e-3, this.AUDIO_CONTEXT.currentTime);
+      OUTPUT_LIMITER_NODE.release.setValueAtTime(0.11, this.AUDIO_CONTEXT.currentTime);
+      this.MASTER_GAIN_NODE.connect(EQUALIZER_WARMTH_NODE);
+      EQUALIZER_WARMTH_NODE.connect(EQUALIZER_PRESENCE_CUT_NODE);
+      EQUALIZER_PRESENCE_CUT_NODE.connect(EQUALIZER_AIR_SMOOTH_NODE);
+      EQUALIZER_AIR_SMOOTH_NODE.connect(OUTPUT_LIMITER_NODE);
+      OUTPUT_LIMITER_NODE.connect(this.AUDIO_CONTEXT.destination);
+      if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
+      if (this.PAYLOAD_DATA.AUDIO_SAMPLES && this.PAYLOAD_DATA.AUDIO_SAMPLES.length > 0) {
+        const SOURCE_SAMPLES = this.PAYLOAD_DATA.AUDIO_SAMPLES;
+        if (this.PAYLOAD_DATA.AUDIO_SAMPLES_LEFT && this.PAYLOAD_DATA.AUDIO_SAMPLES_RIGHT && this.PAYLOAD_DATA.AUDIO_SAMPLES_LEFT.length === SOURCE_SAMPLES.length) {
+          const STEREO_BUFFER = this.AUDIO_CONTEXT.createBuffer(2, SOURCE_SAMPLES.length, 44100);
+          STEREO_BUFFER.copyToChannel(this.PAYLOAD_DATA.AUDIO_SAMPLES_LEFT, 0);
+          STEREO_BUFFER.copyToChannel(this.PAYLOAD_DATA.AUDIO_SAMPLES_RIGHT, 1);
+          this.SEEDED_FULL_AUDIO_BUFFER = STEREO_BUFFER;
+        } else {
+          const FULL_BUFFER = this.AUDIO_CONTEXT.createBuffer(1, SOURCE_SAMPLES.length, 44100);
+          FULL_BUFFER.copyToChannel(SOURCE_SAMPLES, 0);
+          this.SEEDED_FULL_AUDIO_BUFFER = FULL_BUFFER;
+        }
+        const LOOP_START_INDEX = Math.floor(SOURCE_SAMPLES.length * 0.14);
+        const AVAILABLE_SAMPLES = SOURCE_SAMPLES.length - LOOP_START_INDEX;
+        const TARGET_SLICE_LENGTH = Math.min(AVAILABLE_SAMPLES, Math.floor(44100 * 2.4));
+        if (TARGET_SLICE_LENGTH > 8e3) {
+          const CROSSFADE_SAMPLES = Math.min(2646, Math.floor(TARGET_SLICE_LENGTH * 0.2));
+          const LOOP_LENGTH = TARGET_SLICE_LENGTH - CROSSFADE_SAMPLES;
+          const LOOP_BUFFER = this.AUDIO_CONTEXT.createBuffer(1, LOOP_LENGTH, 44100);
+          const LOOP_CHANNEL = LOOP_BUFFER.getChannelData(0);
+          for (let INDEX = 0; INDEX < LOOP_LENGTH; INDEX++) {
+            LOOP_CHANNEL[INDEX] = SOURCE_SAMPLES[LOOP_START_INDEX + INDEX];
+          }
+          for (let INDEX = 0; INDEX < CROSSFADE_SAMPLES; INDEX++) {
+            const BLEND_RATIO = INDEX / CROSSFADE_SAMPLES;
+            const FADE_IN_GAIN = Math.sin(BLEND_RATIO * Math.PI * 0.5);
+            const FADE_OUT_GAIN = Math.cos(BLEND_RATIO * Math.PI * 0.5);
+            LOOP_CHANNEL[INDEX] = SOURCE_SAMPLES[LOOP_START_INDEX + INDEX] * FADE_IN_GAIN + SOURCE_SAMPLES[LOOP_START_INDEX + LOOP_LENGTH + INDEX] * FADE_OUT_GAIN;
+          }
+          this.SEEDED_CHARGE_LOOP_BUFFER = LOOP_BUFFER;
+        } else {
+          const MONO_FALLBACK = this.AUDIO_CONTEXT.createBuffer(1, SOURCE_SAMPLES.length, 44100);
+          MONO_FALLBACK.copyToChannel(SOURCE_SAMPLES, 0);
+          this.SEEDED_CHARGE_LOOP_BUFFER = MONO_FALLBACK;
+        }
+      }
+    }
+    let PRINT_AUDIO_START_TIME = -1;
+    const playPulse = (PRINTED_CHARACTER) => {
+      if (!SETTINGS.ENABLE_AUDIO || this.PAYLOAD_DATA.IS_QUICK_MODE) return;
+      if (!SETTINGS.ENABLE_PRINT_SOUND || !this.AUDIO_CONTEXT || this.AUDIO_CONTEXT.state === "closed") return;
+      if (!this.PAYLOAD_DATA.AUDIO_SAMPLES || this.PAYLOAD_DATA.AUDIO_SAMPLES.length === 0) return;
+      const CURRENT_TIME_MS = performance.now();
+      if (CURRENT_TIME_MS - this.LAST_PRINT_PULSE_TIME_MS < 115) return;
+      this.LAST_PRINT_PULSE_TIME_MS = CURRENT_TIME_MS;
+      if (PRINT_AUDIO_START_TIME < 0) {
+        PRINT_AUDIO_START_TIME = this.AUDIO_CONTEXT.currentTime;
+      }
+      const ELAPSED_SECONDS = Math.max(0, this.AUDIO_CONTEXT.currentTime - PRINT_AUDIO_START_TIME);
+      const REALTIME_SAMPLE_CURSOR = Math.floor(ELAPSED_SECONDS * 44100) % this.PAYLOAD_DATA.AUDIO_SAMPLES.length;
+      this.PRINT_SAMPLE_CURSOR = playCharacterMicroPulse(
+        this.AUDIO_CONTEXT,
+        this.SFX_GAIN_NODE,
+        this.PAYLOAD_DATA.SEED_HASH,
+        PRINTED_CHARACTER,
+        this.PAYLOAD_DATA.AUDIO_SAMPLES,
+        REALTIME_SAMPLE_CURSOR
+      );
     };
     const slot = document.createElement("div");
     slot.className = "stamp-paper-slot";
     slot.style.background = theme.BORDER_COLOR;
     slot.style.color = theme.BUTTON_TEXT;
-    slot.innerHTML = `<span>THERMAL FEED // SEED #${(this.PAYLOAD_DATA.SEED_HASH >>> 0).toString(16).toUpperCase()}</span><span>PERSISTENT WINDOW</span>`;
+    slot.innerHTML = `<span>THERMAL FEED // SEED #${BigInt(this.PAYLOAD_DATA.SEED_HASH).toString(16).toUpperCase().padStart(32, "0")}</span><span>PERSISTENT CONTRACT</span>`;
     root.appendChild(slot);
+    let CHECKED_BACKGROUND_VALUE = "rgba(34, 197, 94, 0.28)";
+    if (theme.CHECKED_BACKGROUND) {
+      CHECKED_BACKGROUND_VALUE = theme.CHECKED_BACKGROUND;
+    }
+    let CHECKED_BORDER_VALUE = theme.BORDER_COLOR;
+    if (theme.CHECKED_BORDER_COLOR) {
+      CHECKED_BORDER_VALUE = theme.CHECKED_BORDER_COLOR;
+    }
     const sheet = document.createElement("div");
     sheet.className = "stamp-paper-sheet is-window-focused";
-    Object.entries({ "--stamp-paper-background": theme.PAPER_BACKGROUND, "--stamp-ink-color": theme.TEXT_INK_COLOR, "--stamp-border-color": theme.BORDER_COLOR, "--stamp-card-background": theme.CARD_BACKGROUND, "--stamp-accent-background": theme.ACCENT_BACKGROUND, "--stamp-accent-ink": theme.ACCENT_INK, "--stamp-button-text": theme.BUTTON_TEXT, "--stamp-ink-blend": theme.INK_BLEND_MODE }).forEach(([k2, v2]) => sheet.style.setProperty(k2, v2));
+    Object.entries({
+      "--stamp-paper-background": theme.PAPER_BACKGROUND,
+      "--stamp-ink-color": theme.TEXT_INK_COLOR,
+      "--stamp-border-color": theme.BORDER_COLOR,
+      "--stamp-card-background": theme.CARD_BACKGROUND,
+      "--stamp-accent-background": theme.ACCENT_BACKGROUND,
+      "--stamp-accent-ink": theme.ACCENT_INK,
+      "--stamp-button-text": theme.BUTTON_TEXT,
+      "--stamp-ink-blend": theme.INK_BLEND_MODE,
+      "--stamp-checked-background": CHECKED_BACKGROUND_VALUE,
+      "--stamp-checked-border": CHECKED_BORDER_VALUE
+    }).forEach(([k2, v2]) => sheet.style.setProperty(k2, v2));
     root.appendChild(sheet);
     const bgCanvas = document.createElement("canvas");
     bgCanvas.className = "stamp-paper-ascii-canvas";
@@ -39516,29 +45259,30 @@ var STAMP_MODAL = class extends Modal {
       const RENDER_SCALE = Math.max(2, window.devicePixelRatio || 1);
       const w2 = Math.round(Math.max(480, sheet.clientWidth || 720) * RENDER_SCALE);
       const h2 = Math.round(Math.max(320, sheet.clientHeight || 480) * RENDER_SCALE);
-      if (force || !cachedArt || Math.abs(w2 - cachedW) > 24 || Math.abs(h2 - cachedH) > 48) {
+      if (force || !cachedArt || Math.abs(w2 - cachedW) > 24 || h2 > cachedH) {
         cachedW = w2;
-        cachedH = h2;
-        cachedArt = renderBackgroundArtwork(w2, h2, this.PAYLOAD_DATA.SEED_HASH, theme, {
+        cachedH = Math.max(h2 + Math.round(240 * RENDER_SCALE), Math.round(800 * RENDER_SCALE));
+        cachedArt = renderBackgroundArtwork(cachedW, cachedH, this.PAYLOAD_DATA.SEED_HASH, theme, {
           imageLuminance: this.PAYLOAD_DATA.IMAGE_LUMINANCE || null,
-          taskText: this.PAYLOAD_DATA.TASK_TEXT
+          taskText: this.PAYLOAD_DATA.TASK_TEXT,
+          activeStyles: this.PAYLOAD_DATA.ACTIVE_STYLES || null
         }).canvas;
       }
-      bgCanvas.width = w2;
-      bgCanvas.height = h2;
-      bgCanvas.getContext("2d").drawImage(cachedArt, 0, 0);
+      if (bgCanvas.width !== w2 || bgCanvas.height !== h2) {
+        bgCanvas.width = w2;
+        bgCanvas.height = h2;
+      }
+      bgCanvas.getContext("2d").drawImage(cachedArt, 0, 0, w2, h2, 0, 0, w2, h2);
     };
     const modalMix = getVisualMixProfile(this.PAYLOAD_DATA.SEED_HASH);
-    const hitShake = () => {
+    const hitShake = (heavy = false) => {
+      if (!SETTINGS.ENABLE_JITTER_EFFECT) return;
       if (modalMix.USE_SHAKE === "CALM") {
-        return sheet.animate([
-          { transform: "scale(1)" },
-          { transform: "scale(1.01)" },
-          { transform: "scale(1)" }
-        ], { duration: 160, easing: "ease-out" });
+        return sheet.animate([{ transform: "scale(1)" }, { transform: "scale(1.01)" }, { transform: "scale(1)" }], { duration: 160, easing: "ease-out" });
       }
-      const amp = modalMix.USE_SHAKE === "MIXED" ? 7 : 22;
-      const rot = modalMix.USE_SHAKE === "MIXED" ? 1.4 : 5;
+      const baseAmp = modalMix.USE_SHAKE === "MIXED" ? 7 : 20;
+      const amp = heavy ? baseAmp * 1.6 : baseAmp;
+      const rot = modalMix.USE_SHAKE === "MIXED" ? 1.4 : 4.5;
       return sheet.animate([
         { transform: "translate(0,0) rotate(0deg)" },
         { transform: `translate(${Math.round((Math.random() - 0.5) * amp)}px,${Math.round((Math.random() - 0.5) * amp * 0.8)}px) rotate(${((Math.random() - 0.5) * rot).toFixed(2)}deg)` },
@@ -39550,66 +45294,180 @@ var STAMP_MODAL = class extends Modal {
       sheet.classList.toggle("is-window-focused", this.IS_WINDOW_FOCUSED);
     };
     window.addEventListener("mousedown", this.WINDOW_POINTER_HANDLER, true);
-    const lineDur = () => (Math.max(40, SETTINGS.PRINTER_LINE_DELAY_MINIMUM_MILLISECONDS) + rnd() * 120) / Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER);
-    if (this.MODE === "TICKET_PRINT") {
-      const box = document.createElement("div");
-      box.className = "stamp-content-box";
-      box.style.marginTop = "26px";
-      fg2.appendChild(box);
-      const entries = this.PAYLOAD_DATA.PREVIEW_ENTRIES || [];
-      const divs = entries.map((e2, i2) => {
-        const d2 = document.createElement("div");
-        d2.className = i2 === 0 ? "stamp-subheader-text" : "";
-        if (e2.DEPTH > 0) d2.style.marginLeft = `${e2.DEPTH * 18}px`;
-        box.appendChild(d2);
-        return d2;
-      });
-      const barRow = document.createElement("div");
-      barRow.style.fontWeight = "bold";
-      barRow.style.fontSize = "17px";
-      const bTargets = (this.PAYLOAD_DATA.BARCODE_ITEMS || []).map((bi2) => {
-        const s2 = document.createElement("span");
-        s2.style.color = bi2.COLOR;
-        barRow.appendChild(s2);
-        return { el: s2, text: bi2.TEXT };
-      });
-      const seedSp = document.createElement("span");
-      barRow.appendChild(seedSp);
-      bTargets.push({ el: seedSp, text: `  ${this.PAYLOAD_DATA.BARCODE_SEED_LABEL || ""}` });
-      box.appendChild(barRow);
-      paintBg(true);
-      let done = false;
-      const finishTkt = async () => {
-        this.PAYLOAD_DATA.FINAL_PAPER_PNG_BYTES = await canvasToPngBytes(await renderPaperToCanvas(this.PAYLOAD_DATA, false, null, { exportWidth: 1400 }));
-        this.IS_COMPLETED = true;
-        this.close();
-      };
-      closeBtn.onclick = finishTkt;
-      this.KEY_DOWN_HANDLER = (ev) => {
-        if (this.IS_WINDOW_FOCUSED && !ev.repeat && done && (ev.key === " " || ev.key === "Enter")) {
-          ev.preventDefault();
-          finishTkt();
-        }
-      };
-      window.addEventListener("keydown", this.KEY_DOWN_HANDLER);
-      for (let i2 = 0; i2 < entries.length; i2++) {
-        if (this.AUDIO_CONTEXT?.state === "closed") return;
-        playPulse(entries[i2].TEXT);
-        const d2 = lineDur();
-        await this.typewriteText(divs[i2], entries[i2].TEXT, d2, () => paintBg(false));
-        await new Promise((r2) => this.scheduleTimeout(r2, Math.max(25, Math.floor(d2 * 0.2))));
+    let soundStepPointer = 0;
+    const playThudNote = (IS_CHECKING_ON = true) => {
+      if (!SETTINGS.ENABLE_AUDIO || this.PAYLOAD_DATA.IS_QUICK_MODE) return;
+      if (!SETTINGS.ENABLE_CHECKBOX_SOUND || !this.PAYLOAD_DATA.AUDIO_SAMPLES || !this.AUDIO_CONTEXT || this.AUDIO_CONTEXT.state === "closed") return;
+      if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
+      const NOW = this.AUDIO_CONTEXT.currentTime;
+      if (this.MUSIC_GAIN_NODE) {
+        this.MUSIC_GAIN_NODE.gain.cancelScheduledValues(NOW);
+        this.MUSIC_GAIN_NODE.gain.setValueAtTime(this.MUSIC_GAIN_NODE.gain.value, NOW);
+        this.MUSIC_GAIN_NODE.gain.linearRampToValueAtTime(0.56, NOW + 0.02);
+        this.MUSIC_GAIN_NODE.gain.linearRampToValueAtTime(0.72, NOW + 0.26);
       }
-      playPulse(this.PAYLOAD_DATA.BARCODE_SEED_LABEL || "");
-      for (const bt2 of bTargets) await this.typewriteText(bt2.el, bt2.text, 22 / Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER), () => paintBg(false));
-      done = true;
-      const hint = document.createElement("div");
-      hint.className = "stamp-subtask-banner";
-      hint.textContent = "[ TICKET PRINTED \u2014 PRESS [SPACE] OR CLICK [X] TO SAVE & CLOSE ]";
-      hint.onclick = finishTkt;
-      fg2.appendChild(hint);
-      paintBg(false);
-      return;
-    }
+      const CHECKBOX_GAIN_MULTIPLIER = 0.52;
+      const SAMPLES = this.PAYLOAD_DATA.AUDIO_SAMPLES;
+      const CHUNK_LENGTH = Math.min(SAMPLES.length, Math.floor(44100 * 0.24));
+      const USABLE_SPAN = Math.max(1, Math.floor(SAMPLES.length * 0.8) - CHUNK_LENGTH);
+      const OFFSET = soundStepPointer * 4200 % USABLE_SPAN;
+      soundStepPointer++;
+      const BUFFER = this.AUDIO_CONTEXT.createBuffer(1, CHUNK_LENGTH, 44100);
+      const CHANNEL_DATA = BUFFER.getChannelData(0);
+      const FADE_IN_SAMPLES = Math.floor(44100 * 0.018);
+      const FADE_OUT_SAMPLES = Math.floor(CHUNK_LENGTH * 0.5);
+      for (let SAMPLE_INDEX = 0; SAMPLE_INDEX < CHUNK_LENGTH; SAMPLE_INDEX++) {
+        let ENVELOPE = Math.exp(-SAMPLE_INDEX / (CHUNK_LENGTH * 0.48));
+        if (SAMPLE_INDEX < FADE_IN_SAMPLES) {
+          ENVELOPE *= 0.5 - 0.5 * Math.cos(Math.PI * (SAMPLE_INDEX / FADE_IN_SAMPLES));
+        }
+        if (SAMPLE_INDEX >= CHUNK_LENGTH - FADE_OUT_SAMPLES) {
+          const REMAINING_RATIO = (CHUNK_LENGTH - 1 - SAMPLE_INDEX) / FADE_OUT_SAMPLES;
+          ENVELOPE *= 0.5 - 0.5 * Math.cos(Math.PI * REMAINING_RATIO);
+        }
+        CHANNEL_DATA[SAMPLE_INDEX] = SAMPLES[OFFSET + SAMPLE_INDEX] * ENVELOPE * CHECKBOX_GAIN_MULTIPLIER;
+      }
+      const BUFFER_SOURCE = this.AUDIO_CONTEXT.createBufferSource();
+      BUFFER_SOURCE.buffer = BUFFER;
+      const MICRO_VARIATION = 0.96 + Math.random() * 0.08;
+      if (IS_CHECKING_ON) {
+        BUFFER_SOURCE.playbackRate.setValueAtTime((1 + soundStepPointer % 3 * 0.04) * MICRO_VARIATION, NOW);
+      } else {
+        BUFFER_SOURCE.playbackRate.setValueAtTime(0.88 * MICRO_VARIATION, NOW);
+      }
+      const CHECKBOX_WARM_FILTER = this.AUDIO_CONTEXT.createBiquadFilter();
+      CHECKBOX_WARM_FILTER.type = "lowpass";
+      CHECKBOX_WARM_FILTER.frequency.setValueAtTime(3400, NOW);
+      CHECKBOX_WARM_FILTER.Q.setValueAtTime(0.707, NOW);
+      BUFFER_SOURCE.connect(CHECKBOX_WARM_FILTER);
+      CHECKBOX_WARM_FILTER.connect(this.SFX_GAIN_NODE);
+      BUFFER_SOURCE.start(NOW);
+    };
+    const playSeededStampImpact = (STAMP_SIZE_MULTIPLIER = 1) => {
+      if (!SETTINGS.ENABLE_AUDIO || this.PAYLOAD_DATA.IS_QUICK_MODE) return;
+      if (!SETTINGS.ENABLE_STAMPS && !SETTINGS.ENABLE_CHECKBOX_SOUND) return;
+      if (!this.PAYLOAD_DATA.AUDIO_SAMPLES || !this.AUDIO_CONTEXT || this.AUDIO_CONTEXT.state === "closed") return;
+      if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
+      const STAMP_VOLUME_MULTIPLIER = 0.65;
+      const PAPER_NOISE_GAIN = 0.14;
+      const STAMP_DURATION_MULTIPLIER = 1.15;
+      const NOW = this.AUDIO_CONTEXT.currentTime;
+      if (this.MUSIC_GAIN_NODE) {
+        this.MUSIC_GAIN_NODE.gain.cancelScheduledValues(NOW);
+        this.MUSIC_GAIN_NODE.gain.setValueAtTime(this.MUSIC_GAIN_NODE.gain.value, NOW);
+        this.MUSIC_GAIN_NODE.gain.linearRampToValueAtTime(0.42, NOW + 0.015);
+        this.MUSIC_GAIN_NODE.gain.linearRampToValueAtTime(0.72, NOW + 0.42 * STAMP_DURATION_MULTIPLIER);
+      }
+      const THUMP_OSCILLATOR = this.AUDIO_CONTEXT.createOscillator();
+      const THUMP_GAIN = this.AUDIO_CONTEXT.createGain();
+      THUMP_OSCILLATOR.type = "triangle";
+      THUMP_OSCILLATOR.frequency.setValueAtTime(145, NOW);
+      THUMP_OSCILLATOR.frequency.exponentialRampToValueAtTime(68, NOW + 0.09 * STAMP_DURATION_MULTIPLIER);
+      THUMP_GAIN.gain.setValueAtTime(1e-3, NOW);
+      THUMP_GAIN.gain.linearRampToValueAtTime(0.42 * STAMP_VOLUME_MULTIPLIER, NOW + 4e-3);
+      THUMP_GAIN.gain.exponentialRampToValueAtTime(1e-4, NOW + 0.11 * STAMP_DURATION_MULTIPLIER);
+      THUMP_OSCILLATOR.connect(THUMP_GAIN);
+      THUMP_GAIN.connect(this.SFX_GAIN_NODE);
+      THUMP_OSCILLATOR.start(NOW);
+      THUMP_OSCILLATOR.stop(NOW + 0.12 * STAMP_DURATION_MULTIPLIER);
+      const NOISE_LENGTH = Math.floor(44100 * 0.032 * STAMP_DURATION_MULTIPLIER);
+      const PAPER_NOISE_BUFFER = this.AUDIO_CONTEXT.createBuffer(1, NOISE_LENGTH, 44100);
+      const PAPER_NOISE_CHANNEL = PAPER_NOISE_BUFFER.getChannelData(0);
+      for (let SAMPLE_INDEX = 0; SAMPLE_INDEX < NOISE_LENGTH; SAMPLE_INDEX++) {
+        const DECAY_RATIO = 1 - SAMPLE_INDEX / NOISE_LENGTH;
+        PAPER_NOISE_CHANNEL[SAMPLE_INDEX] = (Math.random() * 2 - 1) * DECAY_RATIO * PAPER_NOISE_GAIN * STAMP_VOLUME_MULTIPLIER;
+      }
+      const PAPER_NOISE_SOURCE = this.AUDIO_CONTEXT.createBufferSource();
+      PAPER_NOISE_SOURCE.buffer = PAPER_NOISE_BUFFER;
+      const PAPER_BANDPASS = this.AUDIO_CONTEXT.createBiquadFilter();
+      PAPER_BANDPASS.type = "bandpass";
+      PAPER_BANDPASS.frequency.setValueAtTime(1800, NOW);
+      PAPER_BANDPASS.Q.setValueAtTime(0.9, NOW);
+      PAPER_NOISE_SOURCE.connect(PAPER_BANDPASS);
+      PAPER_BANDPASS.connect(this.SFX_GAIN_NODE);
+      PAPER_NOISE_SOURCE.start(NOW);
+      const SAMPLES = this.PAYLOAD_DATA.AUDIO_SAMPLES;
+      const IMPACT_LENGTH = Math.min(SAMPLES.length, Math.floor(44100 * 0.34 * STAMP_DURATION_MULTIPLIER));
+      const BODY_OFFSET = Math.min(Math.max(0, SAMPLES.length - IMPACT_LENGTH), Math.floor(SAMPLES.length * 0.28));
+      const BUFFER = this.AUDIO_CONTEXT.createBuffer(1, IMPACT_LENGTH, 44100);
+      const CHANNEL_DATA = BUFFER.getChannelData(0);
+      const FADE_IN_SAMPLES = Math.floor(44100 * 5e-3);
+      const FADE_OUT_SAMPLES = Math.floor(IMPACT_LENGTH * 0.42);
+      for (let SAMPLE_INDEX = 0; SAMPLE_INDEX < IMPACT_LENGTH; SAMPLE_INDEX++) {
+        const SUB_HIT = SAMPLES[SAMPLE_INDEX];
+        const BODY_HIT = SAMPLES[BODY_OFFSET + SAMPLE_INDEX];
+        let ENVELOPE = Math.exp(-SAMPLE_INDEX / (IMPACT_LENGTH * 0.32));
+        if (SAMPLE_INDEX < FADE_IN_SAMPLES) {
+          ENVELOPE *= 0.5 - 0.5 * Math.cos(Math.PI * (SAMPLE_INDEX / FADE_IN_SAMPLES));
+        }
+        if (SAMPLE_INDEX >= IMPACT_LENGTH - FADE_OUT_SAMPLES) {
+          const REMAINING_RATIO = (IMPACT_LENGTH - 1 - SAMPLE_INDEX) / FADE_OUT_SAMPLES;
+          ENVELOPE *= 0.5 - 0.5 * Math.cos(Math.PI * REMAINING_RATIO);
+        }
+        CHANNEL_DATA[SAMPLE_INDEX] = (SUB_HIT * 0.55 + BODY_HIT * 0.4) * ENVELOPE * STAMP_VOLUME_MULTIPLIER;
+      }
+      const BUFFER_SOURCE = this.AUDIO_CONTEXT.createBufferSource();
+      BUFFER_SOURCE.buffer = BUFFER;
+      const PITCH_BY_SIZE = Math.max(0.72, Math.min(1.22, 1.18 - STAMP_SIZE_MULTIPLIER * 0.26)) * (0.97 + Math.random() * 0.06);
+      BUFFER_SOURCE.playbackRate.setValueAtTime(PITCH_BY_SIZE, NOW);
+      BUFFER_SOURCE.connect(this.SFX_GAIN_NODE);
+      BUFFER_SOURCE.start(NOW);
+      let SCALE_RATIOS = [1, 1.25, 1.5, 2];
+      if (Array.isArray(this.PAYLOAD_DATA.AUDIO_SCALE_RATIOS) && this.PAYLOAD_DATA.AUDIO_SCALE_RATIOS.length > 0) {
+        SCALE_RATIOS = this.PAYLOAD_DATA.AUDIO_SCALE_RATIOS;
+      }
+      const CHIME_RATIO = SCALE_RATIOS[Math.floor(Math.random() * SCALE_RATIOS.length)] || 1.5;
+      const CHIME_START = NOW + 0.042;
+      const CHIME_END = NOW + 0.34 * STAMP_DURATION_MULTIPLIER;
+      const CHIME_OSCILLATOR = this.AUDIO_CONTEXT.createOscillator();
+      const CHIME_GAIN = this.AUDIO_CONTEXT.createGain();
+      CHIME_OSCILLATOR.type = "sine";
+      CHIME_OSCILLATOR.frequency.setValueAtTime(523.25 * CHIME_RATIO, CHIME_START);
+      CHIME_GAIN.gain.setValueAtTime(1e-4, CHIME_START);
+      CHIME_GAIN.gain.linearRampToValueAtTime(0.16 * STAMP_VOLUME_MULTIPLIER, CHIME_START + 0.01);
+      CHIME_GAIN.gain.exponentialRampToValueAtTime(1e-4, CHIME_END);
+      CHIME_OSCILLATOR.connect(CHIME_GAIN);
+      CHIME_GAIN.connect(this.SFX_GAIN_NODE);
+      CHIME_OSCILLATOR.start(CHIME_START);
+      CHIME_OSCILLATOR.stop(CHIME_END + 0.02);
+    };
+    const playMechanicalRatchetTick = (PROGRESS_RATIO) => {
+      if (!SETTINGS.ENABLE_AUDIO || this.PAYLOAD_DATA.IS_QUICK_MODE || !this.AUDIO_CONTEXT || this.AUDIO_CONTEXT.state === "closed") return;
+      const NOW = this.AUDIO_CONTEXT.currentTime;
+      const RATCHET_PEAK_GAIN = 0.02;
+      const RATCHET_FREQUENCY = 340 + PROGRESS_RATIO * 300;
+      const RATCHET_OSC = this.AUDIO_CONTEXT.createOscillator();
+      const RATCHET_GAIN = this.AUDIO_CONTEXT.createGain();
+      RATCHET_OSC.type = "sine";
+      RATCHET_OSC.frequency.setValueAtTime(RATCHET_FREQUENCY, NOW);
+      RATCHET_GAIN.gain.setValueAtTime(1e-4, NOW);
+      RATCHET_GAIN.gain.linearRampToValueAtTime(RATCHET_PEAK_GAIN, NOW + 5e-3);
+      RATCHET_GAIN.gain.exponentialRampToValueAtTime(1e-4, NOW + 0.028);
+      RATCHET_OSC.connect(RATCHET_GAIN);
+      RATCHET_GAIN.connect(this.SFX_GAIN_NODE);
+      RATCHET_OSC.start(NOW);
+      RATCHET_OSC.stop(NOW + 0.032);
+    };
+    const stopMouseChargeSound = () => {
+      if (this.MOUSE_CHARGE_SOURCE && this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+        const CURRENT_TIME = this.AUDIO_CONTEXT.currentTime;
+        const STOPPING_SOURCE = this.MOUSE_CHARGE_SOURCE;
+        const STOPPING_GAIN = this.MOUSE_CHARGE_GAIN_NODE;
+        try {
+          if (STOPPING_GAIN) {
+            STOPPING_GAIN.gain.cancelScheduledValues(CURRENT_TIME);
+            STOPPING_GAIN.gain.setValueAtTime(Math.max(1e-4, STOPPING_GAIN.gain.value), CURRENT_TIME);
+            STOPPING_GAIN.gain.exponentialRampToValueAtTime(1e-4, CURRENT_TIME + 0.025);
+          }
+          STOPPING_SOURCE.stop(CURRENT_TIME + 0.03);
+        } catch (ERROR) {
+        }
+      }
+      this.MOUSE_CHARGE_SOURCE = null;
+      this.MOUSE_CHARGE_GAIN_NODE = null;
+      this.MOUSE_CHARGE_FILTER_NODE = null;
+    };
+    this.STOP_MOUSE_CHARGE_FN = stopMouseChargeSound;
     const hBox = document.createElement("div");
     hBox.className = "stamp-content-box";
     fg2.appendChild(hBox);
@@ -39618,40 +45476,16 @@ var STAMP_MODAL = class extends Modal {
     hTitle.style.paddingRight = "44px";
     hBox.appendChild(hTitle);
     const cbChildren = (this.PAYLOAD_DATA.CHILDREN || []).filter((c2) => c2.IS_CHECKBOX);
-    const fTexts = [`TICKET: ${this.PAYLOAD_DATA.TICKET_NAME || ""} (DATE: ${this.PAYLOAD_DATA.TICKET_DATE || ""})`, `MAIN TASK: [ ] ${this.PAYLOAD_DATA.TASK_TEXT}`, `SUBTASKS: ${cbChildren.length}   |   TIER: ${this.PAYLOAD_DATA.RARITY_TIER}`];
+    const fTexts = [
+      `CONTRACT: ${this.PAYLOAD_DATA.CONTRACT_NAME || ""} (DATE: ${this.PAYLOAD_DATA.CONTRACT_DATE || ""})`,
+      `MAIN TASK: [${this.PAYLOAD_DATA.IS_MAIN_CHECKED ? "x" : " "}] ${this.PAYLOAD_DATA.TASK_TEXT}`,
+      `SUBTASKS: ${cbChildren.length}   |   TIER: ${this.PAYLOAD_DATA.RARITY_TIER}`
+    ];
     const fDivs = fTexts.map(() => {
       const d2 = document.createElement("div");
       hBox.appendChild(d2);
       return d2;
     });
-    const pEls = [], imgEls = [];
-    for (const st2 of this.PAYLOAD_DATA.WORD_STAMP_IMAGES || []) {
-      const ov = document.createElement("div");
-      ov.className = "stamp-floating-overlay";
-      const sc2 = st2.SIZE_SCALE || 1;
-      const STAMP_SIZE_CSS = `calc(clamp(190px,31vh,33vw)*${sc2.toFixed(2)})`;
-      const HALF_SIZE_CSS = `calc(clamp(190px,31vh,33vw)*${(sc2 * 0.5).toFixed(2)})`;
-      ov.style.width = STAMP_SIZE_CSS;
-      ov.style.height = STAMP_SIZE_CSS;
-      ov.style.left = `clamp(calc(30px + ${HALF_SIZE_CSS}), ${st2.OFFSET_X_PERCENT}%, calc(100% - 30px - ${HALF_SIZE_CSS}))`;
-      ov.style.top = `clamp(calc(30px + ${HALF_SIZE_CSS}), ${st2.OFFSET_Y_PERCENT}%, calc(100% - 30px - ${HALF_SIZE_CSS}))`;
-      ov.style.transform = "translate(-50%, -50%)";
-      const pr2 = document.createElement("div");
-      pr2.className = "stamp-round-pressure";
-      pr2.style.background = st2.COLOR;
-      ov.appendChild(pr2);
-      pEls.push(pr2);
-      const im = document.createElement("img");
-      im.className = "stamp-round-image";
-      if (st2.PNG_BYTES) {
-        const u2 = URL.createObjectURL(new Blob([st2.PNG_BYTES], { type: "image/png" }));
-        this.WORD_STAMP_URLS.push(u2);
-        im.src = u2;
-      }
-      ov.appendChild(im);
-      imgEls.push(im);
-      sheet.appendChild(ov);
-    }
     const PRINTING_PHRASES = [
       "PRINTING CONTRACT...",
       "WARMING THERMAL HEAD...",
@@ -39664,10 +45498,18 @@ var STAMP_MODAL = class extends Modal {
       "CALIBRATING CHAOS PRINTER...",
       "INSCRIBING CONTRACT GLYPHS..."
     ];
+    let INTERACTIVE_PROMPT_TEXT = "[ CLICK BOXES TO TICK // HOLD SPACE TO SEAL ]";
+    if (SETTINGS.ENABLE_HOLD_TO_STAMP) {
+      INTERACTIVE_PROMPT_TEXT = "[ CLICK BOXES TO TICK // HOLD MOUSE ON PAPER TO STAMP // HOLD SPACE TO SEAL ]";
+    }
     const promptBox = document.createElement("div");
     promptBox.className = "stamp-content-box stamp-subheader-text";
     promptBox.style.textAlign = "center";
-    promptBox.textContent = PRINTING_PHRASES[Math.floor(rnd() * PRINTING_PHRASES.length)];
+    if (this.PAYLOAD_DATA.IS_PRINTING) {
+      promptBox.textContent = PRINTING_PHRASES[Math.floor(rnd() * PRINTING_PHRASES.length)];
+    } else {
+      promptBox.textContent = INTERACTIVE_PROMPT_TEXT;
+    }
     fg2.appendChild(promptBox);
     const tBox = document.createElement("div");
     tBox.className = "stamp-content-box";
@@ -39675,19 +45517,23 @@ var STAMP_MODAL = class extends Modal {
     const clTitle = document.createElement("div");
     clTitle.className = "stamp-subheader-text";
     clTitle.style.marginBottom = "10px";
+    clTitle.textContent = "TASKS & SUBTASKS";
     tBox.appendChild(clTitle);
     const mainRow = document.createElement("div");
-    mainRow.className = "stamp-side-checklist-item";
+    let isMainChecked = Boolean(this.PAYLOAD_DATA.IS_MAIN_CHECKED);
+    mainRow.className = `stamp-side-checklist-item${isMainChecked ? " is-checked" : ""}`;
     tBox.appendChild(mainRow);
     const childRows = [], cbStates = [], cbEls = [];
     for (const c2 of this.PAYLOAD_DATA.CHILDREN || []) {
       const r2 = document.createElement("div");
       r2.style.marginLeft = `${(c2.DEPTH || 1) * 18}px`;
       if (c2.IS_CHECKBOX) {
-        cbStates.push(!!c2.IS_CHECKED);
+        cbStates.push(Boolean(c2.IS_CHECKED));
         r2.className = `stamp-side-checklist-item${c2.IS_CHECKED ? " is-checked" : ""}`;
         cbEls.push(r2);
-      } else r2.className = "stamp-nested-note-item";
+      } else {
+        r2.className = "stamp-nested-note-item";
+      }
       tBox.appendChild(r2);
       childRows.push({ el: r2, child: c2 });
     }
@@ -39717,352 +45563,775 @@ var STAMP_MODAL = class extends Modal {
       s2.textContent = bi2.TEXT;
       barL.appendChild(s2);
     }
-    const ssp = document.createElement("span");
-    ssp.textContent = `  ${this.PAYLOAD_DATA.BARCODE_SEED_LABEL || ""}`;
-    barL.appendChild(ssp);
     barBox.appendChild(barL);
+    const ssp = document.createElement("div");
+    ssp.textContent = this.PAYLOAD_DATA.BARCODE_SEED_LABEL || "";
+    ssp.style.fontSize = "12px";
+    ssp.style.opacity = "0.86";
+    ssp.style.wordBreak = "break-all";
+    ssp.style.overflowWrap = "anywhere";
+    ssp.style.lineHeight = "1.35";
+    barBox.appendChild(ssp);
     const badge = document.createElement("span");
     badge.className = "stamp-rarity-badge";
+    badge.style.maxWidth = "100%";
+    badge.style.wordBreak = "break-word";
     badge.textContent = `${this.PAYLOAD_DATA.RARITY_TIER} \u2022 ${this.PAYLOAD_DATA.STAMP_SHAPE_STYLE} \u2022 #${this.PAYLOAD_DATA.SERIAL_NUMBER}`;
     barBox.appendChild(badge);
     fg2.appendChild(barBox);
+    const actionBtn = document.createElement("div");
+    actionBtn.className = "stamp-subtask-banner";
+    actionBtn.textContent = "[ HOLD SPACE / ENTER TO SAVE CHANGES ]";
+    fg2.appendChild(actionBtn);
+    const pressureRing = document.createElement("div");
+    pressureRing.className = "stamp-round-pressure";
+    pressureRing.style.background = theme.ACCENT_BACKGROUND || "#f59e0b";
+    pressureRing.style.width = "80px";
+    pressureRing.style.height = "80px";
+    pressureRing.style.position = "fixed";
+    pressureRing.style.borderRadius = "50%";
+    pressureRing.style.pointerEvents = "none";
+    pressureRing.style.zIndex = "999";
+    document.body.appendChild(pressureRing);
+    this.PRESSURE_RING_EL = pressureRing;
+    const loadedStampImgs = await decodePngBytesToImages(this.PAYLOAD_DATA.WORD_STAMP_IMAGES);
+    const placedStamps = [];
+    const overlayElements = [];
+    const addStampOverlayToSheet = (st2, isSlamAnim = false) => {
+      const ov = document.createElement("div");
+      ov.className = "stamp-floating-overlay";
+      const sc2 = st2.SIZE_SCALE || 1;
+      const STAMP_SIZE_CSS = `calc(clamp(190px,31vh,33vw)*${sc2.toFixed(2)})`;
+      const HALF_SIZE_CSS = `calc(clamp(190px,31vh,33vw)*${(sc2 * 0.5).toFixed(2)})`;
+      ov.style.width = STAMP_SIZE_CSS;
+      ov.style.height = STAMP_SIZE_CSS;
+      ov.style.left = `clamp(calc(30px + ${HALF_SIZE_CSS}), ${st2.OFFSET_X_PERCENT}%, calc(100% - 30px - ${HALF_SIZE_CSS}))`;
+      ov.style.top = `clamp(calc(30px + ${HALF_SIZE_CSS}), ${st2.OFFSET_Y_PERCENT}%, calc(100% - 30px - ${HALF_SIZE_CSS}))`;
+      ov.style.transform = "translate(-50%, -50%)";
+      const im = document.createElement("img");
+      let slamCls = "is-slammed-calm";
+      if (modalMix.MODE === "HYPER_VIVID") {
+        slamCls = "is-slammed";
+      } else if (modalMix.MODE === "MIXED") {
+        slamCls = "is-slammed-mixed";
+      }
+      let ANIMATION_CLASS = "";
+      if (isSlamAnim) {
+        ANIMATION_CLASS = ` ${slamCls}`;
+      }
+      im.className = `stamp-round-image${ANIMATION_CLASS}`;
+      if (st2.PNG_BYTES) {
+        const u2 = URL.createObjectURL(new Blob([st2.PNG_BYTES], { type: "image/png" }));
+        this.WORD_STAMP_URLS.push(u2);
+        im.src = u2;
+      }
+      ov.appendChild(im);
+      sheet.appendChild(ov);
+      overlayElements.push(ov);
+    };
+    if (Array.isArray(this.PAYLOAD_DATA.STAMP_VECTORS) && this.PAYLOAD_DATA.STAMP_VECTORS.length > 0) {
+      for (let i2 = 0; i2 < this.PAYLOAD_DATA.STAMP_VECTORS.length; i2++) {
+        const v2 = this.PAYLOAD_DATA.STAMP_VECTORS[i2];
+        const baseImg = loadedStampImgs[i2 % loadedStampImgs.length];
+        if (baseImg) {
+          const reconstructed = {
+            ...baseImg,
+            OFFSET_X_PERCENT: v2.OFFSET_X_PERCENT,
+            OFFSET_Y_PERCENT: v2.OFFSET_Y_PERCENT,
+            SIZE_SCALE: v2.SIZE_SCALE,
+            ROTATION_DEGREES: v2.ROTATION_DEGREES,
+            SHAPE_INDEX: v2.SHAPE_INDEX
+          };
+          placedStamps.push(reconstructed);
+          addStampOverlayToSheet(reconstructed, false);
+        }
+      }
+    }
     paintBg(true);
-    let smash = 0, primed = false, holding = false, holdMs = 0, stage = "PRINT", subCursor = cbStates.findIndex((s2) => !s2);
-    const holdDur = Math.max(200, SETTINGS.HOLD_DURATION_MILLISECONDS / Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER));
-    const wantsVideo = SETTINGS.RECEIPT_MEDIA_FORMAT === "SINGLE_VIDEO";
-    let IS_FINISHING_CONTRACT = false;
-    const finishContract = async (ok) => {
-      if (IS_FINISHING_CONTRACT) return;
-      IS_FINISHING_CONTRACT = true;
-      if (ok) {
-        try {
-          promptBox.textContent = "RECORDING FULL CONTRACT ARCHIVE...";
-          if (wantsVideo) this.PAYLOAD_DATA.FINAL_VIDEO_OBJ = await recordReceiptVideo(this.PAYLOAD_DATA, cbStates);
-          if (!this.PAYLOAD_DATA.FINAL_VIDEO_OBJ) this.PAYLOAD_DATA.FINAL_PAPER_PNG_BYTES = await canvasToPngBytes(await renderPaperToCanvas(this.PAYLOAD_DATA, true, cbStates, { exportWidth: 1400 }));
-          this.IS_COMPLETED = true;
-        } catch (err) {
-          console.error("[STAMPSTAMPSTAMP SAVE ERROR]", err);
-          this.IS_COMPLETED = false;
-        }
-      } else this.IS_COMPLETED = false;
-      this.close();
-    };
-    closeBtn.onclick = () => finishContract(stage === "DONE");
-    const runSemaphore = () => {
-      stage = "WAIT";
-      holding = false;
-      const READY_PHRASES = [
-        "LOCKING TARGET...",
-        "PRIMING HYDRAULIC SEAL...",
-        "HOLD YOUR HORSES...",
-        "ALIGNING STAMP MATRIX...",
-        "CHARGING THE HAMMER..."
-      ];
-      const THREE_PHRASES = [
-        "3... WAIT FOR GREEN TONE!",
-        "3... STEADY ON THE TRIGGER...",
-        "3... BREATHE IN THE STEAM...",
-        "3... EYES ON THE PAPER...",
-        "3... DON'T JUMP THE GUN..."
-      ];
-      const TWO_PHRASES = [
-        "2... SET...",
-        "2... INK PRESSURE RISING...",
-        "2... FINGER ON [SPACE]...",
-        "2... DIALING IN THE SEAL...",
-        "2... ALMOST THERE..."
-      ];
-      const ONE_PHRASES = [
-        "1... BRACE YOURSELF...",
-        "1... HOLD YOUR BREATH...",
-        "1... FINAL COUNT...",
-        "1... LOCKED AND LOADED...",
-        "1... ABOUT TO SLAM..."
-      ];
-      const GO_PHRASES = [
-        "GO!! HOLD [SPACE] / [ENTER] OR MOUSE TO SEAL!",
-        "GO!! SLAM AND HOLD TO STAMP IT!",
-        "GO!! CRUSH THAT [SPACE] BAR NOW!",
-        "GO!! POUR THE INK\u2014HOLD IT DOWN!",
-        "GO!! SEAL THE CONTRACT NOW!"
-      ];
-      const SPEED_FACTOR = Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER);
-      const SETTLE_MS = Math.max(120, Math.floor(240 / SPEED_FACTOR));
-      const STEP_MS = Math.max(280, Math.floor(620 / SPEED_FACTOR));
-      const beep = (f2) => {
-        if (this.PAYLOAD_DATA.IS_QUICK_MODE || this.AUDIO_CONTEXT?.state === "closed") return;
-        const o2 = this.AUDIO_CONTEXT.createOscillator(), g2 = this.AUDIO_CONTEXT.createGain();
-        o2.type = "triangle";
-        o2.frequency.setValueAtTime(f2, this.AUDIO_CONTEXT.currentTime);
-        g2.gain.setValueAtTime(0.24, this.AUDIO_CONTEXT.currentTime);
-        g2.gain.exponentialRampToValueAtTime(1e-3, this.AUDIO_CONTEXT.currentTime + 0.16);
-        o2.connect(g2);
-        g2.connect(this.MASTER_GAIN_NODE);
-        o2.start();
-        o2.stop(this.AUDIO_CONTEXT.currentTime + 0.17);
-      };
-      promptBox.textContent = READY_PHRASES[Math.floor(rnd() * READY_PHRASES.length)];
-      this.scheduleTimeout(() => {
-        promptBox.textContent = THREE_PHRASES[Math.floor(rnd() * THREE_PHRASES.length)];
-        beep(330);
-        this.scheduleTimeout(() => {
-          promptBox.textContent = TWO_PHRASES[Math.floor(rnd() * TWO_PHRASES.length)];
-          beep(440);
-          this.scheduleTimeout(() => {
-            promptBox.textContent = ONE_PHRASES[Math.floor(rnd() * ONE_PHRASES.length)];
-            beep(587);
-            this.scheduleTimeout(() => {
-              beep(1046);
-              primed = true;
-              stage = "HOLD";
-              promptBox.textContent = GO_PHRASES[Math.floor(rnd() * GO_PHRASES.length)];
-            }, STEP_MS);
-          }, STEP_MS);
-        }, STEP_MS);
-      }, SETTLE_MS);
-    };
-    const stampSub = async (idx) => {
-      if (stage !== "SUB" || idx < 0 || cbStates[idx]) return;
-      cbStates[idx] = true;
-      const c2 = cbChildren[idx], row = cbEls[idx], rw = this.PAYLOAD_DATA.SUBTASK_REWARDS[idx] || "";
-      row.classList.add("is-checked");
-      hitShake();
-      playPulse(`${c2.SUBTASK_TEXT} ${rw}`);
-      await this.typewriteText(row, `[x] ${c2.SUBTASK_TEXT}`, this.PAYLOAD_DATA.IS_QUICK_MODE ? 60 : 180, () => paintBg(false));
-      const ban = rewardArea.querySelector(".stamp-subtask-banner");
-      if (rw) {
-        const SUB_REWARD_ROW = document.createElement("div");
-        SUB_REWARD_ROW.className = "stamp-side-checklist-item";
-        if (ban) rewardArea.insertBefore(SUB_REWARD_ROW, ban);
-        else rewardArea.appendChild(SUB_REWARD_ROW);
-        await this.typewriteText(SUB_REWARD_ROW, `REWARD (${c2.SUBTASK_TEXT}): ${rw}`, this.PAYLOAD_DATA.IS_QUICK_MODE ? 60 : 200, () => paintBg(false));
+    const refreshModalRewards = () => {
+      if (this.PAYLOAD_DATA.IS_PRINTING) return;
+      rewardArea.empty();
+      if (isMainChecked && this.PAYLOAD_DATA.MAIN_REWARD_TEXT) {
+        const MAIN_REWARD_ELEMENT = document.createElement("div");
+        MAIN_REWARD_ELEMENT.className = "stamp-side-checklist-item";
+        appendWikilinkText(this.app, MAIN_REWARD_ELEMENT, `REWARD (${this.PAYLOAD_DATA.TASK_TEXT}): ${this.PAYLOAD_DATA.MAIN_REWARD_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+        rewardArea.appendChild(MAIN_REWARD_ELEMENT);
       }
-      const nxt = cbStates.findIndex((s2) => !s2);
-      if (nxt >= 0) {
-        subCursor = nxt;
-        promptBox.textContent = `SUBTASK-STAMP (${cbStates.filter(Boolean).length + 1} / ${cbStates.length}): PRESS [SPACE] OR CLICK`;
-        if (ban) {
-          ban.textContent = `SUBTASK-STAMP: ${cbChildren[nxt].SUBTASK_TEXT}`;
-          rewardArea.appendChild(ban);
+      for (let SUBTASK_INDEX = 0; SUBTASK_INDEX < cbChildren.length; SUBTASK_INDEX++) {
+        if (cbStates[SUBTASK_INDEX] && this.PAYLOAD_DATA.SUBTASK_REWARDS && this.PAYLOAD_DATA.SUBTASK_REWARDS[SUBTASK_INDEX]) {
+          const SUBTASK_REWARD_ELEMENT = document.createElement("div");
+          SUBTASK_REWARD_ELEMENT.className = "stamp-side-checklist-item";
+          appendWikilinkText(this.app, SUBTASK_REWARD_ELEMENT, `REWARD (${cbChildren[SUBTASK_INDEX].SUBTASK_TEXT}): ${this.PAYLOAD_DATA.SUBTASK_REWARDS[SUBTASK_INDEX]}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+          rewardArea.appendChild(SUBTASK_REWARD_ELEMENT);
         }
-      } else {
-        stage = "DONE";
-        if (this.PAYLOAD_DATA.IS_QUICK_MODE) {
-          promptBox.textContent = "ALL SUBTASKS STAMPED \u2014 SAVING...";
-          this.scheduleTimeout(() => finishContract(true), 250);
-        } else {
-          promptBox.textContent = "ALL SUBTASKS STAMPED \u2014 READY TO ARCHIVE!";
-          if (ban) {
-            ban.textContent = "[ ALL SUB-STAMPS COMPLETE \u2014 CLICK OR [SPACE] TO SAVE ]";
-            ban.onclick = () => finishContract(true);
-            rewardArea.appendChild(ban);
+      }
+    };
+    if (!this.PAYLOAD_DATA.IS_PRINTING) {
+      refreshModalRewards();
+    }
+    let PERSIST_QUEUE_PROMISE = Promise.resolve();
+    const persistChangesToDisk = (isFinalStamped = false) => {
+      PERSIST_QUEUE_PROMISE = PERSIST_QUEUE_PROMISE.catch(() => {
+      }).then(async () => {
+        const cFile = this.PAYLOAD_DATA.CONTRACT_FILE;
+        if (!cFile) return;
+        this.PAYLOAD_DATA.IS_MAIN_CHECKED = isMainChecked;
+        let CHILD_CHECKBOX_INDEX = 0;
+        for (const CHILD_ITEM of this.PAYLOAD_DATA.CHILDREN || []) {
+          if (CHILD_ITEM.IS_CHECKBOX) {
+            if (CHILD_CHECKBOX_INDEX < cbStates.length) {
+              CHILD_ITEM.IS_CHECKED = Boolean(cbStates[CHILD_CHECKBOX_INDEX]);
+            }
+            CHILD_CHECKBOX_INDEX++;
           }
         }
-      }
-      paintBg(false);
-    };
-    const triggerImpact = async () => {
-      stage = "IMPACT";
-      pEls.forEach((p2) => {
-        p2.style.opacity = "0";
+        this.PAYLOAD_DATA.PLACED_STAMPS = [...placedStamps];
+        this.PAYLOAD_DATA.STAMP_VECTORS = placedStamps.map((st2) => ({
+          OFFSET_X_PERCENT: st2.OFFSET_X_PERCENT,
+          OFFSET_Y_PERCENT: st2.OFFSET_Y_PERCENT,
+          SIZE_SCALE: st2.SIZE_SCALE,
+          ROTATION_DEGREES: st2.ROTATION_DEGREES,
+          SHAPE_INDEX: st2.SHAPE_INDEX || 0
+        }));
+        this.PARENT_PLUGIN.RUNTIME.SYNC_GUARD_PATHS.add(cFile.path);
+        const PENDING_MODIFY_TIMER = this.PARENT_PLUGIN.RUNTIME.CHECKBOX_MODIFY_TIMERS.get(cFile.path);
+        if (PENDING_MODIFY_TIMER) {
+          clearTimeout(PENDING_MODIFY_TIMER);
+          this.PARENT_PLUGIN.RUNTIME.CHECKBOX_MODIFY_TIMERS.delete(cFile.path);
+        }
+        const content = await this.app.vault.read(cFile);
+        const lines = content.split(/\r?\n/);
+        let seenM = false, ptr = 0;
+        for (let i2 = 0; i2 < lines.length; i2++) {
+          const mm = lines[i2].match(/^-\s+\[([ xX])\]\s+(.+)$/);
+          if (mm && !seenM) {
+            seenM = true;
+            lines[i2] = lines[i2].replace(/^-\s+\[[ xX]\]/, `- [${isMainChecked ? "x" : " "}]`);
+            continue;
+          }
+          if (seenM && /^(?:\t+| +)/.test(lines[i2])) {
+            const sm = lines[i2].match(/^(\s+)-\s+\[([ xX])\]\s+(.+)$/);
+            if (sm && ptr < cbStates.length) {
+              lines[i2] = lines[i2].replace(/^(\s*)-\s+\[[ xX]\]/, `$1- [${cbStates[ptr] ? "x" : " "}]`);
+              ptr++;
+            }
+          }
+        }
+        await this.app.vault.modify(cFile, lines.join("\n"));
+        if (isFinalStamped && SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim()) {
+          await this.app.fileManager.processFrontMatter(cFile, (fm) => {
+            const p2 = SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim();
+            fm[p2] = [SETTINGS.STAMPED_PROPERTY_VALUE];
+          });
+        }
+        const pngCanvas = await renderPaperToCanvas(this.PAYLOAD_DATA, cbStates, {
+          exportWidth: 1400,
+          placedStampsOverride: placedStamps
+        });
+        const bytes = await canvasToPngBytes(pngCanvas);
+        const MATCHED_PNG_EMBED = content.match(/!\[\[([^\]]+ - CONTRACT_PAPER\.png)\]\]/);
+        let CONTRACT_PNG_PATH = "";
+        if (MATCHED_PNG_EMBED) {
+          CONTRACT_PNG_PATH = normalizePath(MATCHED_PNG_EMBED[1]);
+        } else {
+          const safeH = sanitizePathSegment(this.PAYLOAD_DATA.CHECKLIST_HEADING, 40) || "CHECKLIST";
+          let CONTRACT_DIRECTORY = `${SETTINGS.CONTRACTS_DIRECTORY}/${this.PARENT_PLUGIN.RUNTIME.DATE_FOLDER}/${safeH}`;
+          if (cFile.parent && cFile.parent.path) {
+            CONTRACT_DIRECTORY = cFile.parent.path;
+          }
+          CONTRACT_PNG_PATH = normalizePath(`${CONTRACT_DIRECTORY}/${cFile.basename} - CONTRACT_PAPER.png`);
+        }
+        if (bytes) await writeVaultBinary(this.app.vault, CONTRACT_PNG_PATH, bytes);
+        setTimeout(() => this.PARENT_PLUGIN.RUNTIME.SYNC_GUARD_PATHS.delete(cFile.path), 750);
+        const currentSubStates = cbChildren.map((c2, i2) => ({
+          text: c2.SUBTASK_TEXT,
+          isChecked: Boolean(cbStates[i2])
+        }));
+        await this.PARENT_PLUGIN.SYNC_SOURCE_CHECKLIST(
+          cFile,
+          this.PAYLOAD_DATA.SOURCE_FILE,
+          this.PAYLOAD_DATA.TASK_TEXT,
+          isMainChecked,
+          currentSubStates,
+          this.PAYLOAD_DATA.CHECKLIST_HEADING
+        );
       });
-      promptBox.textContent = "CONTRACT SEALED!!";
-      mainRow.classList.add("is-checked");
-      appendWikilinkText(this.app, mainRow, `[x] ${this.PAYLOAD_DATA.TASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
-      const slamCls = modalMix.MODE === "HYPER_VIVID" ? "is-slammed" : modalMix.MODE === "MIXED" ? "is-slammed-mixed" : "is-slammed-calm";
-      imgEls.forEach((im) => im.classList.add(slamCls));
-      hitShake();
-      if (!this.PAYLOAD_DATA.IS_QUICK_MODE && this.PAYLOAD_DATA.SOUND_WAV_BYTES && this.AUDIO_CONTEXT?.state !== "closed") {
-        try {
-          const buf = await this.AUDIO_CONTEXT.decodeAudioData(this.PAYLOAD_DATA.SOUND_WAV_BYTES.buffer.slice(0)), s2 = this.AUDIO_CONTEXT.createBufferSource();
-          s2.buffer = buf;
-          s2.connect(this.MASTER_GAIN_NODE);
-          s2.start();
-        } catch (e2) {
-        }
-      }
-      const mr2 = document.createElement("div");
-      mr2.className = "stamp-side-checklist-item";
-      rewardArea.appendChild(mr2);
-      await this.typewriteText(mr2, `REWARD (${this.PAYLOAD_DATA.TASK_TEXT}): ${this.PAYLOAD_DATA.MAIN_REWARD_TEXT}`, this.PAYLOAD_DATA.IS_QUICK_MODE ? 70 : 280, () => paintBg(false));
-      for (let preIdx = 0; preIdx < cbChildren.length; preIdx++) {
-        if (cbStates[preIdx] && this.PAYLOAD_DATA.SUBTASK_REWARDS[preIdx]) {
-          const PRE_ROW = document.createElement("div");
-          PRE_ROW.className = "stamp-side-checklist-item";
-          rewardArea.appendChild(PRE_ROW);
-          await this.typewriteText(PRE_ROW, `REWARD (${cbChildren[preIdx].SUBTASK_TEXT}): ${this.PAYLOAD_DATA.SUBTASK_REWARDS[preIdx]}`, this.PAYLOAD_DATA.IS_QUICK_MODE ? 40 : 140, () => paintBg(false));
-        }
-      }
-      const first = cbStates.findIndex((s2) => !s2);
-      if (first >= 0) {
-        subCursor = first;
-        stage = "SUB";
-        if (this.PAYLOAD_DATA.IS_QUICK_MODE) {
-          for (let i2 = 0; i2 < cbStates.length; i2++) if (!cbStates[i2]) {
-            await new Promise((r2) => this.scheduleTimeout(r2, 120));
-            await stampSub(i2);
-          }
-        } else {
-          promptBox.textContent = `SUBTASK-STAMP (${cbStates.filter(Boolean).length + 1} / ${cbStates.length}): PRESS [SPACE] OR CLICK`;
-          const ban = document.createElement("div");
-          ban.className = "stamp-subtask-banner";
-          ban.textContent = `SUBTASK-STAMP: ${cbChildren[first].SUBTASK_TEXT}`;
-          ban.onclick = () => stampSub(subCursor);
-          rewardArea.appendChild(ban);
-        }
+      return PERSIST_QUEUE_PROMISE;
+    };
+    const tickNextCheckboxAndAddStamp = async () => {
+      let didTick = false;
+      if (!isMainChecked) {
+        isMainChecked = true;
+        didTick = true;
+        mainRow.classList.add("is-checked");
+        appendWikilinkText(this.app, mainRow, `[x] ${this.PAYLOAD_DATA.TASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
       } else {
-        stage = "DONE";
-        if (this.PAYLOAD_DATA.IS_QUICK_MODE) this.scheduleTimeout(() => finishContract(true), 280);
-        else {
-          const fb = document.createElement("div");
-          fb.className = "stamp-subtask-banner";
-          fb.textContent = "[ RECEIPT SEALED \u2014 PRESS [SPACE] OR CLICK TO SAVE ]";
-          fb.onclick = () => finishContract(true);
-          rewardArea.appendChild(fb);
+        const nextUnchecked = cbStates.findIndex((s2) => !s2);
+        if (nextUnchecked >= 0) {
+          cbStates[nextUnchecked] = true;
+          didTick = true;
+          const rowEl = cbEls[nextUnchecked];
+          rowEl.classList.add("is-checked");
+          appendWikilinkText(this.app, rowEl, `[x] ${cbChildren[nextUnchecked].SUBTASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
         }
       }
+      if (didTick) {
+        playThudNote(true);
+        hitShake();
+        if (SETTINGS.ENABLE_STAMPS && loadedStampImgs.length > 0 && placedStamps.length < this.PAYLOAD_DATA.STAMP_COUNT) {
+          const nextStamp = loadedStampImgs[placedStamps.length % loadedStampImgs.length];
+          const newStamp = {
+            ...nextStamp,
+            OFFSET_X_PERCENT: 12 + Math.random() * 76,
+            OFFSET_Y_PERCENT: 12 + Math.random() * 76,
+            SIZE_SCALE: 0.65 + Math.random() * 0.45,
+            ROTATION_DEGREES: Math.floor(-25 + Math.random() * 50),
+            SHAPE_INDEX: Math.floor(Math.random() * 10)
+          };
+          placedStamps.push(newStamp);
+          addStampOverlayToSheet(newStamp, true);
+        }
+        refreshModalRewards();
+        await persistChangesToDisk(false);
+        paintBg(false);
+      }
+    };
+    const lineDur = () => (Math.max(40, SETTINGS.PRINTER_LINE_DELAY_MINIMUM_MILLISECONDS) + rnd() * 120) / Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER);
+    if (this.PAYLOAD_DATA.IS_PRINTING) {
+      const introLines = [
+        { el: hTitle, text: `CONTRACT // ${this.PAYLOAD_DATA.CHECKLIST_HEADING.toUpperCase()}`, sound: true },
+        ...fDivs.map((el, idx) => ({ el, text: fTexts[idx], sound: true })),
+        { el: mainRow, text: `[${isMainChecked ? "x" : " "}] ${this.PAYLOAD_DATA.TASK_TEXT}`, sound: true },
+        ...childRows.map(({ el, child }) => ({
+          el,
+          text: child.IS_CHECKBOX ? `[${child.IS_CHECKED ? "x" : " "}] ${child.SUBTASK_TEXT}` : child.SUBTASK_TEXT,
+          sound: true
+        }))
+      ];
+      if (descDiv) introLines.push({ el: descDiv, text: `INFO: ${this.PAYLOAD_DATA.DESCRIPTION_TEXT}`, sound: true });
+      if (commDiv) introLines.push({ el: commDiv, text: `NOTE: ${this.PAYLOAD_DATA.COMMENTARY_TEXT}`, sound: true });
+      for (const it2 of introLines) {
+        if (this.IS_CLOSED || SETTINGS.ENABLE_AUDIO && (!this.AUDIO_CONTEXT || this.AUDIO_CONTEXT.state === "closed")) return;
+        const d2 = lineDur();
+        await this.typewriteText(it2.el, it2.text, d2, (PRINTED_CHAR) => {
+          paintBg(false);
+          if (it2.sound) {
+            playPulse(PRINTED_CHAR);
+          }
+        });
+        await new Promise((r2) => this.scheduleTimeout(r2, Math.max(20, Math.floor(d2 * 0.2))));
+      }
+      this.PAYLOAD_DATA.IS_PRINTING = false;
+      refreshModalRewards();
+      promptBox.textContent = INTERACTIVE_PROMPT_TEXT;
+      paintBg(false);
+    } else {
+      appendWikilinkText(this.app, hTitle, `CONTRACT // ${this.PAYLOAD_DATA.CHECKLIST_HEADING.toUpperCase()}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+      fDivs.forEach((el, idx) => appendWikilinkText(this.app, el, fTexts[idx], this.PAYLOAD_DATA.SOURCE_FILE?.path));
+      appendWikilinkText(this.app, mainRow, `[${isMainChecked ? "x" : " "}] ${this.PAYLOAD_DATA.TASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+      childRows.forEach(({ el, child }) => {
+        appendWikilinkText(this.app, el, child.IS_CHECKBOX ? `[${child.IS_CHECKED ? "x" : " "}] ${child.SUBTASK_TEXT}` : child.SUBTASK_TEXT, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+      });
+      if (descDiv) appendWikilinkText(this.app, descDiv, `INFO: ${this.PAYLOAD_DATA.DESCRIPTION_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+      if (commDiv) appendWikilinkText(this.app, commDiv, `NOTE: ${this.PAYLOAD_DATA.COMMENTARY_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+    }
+    mainRow.onclick = async () => {
+      if (this.PAYLOAD_DATA.IS_PRINTING) return;
+      isMainChecked = !isMainChecked;
+      mainRow.classList.toggle("is-checked", isMainChecked);
+      appendWikilinkText(this.app, mainRow, `[${isMainChecked ? "x" : " "}] ${this.PAYLOAD_DATA.TASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+      playThudNote(isMainChecked);
+      hitShake();
+      if (isMainChecked && SETTINGS.ENABLE_STAMPS && loadedStampImgs.length > 0 && placedStamps.length < this.PAYLOAD_DATA.STAMP_COUNT) {
+        const st2 = loadedStampImgs[placedStamps.length % loadedStampImgs.length];
+        const newStamp = {
+          ...st2,
+          OFFSET_X_PERCENT: 12 + Math.random() * 76,
+          OFFSET_Y_PERCENT: 12 + Math.random() * 76,
+          SIZE_SCALE: 0.65 + Math.random() * 0.45,
+          ROTATION_DEGREES: Math.floor(-25 + Math.random() * 50),
+          SHAPE_INDEX: Math.floor(Math.random() * 10)
+        };
+        placedStamps.push(newStamp);
+        addStampOverlayToSheet(newStamp, true);
+      } else if (!isMainChecked && placedStamps.length > 0) {
+        placedStamps.pop();
+        const lastOv = overlayElements.pop();
+        if (lastOv) lastOv.remove();
+      }
+      refreshModalRewards();
+      await persistChangesToDisk(false);
       paintBg(false);
     };
     cbEls.forEach((el, idx) => {
-      el.onclick = () => stampSub(idx);
-    });
-    const strike = () => {
-      smash++;
-      hitShake();
-      if (this.AUDIO_CONTEXT?.state !== "closed") {
-        const o2 = this.AUDIO_CONTEXT.createOscillator(), g2 = this.AUDIO_CONTEXT.createGain();
-        o2.type = "square";
-        o2.frequency.setValueAtTime(220 + smash * 75, this.AUDIO_CONTEXT.currentTime);
-        g2.gain.setValueAtTime(0.24, this.AUDIO_CONTEXT.currentTime);
-        g2.gain.exponentialRampToValueAtTime(1e-3, this.AUDIO_CONTEXT.currentTime + 0.06);
-        o2.connect(g2);
-        g2.connect(this.MASTER_GAIN_NODE);
-        o2.start();
-        o2.stop(this.AUDIO_CONTEXT.currentTime + 0.07);
-      }
-      if (smash < SETTINGS.SMASH_TARGET_COUNT) promptBox.textContent = `STRIKE [SPACE] OR CLICK PAPER (${smash} / ${SETTINGS.SMASH_TARGET_COUNT})`;
-      else runSemaphore();
-    };
-    sheet.onmousedown = (ev) => {
-      if (ev.target !== closeBtn) {
-        if (stage === "SMASH") strike();
-        else if (stage === "HOLD" && primed) holding = true;
-      }
-    };
-    this.MOUSE_UP_HANDLER = () => {
-      holding = false;
-      this.stopChargeOsc();
-    };
-    window.addEventListener("mouseup", this.MOUSE_UP_HANDLER);
-    this.ACTIVE_INTERVALS.push(setInterval(() => {
-      if (stage !== "HOLD" || this.PAYLOAD_DATA.IS_QUICK_MODE) return;
-      if (holding) {
-        holdMs = Math.min(holdDur, holdMs + 30);
-        const r2 = holdMs / holdDur;
-        pEls.forEach((p2) => {
-          p2.style.opacity = String(0.28 + r2 * 0.68);
-          p2.style.transform = `scale(${0.04 + r2 * 0.96})`;
-        });
-        if (modalMix.USE_SHAKE !== "CALM") {
-          const jAmp = modalMix.USE_SHAKE === "HYPER" ? 10 : 3;
-          sheet.style.transform = `translate(${(rnd() - 0.5) * r2 * jAmp}px,${(rnd() - 0.5) * r2 * jAmp}px)`;
+      el.onclick = async () => {
+        if (this.PAYLOAD_DATA.IS_PRINTING) return;
+        cbStates[idx] = !cbStates[idx];
+        el.classList.toggle("is-checked", cbStates[idx]);
+        appendWikilinkText(this.app, el, `[${cbStates[idx] ? "x" : " "}] ${cbChildren[idx].SUBTASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+        playThudNote(cbStates[idx]);
+        hitShake();
+        if (cbStates[idx] && SETTINGS.ENABLE_STAMPS && loadedStampImgs.length > 0 && placedStamps.length < this.PAYLOAD_DATA.STAMP_COUNT) {
+          const st2 = loadedStampImgs[placedStamps.length % loadedStampImgs.length];
+          const newStamp = {
+            ...st2,
+            OFFSET_X_PERCENT: 12 + Math.random() * 76,
+            OFFSET_Y_PERCENT: 12 + Math.random() * 76,
+            SIZE_SCALE: 0.65 + Math.random() * 0.45,
+            ROTATION_DEGREES: Math.floor(-25 + Math.random() * 50),
+            SHAPE_INDEX: Math.floor(Math.random() * 10)
+          };
+          placedStamps.push(newStamp);
+          addStampOverlayToSheet(newStamp, true);
+        } else if (!cbStates[idx] && placedStamps.length > 0) {
+          placedStamps.pop();
+          const lastOv = overlayElements.pop();
+          if (lastOv) lastOv.remove();
         }
-        if (this.CHARGE_OSCILLATOR && this.AUDIO_CONTEXT?.state !== "closed") this.CHARGE_OSCILLATOR.frequency.setValueAtTime(95 + r2 * 340, this.AUDIO_CONTEXT.currentTime);
-        if (holdMs >= holdDur) {
+        refreshModalRewards();
+        await persistChangesToDisk(false);
+        paintBg(false);
+      };
+    });
+    let mouseHoldStartTime = 0, mouseHoldPos = null;
+    sheet.onmousedown = (ev) => {
+      if (!SETTINGS.ENABLE_HOLD_TO_STAMP) return;
+      if (this.PAYLOAD_DATA.IS_PRINTING || ev.button !== 0) return;
+      if (ev.target === closeBtn || ev.target === actionBtn || ev.target.closest(".stamp-side-checklist-item") || ev.target.closest(".stamp-internal-link")) return;
+      mouseHoldStartTime = performance.now();
+      const rect = sheet.getBoundingClientRect();
+      mouseHoldPos = {
+        xPercent: (ev.clientX - rect.left) / rect.width * 100,
+        yPercent: (ev.clientY - rect.top) / rect.height * 100
+      };
+      pressureRing.style.left = `${ev.clientX - 40}px`;
+      pressureRing.style.top = `${ev.clientY - 40}px`;
+      pressureRing.style.opacity = "0.45";
+      pressureRing.style.transform = "scale(0.1)";
+      if (!this.PAYLOAD_DATA.IS_QUICK_MODE && this.SEEDED_CHARGE_LOOP_BUFFER && this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+        if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
+        stopMouseChargeSound();
+        const CURRENT_TIME = this.AUDIO_CONTEXT.currentTime;
+        const BUFFER_SOURCE = this.AUDIO_CONTEXT.createBufferSource();
+        BUFFER_SOURCE.buffer = this.SEEDED_CHARGE_LOOP_BUFFER;
+        BUFFER_SOURCE.loop = true;
+        BUFFER_SOURCE.playbackRate.setValueAtTime(0.78, CURRENT_TIME);
+        const SWEEP_FILTER = this.AUDIO_CONTEXT.createBiquadFilter();
+        SWEEP_FILTER.type = "lowpass";
+        SWEEP_FILTER.frequency.setValueAtTime(280, CURRENT_TIME);
+        SWEEP_FILTER.Q.setValueAtTime(1.8, CURRENT_TIME);
+        const CHARGE_GAIN = this.AUDIO_CONTEXT.createGain();
+        CHARGE_GAIN.gain.setValueAtTime(1e-4, CURRENT_TIME);
+        CHARGE_GAIN.gain.linearRampToValueAtTime(0.42, CURRENT_TIME + 0.045);
+        BUFFER_SOURCE.connect(SWEEP_FILTER);
+        SWEEP_FILTER.connect(CHARGE_GAIN);
+        CHARGE_GAIN.connect(this.SFX_GAIN_NODE);
+        BUFFER_SOURCE.start(CURRENT_TIME);
+        this.MOUSE_CHARGE_SOURCE = BUFFER_SOURCE;
+        this.MOUSE_CHARGE_FILTER_NODE = SWEEP_FILTER;
+        this.MOUSE_CHARGE_GAIN_NODE = CHARGE_GAIN;
+      }
+      if (this.MOUSE_HOLD_TIMER) {
+        clearInterval(this.MOUSE_HOLD_TIMER);
+      }
+      let LAST_MOUSE_RATCHET_STEP = -1;
+      this.MOUSE_HOLD_TIMER = setInterval(() => {
+        const elapsed = performance.now() - mouseHoldStartTime;
+        const holdTarget = Math.max(250, SETTINGS.HOLD_DURATION_MILLISECONDS * 0.45);
+        const r2 = Math.min(1.8, elapsed / holdTarget);
+        pressureRing.style.transform = `scale(${0.1 + r2 * 1.1})`;
+        const RATCHET_STEP = Math.floor(Math.min(1, r2 / 1.8) * 5);
+        if (RATCHET_STEP > LAST_MOUSE_RATCHET_STEP) {
+          LAST_MOUSE_RATCHET_STEP = RATCHET_STEP;
+          playMechanicalRatchetTick(Math.min(1, r2 / 1.8));
+        }
+        if (this.MOUSE_CHARGE_SOURCE && this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+          const NORMALIZED_HOLD = Math.min(1, elapsed / 1e3);
+          const NOW = this.AUDIO_CONTEXT.currentTime;
+          this.MOUSE_CHARGE_SOURCE.playbackRate.setValueAtTime(0.78 + NORMALIZED_HOLD * 0.96, NOW);
+          if (this.MOUSE_CHARGE_FILTER_NODE) {
+            this.MOUSE_CHARGE_FILTER_NODE.frequency.setValueAtTime(280 + NORMALIZED_HOLD * 3900, NOW);
+          }
+        }
+      }, 25);
+    };
+    this.GLOBAL_MOUSE_UP = async (ev) => {
+      if (this.MOUSE_HOLD_TIMER) {
+        clearInterval(this.MOUSE_HOLD_TIMER);
+        this.MOUSE_HOLD_TIMER = null;
+      }
+      stopMouseChargeSound();
+      pressureRing.style.opacity = "0";
+      pressureRing.style.transform = "scale(0.02)";
+      if (mouseHoldPos) {
+        const holdDur = performance.now() - mouseHoldStartTime;
+        if (holdDur >= 220) {
+          const sizeMul = Math.max(0.45, Math.min(1.4, holdDur / 600));
+          if (SETTINGS.ENABLE_STAMPS && loadedStampImgs.length > 0 && placedStamps.length < this.PAYLOAD_DATA.STAMP_COUNT) {
+            const st2 = loadedStampImgs[placedStamps.length % loadedStampImgs.length];
+            const newStamp = {
+              ...st2,
+              OFFSET_X_PERCENT: Math.max(4, Math.min(96, mouseHoldPos.xPercent)),
+              OFFSET_Y_PERCENT: Math.max(4, Math.min(96, mouseHoldPos.yPercent)),
+              SIZE_SCALE: (st2.SIZE_SCALE || 0.8) * sizeMul,
+              ROTATION_DEGREES: Math.floor(-25 + Math.random() * 50),
+              SHAPE_INDEX: Math.floor(Math.random() * 10)
+            };
+            placedStamps.push(newStamp);
+            addStampOverlayToSheet(newStamp, true);
+          }
+          if (!isMainChecked) {
+            isMainChecked = true;
+            mainRow.classList.add("is-checked");
+            appendWikilinkText(this.app, mainRow, `[x] ${this.PAYLOAD_DATA.TASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+          } else {
+            const nxt = cbStates.findIndex((s2) => !s2);
+            if (nxt >= 0) {
+              cbStates[nxt] = true;
+              cbEls[nxt].classList.add("is-checked");
+              appendWikilinkText(this.app, cbEls[nxt], `[x] ${cbChildren[nxt].SUBTASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+            }
+          }
+          playSeededStampImpact(sizeMul);
+          hitShake();
+          refreshModalRewards();
+          await persistChangesToDisk(false);
+          paintBg(false);
+        }
+        mouseHoldPos = null;
+      }
+    };
+    window.addEventListener("mouseup", this.GLOBAL_MOUSE_UP);
+    let isClosingCeremony = false;
+    let IS_SEAL_FINISHED = false;
+    const executeFullCloseCeremony = async () => {
+      if (isClosingCeremony) return;
+      isClosingCeremony = true;
+      const speed = Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER);
+      const playSeededCountdownStep = (STEP_NUMBER) => {
+        if (!SETTINGS.ENABLE_AUDIO || this.PAYLOAD_DATA.IS_QUICK_MODE) return;
+        if (!this.AUDIO_CONTEXT || this.AUDIO_CONTEXT.state === "closed" || !this.PAYLOAD_DATA.AUDIO_SAMPLES) return;
+        if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
+        const SAMPLES = this.PAYLOAD_DATA.AUDIO_SAMPLES;
+        const RATIOS = Array.isArray(this.PAYLOAD_DATA.AUDIO_SCALE_RATIOS) && this.PAYLOAD_DATA.AUDIO_SCALE_RATIOS.length > 0 ? this.PAYLOAD_DATA.AUDIO_SCALE_RATIOS : [1, 1.25, 1.5, 2];
+        const STEP_RATIO_INDICES = [0, Math.min(RATIOS.length - 1, 2), Math.min(RATIOS.length - 1, 4), RATIOS.length - 1];
+        const SELECTED_RATE = RATIOS[STEP_RATIO_INDICES[STEP_NUMBER % STEP_RATIO_INDICES.length]] || 1;
+        let DURATION_SECONDS = 0.25;
+        if (STEP_NUMBER === 3) {
+          DURATION_SECONDS = 0.36;
+        }
+        const SLICE_LENGTH = Math.min(SAMPLES.length, Math.floor(44100 * DURATION_SECONDS));
+        const ANCHOR_RATIOS = [0.1, 0.28, 0.48, 0.66];
+        const START_OFFSET = Math.min(Math.max(0, SAMPLES.length - SLICE_LENGTH), Math.floor(SAMPLES.length * ANCHOR_RATIOS[STEP_NUMBER % 4]));
+        const BUFFER = this.AUDIO_CONTEXT.createBuffer(1, SLICE_LENGTH, 44100);
+        const CHANNEL_DATA = BUFFER.getChannelData(0);
+        const FADE_IN_SAMPLES = Math.floor(44100 * 0.012);
+        const FADE_OUT_SAMPLES = Math.floor(SLICE_LENGTH * 0.45);
+        for (let SAMPLE_INDEX = 0; SAMPLE_INDEX < SLICE_LENGTH; SAMPLE_INDEX++) {
+          let ENVELOPE = 1;
+          if (SAMPLE_INDEX < FADE_IN_SAMPLES) {
+            ENVELOPE = 0.5 - 0.5 * Math.cos(Math.PI * (SAMPLE_INDEX / FADE_IN_SAMPLES));
+          } else if (SAMPLE_INDEX >= SLICE_LENGTH - FADE_OUT_SAMPLES) {
+            const REMAINING_RATIO = (SLICE_LENGTH - 1 - SAMPLE_INDEX) / FADE_OUT_SAMPLES;
+            ENVELOPE = 0.5 - 0.5 * Math.cos(Math.PI * REMAINING_RATIO);
+          }
+          CHANNEL_DATA[SAMPLE_INDEX] = SAMPLES[START_OFFSET + SAMPLE_INDEX] * ENVELOPE * 0.85;
+        }
+        const BUFFER_SOURCE = this.AUDIO_CONTEXT.createBufferSource();
+        BUFFER_SOURCE.buffer = BUFFER;
+        BUFFER_SOURCE.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.4, SELECTED_RATE)), this.AUDIO_CONTEXT.currentTime);
+        BUFFER_SOURCE.connect(this.SFX_GAIN_NODE);
+        BUFFER_SOURCE.start();
+      };
+      const finishAndSlam = async () => {
+        if (this.IS_CLOSED) return;
+        isMainChecked = true;
+        mainRow.classList.add("is-checked");
+        appendWikilinkText(this.app, mainRow, `[x] ${this.PAYLOAD_DATA.TASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+        for (let i2 = 0; i2 < cbStates.length; i2++) {
+          cbStates[i2] = true;
+          cbEls[i2].classList.add("is-checked");
+          appendWikilinkText(this.app, cbEls[i2], `[x] ${cbChildren[i2].SUBTASK_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+        }
+        if (SETTINGS.ENABLE_STAMPS && loadedStampImgs.length > 0) {
+          while (placedStamps.length < this.PAYLOAD_DATA.STAMP_COUNT) {
+            const base = loadedStampImgs[placedStamps.length % loadedStampImgs.length];
+            const newStamp = {
+              ...base,
+              OFFSET_X_PERCENT: 10 + Math.random() * 80,
+              OFFSET_Y_PERCENT: 10 + Math.random() * 80,
+              SIZE_SCALE: 0.6 + Math.random() * 0.5,
+              ROTATION_DEGREES: Math.floor(-28 + Math.random() * 56),
+              SHAPE_INDEX: Math.floor(Math.random() * 10)
+            };
+            placedStamps.push(newStamp);
+            addStampOverlayToSheet(newStamp, true);
+          }
+        }
+        hitShake(true);
+        playSeededStampImpact(1.25);
+        if (!this.PAYLOAD_DATA.IS_QUICK_MODE && this.SEEDED_FULL_AUDIO_BUFFER && this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+          try {
+            if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
+            const NOW = this.AUDIO_CONTEXT.currentTime;
+            const FULL_TRACK_SOURCE = this.AUDIO_CONTEXT.createBufferSource();
+            FULL_TRACK_SOURCE.buffer = this.SEEDED_FULL_AUDIO_BUFFER;
+            const TRACK_ENV_GAIN = this.AUDIO_CONTEXT.createGain();
+            const STAMP_TIER_COUNT = this.PAYLOAD_DATA.STAMP_COUNT || 1;
+            if (STAMP_TIER_COUNT <= 3) {
+              TRACK_ENV_GAIN.gain.setValueAtTime(0.65, NOW);
+              TRACK_ENV_GAIN.gain.setValueAtTime(0.65, NOW + 4.5);
+              TRACK_ENV_GAIN.gain.linearRampToValueAtTime(1e-4, NOW + 5.6);
+              FULL_TRACK_SOURCE.connect(TRACK_ENV_GAIN);
+              TRACK_ENV_GAIN.connect(this.MUSIC_GAIN_NODE);
+              FULL_TRACK_SOURCE.start(NOW);
+              FULL_TRACK_SOURCE.stop(NOW + 5.7);
+            } else {
+              TRACK_ENV_GAIN.gain.setValueAtTime(0.88, NOW);
+              FULL_TRACK_SOURCE.connect(TRACK_ENV_GAIN);
+              TRACK_ENV_GAIN.connect(this.MUSIC_GAIN_NODE);
+              FULL_TRACK_SOURCE.start(NOW);
+            }
+          } catch (e2) {
+          }
+        }
+        rewardArea.empty();
+        if (SETTINGS.GENERATE_REWARDS) {
+          const showAnim = SETTINGS.ENABLE_PRINT_ANIMATION;
+          if (this.PAYLOAD_DATA.MAIN_REWARD_TEXT) {
+            const mr2 = document.createElement("div");
+            mr2.className = "stamp-side-checklist-item";
+            rewardArea.appendChild(mr2);
+            if (showAnim) await this.typewriteText(mr2, `REWARD (${this.PAYLOAD_DATA.TASK_TEXT}): ${this.PAYLOAD_DATA.MAIN_REWARD_TEXT}`, 160, () => paintBg(false));
+            else appendWikilinkText(this.app, mr2, `REWARD (${this.PAYLOAD_DATA.TASK_TEXT}): ${this.PAYLOAD_DATA.MAIN_REWARD_TEXT}`, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+          }
+          for (let i2 = 0; i2 < cbChildren.length; i2++) {
+            if (this.PAYLOAD_DATA.SUBTASK_REWARDS?.[i2]) {
+              const sr2 = document.createElement("div");
+              sr2.className = "stamp-side-checklist-item";
+              rewardArea.appendChild(sr2);
+              const txt = `REWARD (${cbChildren[i2].SUBTASK_TEXT}): ${this.PAYLOAD_DATA.SUBTASK_REWARDS[i2]}`;
+              if (showAnim) await this.typewriteText(sr2, txt, 120, () => paintBg(false));
+              else appendWikilinkText(this.app, sr2, txt, this.PAYLOAD_DATA.SOURCE_FILE?.path);
+            }
+          }
+        }
+        promptBox.textContent = "SAVING SEALED CONTRACT...";
+        actionBtn.style.background = "";
+        actionBtn.style.color = "";
+        actionBtn.textContent = "[ SAVING SEALED CONTRACT... ]";
+        await persistChangesToDisk(true);
+        IS_SEAL_FINISHED = true;
+        promptBox.textContent = "CONTRACT SEALED \u2014 CHANGES SAVED!!";
+        actionBtn.style.background = "";
+        actionBtn.style.color = "";
+        actionBtn.textContent = "[ SEALED & SAVED \u2014 PRESS [SPACE] OR CLICK [X] TO CLOSE ]";
+        actionBtn.onclick = () => this.close();
+        new Notice("Contract Sealed & Stamped! All checklists synchronised and saved.");
+        this.IS_COMPLETED = true;
+        paintBg(false);
+      };
+      if (SETTINGS.ENABLE_COUNTDOWN) {
+        promptBox.textContent = "3... STEADY ON THE TRIGGER...";
+        playSeededCountdownStep(0);
+        const stepMs = Math.max(220, Math.floor(520 / speed));
+        this.scheduleTimeout(() => {
+          if (this.IS_CLOSED) return;
+          promptBox.textContent = "2... INK PRESSURE RISING...";
+          playSeededCountdownStep(1);
+          this.scheduleTimeout(() => {
+            if (this.IS_CLOSED) return;
+            promptBox.textContent = "1... ABOUT TO SLAM...";
+            playSeededCountdownStep(2);
+            this.scheduleTimeout(() => {
+              if (this.IS_CLOSED) return;
+              playSeededCountdownStep(3);
+              promptBox.textContent = "GO!! SEALING CONTRACT!!";
+              finishAndSlam();
+            }, stepMs);
+          }, stepMs);
+        }, stepMs);
+      } else {
+        finishAndSlam();
+      }
+    };
+    let isHoldingSeal = false, holdStartTime = 0;
+    const holdDuration = Math.max(300, SETTINGS.HOLD_DURATION_MILLISECONDS / Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER));
+    const startSealHold = () => {
+      if (isClosingCeremony || isHoldingSeal || this.PAYLOAD_DATA.IS_PRINTING) return;
+      isHoldingSeal = true;
+      holdStartTime = performance.now();
+      if (!this.PAYLOAD_DATA.IS_QUICK_MODE && !this.CHARGE_OSCILLATOR && this.SEEDED_CHARGE_LOOP_BUFFER && this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+        if (this.AUDIO_CONTEXT.state === "suspended") this.AUDIO_CONTEXT.resume();
+        const CURRENT_TIME = this.AUDIO_CONTEXT.currentTime;
+        const BUFFER_SOURCE = this.AUDIO_CONTEXT.createBufferSource();
+        BUFFER_SOURCE.buffer = this.SEEDED_CHARGE_LOOP_BUFFER;
+        BUFFER_SOURCE.loop = true;
+        BUFFER_SOURCE.playbackRate.setValueAtTime(0.84, CURRENT_TIME);
+        const SWEEP_FILTER = this.AUDIO_CONTEXT.createBiquadFilter();
+        SWEEP_FILTER.type = "lowpass";
+        SWEEP_FILTER.frequency.setValueAtTime(320, CURRENT_TIME);
+        SWEEP_FILTER.Q.setValueAtTime(1.6, CURRENT_TIME);
+        const CHARGE_GAIN = this.AUDIO_CONTEXT.createGain();
+        CHARGE_GAIN.gain.setValueAtTime(1e-4, CURRENT_TIME);
+        CHARGE_GAIN.gain.linearRampToValueAtTime(0.46, CURRENT_TIME + 0.045);
+        BUFFER_SOURCE.connect(SWEEP_FILTER);
+        SWEEP_FILTER.connect(CHARGE_GAIN);
+        CHARGE_GAIN.connect(this.SFX_GAIN_NODE);
+        BUFFER_SOURCE.start(CURRENT_TIME);
+        this.CHARGE_OSCILLATOR = BUFFER_SOURCE;
+        this.CHARGE_FILTER_NODE = SWEEP_FILTER;
+        this.CHARGE_GAIN_NODE = CHARGE_GAIN;
+      }
+      if (this.SEAL_HOLD_INTERVAL) {
+        clearInterval(this.SEAL_HOLD_INTERVAL);
+      }
+      let LAST_SEAL_RATCHET_STEP = -1;
+      this.SEAL_HOLD_INTERVAL = setInterval(() => {
+        const elapsed = performance.now() - holdStartTime;
+        const progress = Math.min(1, elapsed / holdDuration);
+        const pct = Math.round(progress * 100);
+        const SEAL_RATCHET_STEP = Math.floor(progress * 11);
+        if (SEAL_RATCHET_STEP > LAST_SEAL_RATCHET_STEP) {
+          LAST_SEAL_RATCHET_STEP = SEAL_RATCHET_STEP;
+          playMechanicalRatchetTick(progress);
+        }
+        actionBtn.style.background = `linear-gradient(to right, var(--stamp-accent-background) ${pct}%, var(--stamp-border-color) ${pct}%)`;
+        if (progress > 0.5) {
+          actionBtn.style.color = "var(--stamp-accent-ink)";
+        } else {
+          actionBtn.style.color = "var(--stamp-button-text)";
+        }
+        actionBtn.textContent = `[ CHARGING SEAL: ${pct}% \u2014 HOLD TO SEAL ]`;
+        promptBox.textContent = `[ INK PRESSURE: ${pct}% ]`;
+        if (this.CHARGE_OSCILLATOR && this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+          const NOW = this.AUDIO_CONTEXT.currentTime;
+          this.CHARGE_OSCILLATOR.playbackRate.setValueAtTime(0.84 + progress * 0.96, NOW);
+          if (this.CHARGE_FILTER_NODE) {
+            this.CHARGE_FILTER_NODE.frequency.setValueAtTime(320 + progress * 4800, NOW);
+          }
+        }
+        if (SETTINGS.ENABLE_JITTER_EFFECT) {
+          sheet.style.transform = `translate(${(Math.random() - 0.5) * progress * 12}px, ${(Math.random() - 0.5) * progress * 12}px)`;
+        }
+        if (progress >= 1) {
+          clearInterval(this.SEAL_HOLD_INTERVAL);
+          this.SEAL_HOLD_INTERVAL = null;
+          isHoldingSeal = false;
           this.stopChargeOsc();
           sheet.style.transform = "";
-          triggerImpact();
+          executeFullCloseCeremony();
         }
-      } else if (holdMs > 0) {
-        holdMs = Math.max(0, holdMs - 50);
-        const r2 = holdMs / holdDur;
-        pEls.forEach((p2) => {
-          p2.style.opacity = String(r2 * 0.6);
-          p2.style.transform = `scale(${0.04 + r2 * 0.96})`;
-        });
-        sheet.style.transform = "";
+      }, 25);
+    };
+    const stopSealHold = async () => {
+      if (!isHoldingSeal) return;
+      const elapsed = performance.now() - holdStartTime;
+      isHoldingSeal = false;
+      if (this.SEAL_HOLD_INTERVAL) {
+        clearInterval(this.SEAL_HOLD_INTERVAL);
+        this.SEAL_HOLD_INTERVAL = null;
       }
-    }, 30));
+      this.stopChargeOsc();
+      sheet.style.transform = "";
+      actionBtn.style.background = "";
+      actionBtn.style.color = "";
+      actionBtn.textContent = "[ HOLD SPACE / ENTER TO FULL CLOSE & BATCH STAMP ]";
+      promptBox.textContent = INTERACTIVE_PROMPT_TEXT;
+      if (elapsed < 240 && !isClosingCeremony) {
+        await tickNextCheckboxAndAddStamp();
+      }
+    };
+    actionBtn.onmousedown = (ev) => {
+      ev.preventDefault();
+      startSealHold();
+    };
+    this.ACTION_BTN_MOUSEUP = () => {
+      stopSealHold();
+    };
+    window.addEventListener("mouseup", this.ACTION_BTN_MOUSEUP);
+    closeBtn.onclick = () => this.close();
     this.KEY_DOWN_HANDLER = (ev) => {
       if (!this.IS_WINDOW_FOCUSED || ev.key !== " " && ev.key !== "Enter") return;
       ev.preventDefault();
-      if (stage === "SMASH" && !ev.repeat) strike();
-      else if (stage === "HOLD" && primed && !this.PAYLOAD_DATA.IS_QUICK_MODE) {
-        holding = true;
-        if (this.AUDIO_CONTEXT?.state !== "closed" && !this.CHARGE_OSCILLATOR) {
-          this.CHARGE_OSCILLATOR = this.AUDIO_CONTEXT.createOscillator();
-          const g2 = this.AUDIO_CONTEXT.createGain();
-          this.CHARGE_OSCILLATOR.type = modalMix.AUDIO_STYLE === "HYPER" ? "sawtooth" : modalMix.AUDIO_STYLE === "MIXED" ? "triangle" : "sine";
-          this.CHARGE_OSCILLATOR.frequency.setValueAtTime(95, this.AUDIO_CONTEXT.currentTime);
-          g2.gain.setValueAtTime(modalMix.AUDIO_STYLE === "HYPER" ? 0.08 : modalMix.AUDIO_STYLE === "MIXED" ? 0.05 : 0.04, this.AUDIO_CONTEXT.currentTime);
-          this.CHARGE_OSCILLATOR.connect(g2);
-          g2.connect(this.MASTER_GAIN_NODE);
-          this.CHARGE_OSCILLATOR.start();
+      if (ev.repeat) return;
+      if (isClosingCeremony) {
+        if (IS_SEAL_FINISHED) {
+          this.close();
         }
-      } else if (stage === "SUB" && !ev.repeat) stampSub(subCursor);
-      else if (stage === "DONE" && !ev.repeat) finishContract(true);
+        return;
+      }
+      startSealHold();
     };
     this.KEY_UP_HANDLER = (ev) => {
-      if (ev.key === " " || ev.key === "Enter") {
-        holding = false;
-        this.stopChargeOsc();
-      }
+      if (ev.key !== " " && ev.key !== "Enter") return;
+      stopSealHold();
     };
     window.addEventListener("keydown", this.KEY_DOWN_HANDLER);
     window.addEventListener("keyup", this.KEY_UP_HANDLER);
-    const intro = [
-      { el: hTitle, text: `CONTRACT CLOSURE // ${this.PAYLOAD_DATA.CHECKLIST_HEADING.toUpperCase()}`, sound: true },
-      ...fDivs.map((el, i2) => ({ el, text: fTexts[i2], sound: true })),
-      { el: clTitle, text: "TASKS & SUBTASKS", sound: false },
-      { el: mainRow, text: `[ ] ${this.PAYLOAD_DATA.TASK_TEXT}`, sound: true },
-      ...childRows.map(({ el, child }) => ({ el, text: child.IS_CHECKBOX ? `${child.IS_CHECKED ? "[x]" : "[ ]"} ${child.SUBTASK_TEXT}` : child.SUBTASK_TEXT, sound: true }))
-    ];
-    if (descDiv) intro.push({ el: descDiv, text: `INFO: ${this.PAYLOAD_DATA.DESCRIPTION_TEXT}`, sound: true });
-    if (commDiv) intro.push({ el: commDiv, text: `NOTE: ${this.PAYLOAD_DATA.COMMENTARY_TEXT}`, sound: true });
-    for (const it2 of intro) {
-      if (this.AUDIO_CONTEXT?.state === "closed") return;
-      if (it2.sound) playPulse(it2.text);
-      const d2 = this.PAYLOAD_DATA.IS_QUICK_MODE ? Math.max(18, Math.floor(40 / Math.max(0.1, SETTINGS.ANIMATION_SPEED_MULTIPLIER))) : lineDur();
-      await this.typewriteText(it2.el, it2.text, d2, () => paintBg(false));
-      await new Promise((r2) => this.scheduleTimeout(r2, this.PAYLOAD_DATA.IS_QUICK_MODE ? 10 : Math.max(20, Math.floor(d2 * 0.2))));
-    }
-    if (this.PAYLOAD_DATA.IS_QUICK_MODE) {
-      stage = "HOLD";
-      promptBox.textContent = "QUICK SEALING CONTRACT...";
-      this.scheduleTimeout(triggerImpact, 120);
-    } else {
-      stage = "SMASH";
-      promptBox.textContent = `STRIKE [SPACE] / [ENTER] OR CLICK PAPER (0 / ${SETTINGS.SMASH_TARGET_COUNT})`;
-      paintBg(false);
-    }
   }
   onClose() {
+    this.IS_CLOSED = true;
     this.ACTIVE_TIMERS.forEach(clearTimeout);
     this.ACTIVE_INTERVALS.forEach(clearInterval);
+    if (this.MOUSE_HOLD_TIMER) {
+      clearInterval(this.MOUSE_HOLD_TIMER);
+      this.MOUSE_HOLD_TIMER = null;
+    }
+    if (this.SEAL_HOLD_INTERVAL) {
+      clearInterval(this.SEAL_HOLD_INTERVAL);
+      this.SEAL_HOLD_INTERVAL = null;
+    }
+    if (this.STOP_MOUSE_CHARGE_FN) this.STOP_MOUSE_CHARGE_FN();
     if (this.WINDOW_POINTER_HANDLER) window.removeEventListener("mousedown", this.WINDOW_POINTER_HANDLER, true);
-    if (this.MOUSE_UP_HANDLER) window.removeEventListener("mouseup", this.MOUSE_UP_HANDLER);
+    if (this.GLOBAL_MOUSE_UP) window.removeEventListener("mouseup", this.GLOBAL_MOUSE_UP);
+    if (this.ACTION_BTN_MOUSEUP) window.removeEventListener("mouseup", this.ACTION_BTN_MOUSEUP);
     if (this.KEY_DOWN_HANDLER) window.removeEventListener("keydown", this.KEY_DOWN_HANDLER);
     if (this.KEY_UP_HANDLER) window.removeEventListener("keyup", this.KEY_UP_HANDLER);
+    if (this.PRESSURE_RING_EL) this.PRESSURE_RING_EL.remove();
     this.stopChargeOsc();
     this.WORD_STAMP_URLS.forEach((u2) => URL.revokeObjectURL(u2));
-    if (this.AUDIO_CONTEXT?.state !== "closed") this.AUDIO_CONTEXT.close();
+    if (this.AUDIO_CONTEXT && this.AUDIO_CONTEXT.state !== "closed") {
+      const CLOSING_CONTEXT = this.AUDIO_CONTEXT;
+      const NOW = CLOSING_CONTEXT.currentTime;
+      if (this.MASTER_GAIN_NODE) {
+        try {
+          this.MASTER_GAIN_NODE.gain.cancelScheduledValues(NOW);
+          this.MASTER_GAIN_NODE.gain.setValueAtTime(Math.max(1e-4, this.MASTER_GAIN_NODE.gain.value), NOW);
+          this.MASTER_GAIN_NODE.gain.exponentialRampToValueAtTime(1e-4, NOW + 0.22);
+        } catch (ERROR) {
+        }
+      }
+      setTimeout(() => {
+        try {
+          if (CLOSING_CONTEXT.state !== "closed") CLOSING_CONTEXT.close();
+        } catch (ERROR) {
+        }
+      }, 250);
+    }
     this.contentEl.empty();
     this.ON_COMPLETE_CALLBACK?.(this.IS_COMPLETED);
   }
 };
-var TICKET_PICKER_MODAL = class extends FuzzySuggestModal {
+var CONTRACT_PICKER_MODAL = class extends FuzzySuggestModal {
   constructor(app, plugin, onSelect) {
     super(app);
+    this.PARENT_PLUGIN = plugin;
     this.ON_SELECT = onSelect;
     this.PICKED = false;
-    this.setPlaceholder(`Select unfinished Ticket from ${SETTINGS.TICKETS_DIRECTORY}...`);
+    this.setPlaceholder(`Select active Contract from ${SETTINGS.CONTRACTS_DIRECTORY}...`);
   }
   getItems() {
-    const root = normalizePath(SETTINGS.TICKETS_DIRECTORY) + "/";
+    const root = normalizePath(SETTINGS.CONTRACTS_DIRECTORY) + "/";
     return this.app.vault.getMarkdownFiles().filter((f2) => {
       if (!f2.path.startsWith(root)) return false;
       const fm = this.app.metadataCache.getFileCache(f2)?.frontmatter;
-      return fm?.STAMP_SEED !== void 0 && !(Array.isArray(fm[SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME]) && fm[SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME].includes(SETTINGS.STAMPED_PROPERTY_VALUE));
+      const completionProp = SETTINGS.STAMPED_COMPLETION_PROPERTY_NAME.trim();
+      let isAlreadyStamped = false;
+      if (completionProp && Array.isArray(fm?.[completionProp])) {
+        isAlreadyStamped = fm[completionProp].includes(SETTINGS.STAMPED_PROPERTY_VALUE);
+      }
+      return !isAlreadyStamped;
     });
   }
   getItemText(f2) {
@@ -40106,75 +46375,118 @@ var STAMP_SETTING_TAB = class extends PluginSettingTab {
   display() {
     const el = this.containerEl;
     el.empty();
-    el.createEl("h2", { text: "STAMPSTAMPSTAMP Settings" });
+    el.createEl("h2", { text: "STAMP STAMP STAMP Settings" });
+    const noticeBox = el.createEl("div");
+    noticeBox.style.padding = "12px 16px";
+    noticeBox.style.marginBottom = "18px";
+    noticeBox.style.border = "1px solid var(--text-accent)";
+    noticeBox.style.borderRadius = "6px";
+    noticeBox.style.background = "var(--background-secondary)";
+    noticeBox.createEl("p", {
+      text: "STAMP STAMP STAMP turns Markdown checklists into unified printable Contracts with procedural multi-instrument DSP audio (saved as PNG + WAV) and tactile rubber stamps. All rewards and external APIs are disabled by default for instant offline privacy. Tip: You can bind custom shortcuts to Open / Print Contract in Obsidian Settings -> Hotkeys."
+    });
     const sec = (title, open = false) => {
       const d2 = el.createEl("details", open ? { attr: { open: "" } } : {});
       d2.style.marginBottom = "12px";
       d2.createEl("summary", { text: title }).style.fontWeight = "bold";
       return d2;
     };
-    const vSec = sec("Vault Settings (Folders, Templates & Properties)", true);
-    this.addText(vSec, "Tickets Directory (Vault)", "TICKETS_DIRECTORY");
-    new Setting(vSec).setName("Ticket Selection Mode").addDropdown((dd) => dd.addOption("RANDOM", "Random Unchecked Task").addOption("TOP_TO_BOTTOM", "Top-to-Bottom").setValue(SETTINGS.TICKET_SELECTION_MODE).onChange(async (v2) => {
-      SETTINGS.TICKET_SELECTION_MODE = v2;
-      await this.PARENT_PLUGIN.SAVE_SETTINGS();
-    }));
-    this.addText(vSec, "Receipts Directory (Vault)", "RECEIPTS_DIRECTORY");
-    this.addText(vSec, "Images Directory (Vault)", "IMAGES_DIRECTORY");
-    this.addToggle(vSec, "Enable Random Vault Note Sentences", "USE_VAULT_QUOTES");
-    this.addText(vSec, "Vault Quotes Directory", "VAULT_QUOTES_DIRECTORY");
-    this.addText(vSec, "Ticket Template Path", "TICKET_TEMPLATE_PATH");
-    this.addText(vSec, "Receipt Template Path", "RECEIPT_TEMPLATE_PATH");
-    this.addText(vSec, "Checklist Outbound Tickets Property", "OUTBOUND_TICKETS_PROPERTY_NAME");
-    this.addText(vSec, "Checklist Outbound Receipts Property", "OUTBOUND_RECEIPTS_PROPERTY_NAME");
-    this.addToggle(vSec, "Receipt Body Backlink to Ticket", "ENABLE_RECEIPT_TO_TICKET_BODY_BACKLINK");
-    this.addToggle(vSec, "Ticket Body Backlink to Receipt", "ENABLE_TICKET_TO_RECEIPT_BODY_BACKLINK");
-    this.addText(vSec, "Receipt Frontmatter Backlink (to Ticket)", "RECEIPT_TO_TICKET_FRONTMATTER_PROPERTY");
-    this.addText(vSec, "Ticket Frontmatter Link (to Receipt)", "TICKET_TO_RECEIPT_FRONTMATTER_PROPERTY");
-    this.addText(vSec, "Stamped Completion Property", "STAMPED_COMPLETION_PROPERTY_NAME");
-    this.addText(vSec, "Stamped Value", "STAMPED_PROPERTY_VALUE");
-    this.addText(vSec, "Datetime Format", "DATETIME_FORMAT");
-    const visSec = sec("Visual & Audio Settings (Intensity, Video, Loudness & Speed)", true);
-    new Setting(visSec).setName("Visual & Sensory Intensity").setDesc("Calm = pastels, Balatro swirls & 2nd-grade stamps. Mixed = 50/50 blend (1\u20132 Hyper elements + Calm elements). Hyper Vivid = full chaos.").addDropdown(
-      (dd) => dd.addOption("MIXED", "Mixed (50/50 Sweet Silver Lining)").addOption("CALM", "Calm (Low Stimulation / 2nd-Grade Stamps)").addOption("HYPER_VIVID", "Hyper Vivid (Full High Stimulation)").setValue(SETTINGS.VISUAL_INTENSITY || "MIXED").onChange(async (v2) => {
+    const workSec = sec("1. Workflow & Behavior", true);
+    new Setting(workSec).setName("Contract Selection Mode").setDesc("Choose whether to pick a random unchecked task from the note or process tasks top-to-bottom.").addDropdown(
+      (dd) => dd.addOption("RANDOM", "Random Unchecked Task").addOption("TOP_TO_BOTTOM", "Top-to-Bottom").setValue(SETTINGS.CONTRACT_SELECTION_MODE).onChange(async (v2) => {
+        SETTINGS.CONTRACT_SELECTION_MODE = v2;
+        await this.PARENT_PLUGIN.SAVE_SETTINGS();
+      })
+    );
+    this.addText(workSec, "Checklist Fence Token", "CHECKLIST_FENCE_TOKEN", "Optional token (e.g. ---STAMPSTAMPSTAMP---). Leave completely empty to scan all standard markdown checklist boxes in the active note.");
+    this.addToggle(workSec, "Auto-Catch Checkbox Changes", "AUTO_CATCH_CHECKBOX_CHANGES", "Automatically updates the Contract paper image and syncs task checkmarks when you tick boxes inside your markdown notes.");
+    this.addToggle(workSec, "Enable Hold to Stamp", "ENABLE_HOLD_TO_STAMP", "Allows holding the mouse button down on the Contract paper to charge and place custom-sized stamps.");
+    this.addToggle(workSec, "Enable Checkbox Sound", "ENABLE_CHECKBOX_SOUND", "Plays a melodic audio thud generated by the contract synthesizer when checking off subtasks.");
+    this.addToggle(workSec, "Enable Printable Animation", "ENABLE_PRINT_ANIMATION", "Displays typewriter printing animation when creating or sealing Contracts. Disabling this skips print animations for faster UX.");
+    this.addToggle(workSec, "Enable Countdown", "ENABLE_COUNTDOWN", "Plays the 3... 2... 1... GO!! seeded audio jingle countdown before sealing.");
+    this.addToggle(workSec, "Enable Jitter Effect", "ENABLE_JITTER_EFFECT", "Enables paper shake animation on stamp impacts and strikes.");
+    const foldSec = sec("2. Folders, Templates & Frontmatter Links", true);
+    this.addText(foldSec, "Contracts Directory (Vault)", "CONTRACTS_DIRECTORY", "Vault folder where single unified Contract notes and their rendered paper PNGs are stored.");
+    this.addText(foldSec, "Contract Template Path", "CONTRACT_TEMPLATE_PATH", "Optional template note path for generated Contracts. ");
+    this.addText(
+      foldSec,
+      "Outbound Contracts Property Name",
+      "OUTBOUND_CONTRACTS_PROPERTY_NAME",
+      "Optional frontmatter property on checklist notes (e.g. CONTRACTS). If specified, notes must have this property to be stamped, and created contract links will be saved here. Leave empty to allow stamping any note without frontmatter requirements."
+    );
+    this.addText(foldSec, "Stamped Completion Property", "STAMPED_COMPLETION_PROPERTY_NAME", "Frontmatter property on Contracts tracking completion status (e.g. STATUS). Leave empty to disable.");
+    this.addText(foldSec, "Stamped Value", "STAMPED_PROPERTY_VALUE", "Value written to the completion property once sealed (e.g. STAMPED).");
+    this.addText(foldSec, "Datetime Format", "DATETIME_FORMAT", "Timestamp formatting string used for file naming and barcode tracking.");
+    const visSec = sec("3. Visuals, Stamps & Audio", true);
+    new Setting(visSec).setName("Visual & Sensory Intensity").setDesc("Calm = soothing pastels and gentle stationery. Mixed = balanced 50/50 indie arcade styling. Hyper Vivid = high stimulation, neon gradients, and multi-layer solvers.").addDropdown(
+      (dd) => dd.addOption("MIXED", "Mixed 50/50").addOption("CALM", "Calm").addOption("HYPER_VIVID", "Hyper Vivid ").setValue(SETTINGS.VISUAL_INTENSITY || "MIXED").onChange(async (v2) => {
         SETTINGS.VISUAL_INTENSITY = v2;
         await this.PARENT_PLUGIN.SAVE_SETTINGS();
       })
     );
-    new Setting(visSec).setName("Receipt Media Export").setDesc("Single MP4/WebM video (full closed contract size, zero cutoffs) or separate PNG + WAV.").addDropdown((dd) => dd.addOption("SINGLE_VIDEO", "Single Video File (.mp4 / .webm + Embedded Audio)").addOption("PNG_AND_WAV", "Separate Full-Res PNG + WAV").setValue(SETTINGS.RECEIPT_MEDIA_FORMAT).onChange(async (v2) => {
-      SETTINGS.RECEIPT_MEDIA_FORMAT = v2;
-      await this.PARENT_PLUGIN.SAVE_SETTINGS();
-    }));
-    new Setting(visSec).setName("Sound Loudness").addSlider((sl) => sl.setLimits(0, 1, 0.05).setValue(SETTINGS.SOUND_LOUDNESS).setDynamicTooltip().onChange(async (v2) => {
-      SETTINGS.SOUND_LOUDNESS = v2;
-      await this.PARENT_PLUGIN.SAVE_SETTINGS();
-    }));
-    new Setting(visSec).setName("Animation Speed Multiplier").addSlider((sl) => sl.setLimits(0.2, 3, 0.05).setValue(SETTINGS.ANIMATION_SPEED_MULTIPLIER).setDynamicTooltip().onChange(async (v2) => {
-      SETTINGS.ANIMATION_SPEED_MULTIPLIER = v2;
-      await this.PARENT_PLUGIN.SAVE_SETTINGS();
-    }));
+    this.addText(visSec, "Images Directory (Vault)", "IMAGES_DIRECTORY", "Vault folder where stamp wallpaper images are stored.");
+    this.addToggle(visSec, "Filter Profanity", "FILTER_PROFANITY", "Excludes harsh swear words from stamp typography and phrase rolls.");
+    this.addToggle(visSec, "Enable Stamps", "ENABLE_STAMPS", "Applies rubber collectible seals on the Contract paper.");
     const pInt = (m2) => (v2) => {
       const n2 = parseInt(v2, 10);
       return Number.isFinite(n2) && n2 >= m2 ? n2 : void 0;
     };
-    this.addText(visSec, "Printer Min Delay (ms)", "PRINTER_LINE_DELAY_MINIMUM_MILLISECONDS", "", pInt(50));
-    this.addText(visSec, "Printer Max Delay (ms)", "PRINTER_LINE_DELAY_MAXIMUM_MILLISECONDS", "", pInt(50));
-    this.addText(visSec, "Smash Strikes Before Hold", "SMASH_TARGET_COUNT", "", pInt(1));
-    this.addText(visSec, "Hold Duration (ms)", "HOLD_DURATION_MILLISECONDS", "", pInt(200));
-    const apiSec = sec("API & External Settings (NASA, Books, Spotify & Debug)");
-    this.addToggle(apiSec, "Enable NASA Space Images", "NASA_ENABLED");
-    this.addText(apiSec, "NASA Directory", "NASA_DIRECTORY");
-    this.addText(apiSec, "NASA API Key", "NASA_API_KEY");
-    this.addToggle(apiSec, "Enable PDF Book Quotes", "USE_BOOKS_QUOTES");
-    this.addText(apiSec, "PDF Books Directory", "BOOKS_DIRECTORY");
-    this.addToggle(apiSec, "Enable Random Fact API", "USE_RANDOM_FACT_API");
-    this.addToggle(apiSec, "Spotify Startup Notice", "SPOTIFY_NOTICE_ENABLED");
-    this.addText(apiSec, "Spotify Playlist URI", "SPOTIFY_PLAYLIST_URI");
-    this.addText(apiSec, "Spicetify Bridge Port", "SPICETIFY_BRIDGE_PORT", "", (v2) => {
+    this.addText(visSec, "Max Stamps - Calm", "MAX_STAMPS_CALM", "Maximum stamps rolled when visual intensity is set to Calm.", pInt(1));
+    this.addText(visSec, "Max Stamps - Mixed", "MAX_STAMPS_MIXED", "Maximum stamps rolled when visual intensity is set to Mixed.", pInt(1));
+    this.addText(visSec, "Max Stamps - Hyper Vivid", "MAX_STAMPS_HYPER", "Maximum stamps rolled when visual intensity is set to Hyper Vivid.", pInt(1));
+    this.addToggle(visSec, "Enable Audio & SFX", "ENABLE_AUDIO", "Master switch for all procedural music, WAV export, and Web Audio SFX. Turn off to skip all audio synthesis for maximum performance.");
+    new Setting(visSec).setName("Sound Loudness").addSlider((sl) => sl.setLimits(0, 1, 0.05).setValue(SETTINGS.SOUND_LOUDNESS).setDynamicTooltip().onChange(async (v2) => {
+      SETTINGS.SOUND_LOUDNESS = v2;
+      await this.PARENT_PLUGIN.SAVE_SETTINGS();
+    }));
+    this.addText(
+      visSec,
+      "Min Song Duration (Seconds, Default: 4)",
+      "MIN_SONG_DURATION_SECONDS",
+      "Minimum duration in seconds for generated seeded songs (minimum 0.5s).",
+      (RAW_VALUE) => {
+        const PARSED_NUMBER = parseFloat(RAW_VALUE);
+        if (Number.isFinite(PARSED_NUMBER) && PARSED_NUMBER >= 0.5) {
+          return PARSED_NUMBER;
+        }
+        return void 0;
+      }
+    );
+    this.addText(
+      visSec,
+      "Max Song Duration (Seconds, Default: 20)",
+      "MAX_SONG_DURATION_SECONDS",
+      "Maximum duration in seconds for generated seeded songs (minimum 1s).",
+      (RAW_VALUE) => {
+        const PARSED_NUMBER = parseFloat(RAW_VALUE);
+        if (Number.isFinite(PARSED_NUMBER) && PARSED_NUMBER >= 1) {
+          return PARSED_NUMBER;
+        }
+        return void 0;
+      }
+    );
+    new Setting(visSec).setName("Animation Speed Multiplier").addSlider((sl) => sl.setLimits(0.2, 3, 0.05).setValue(SETTINGS.ANIMATION_SPEED_MULTIPLIER).setDynamicTooltip().onChange(async (v2) => {
+      SETTINGS.ANIMATION_SPEED_MULTIPLIER = v2;
+      await this.PARENT_PLUGIN.SAVE_SETTINGS();
+    }));
+    const apiSec = sec("4. Rewards & External Integrations (All Disabled by Default)");
+    this.addToggle(apiSec, "Generate Reward Text", "GENERATE_REWARDS", "If disabled, hides reward boxes and suppresses repetitive reward messages in the contract.");
+    this.addToggle(apiSec, "Enable Random Vault Quotes", "USE_VAULT_QUOTES", "Samples clean sentences from your vault notes as completion rewards.");
+    this.addText(apiSec, "Vault Quotes Directory", "VAULT_QUOTES_DIRECTORY", "Vault folder path to restrict quote sampling to.");
+    this.addToggle(apiSec, "Enable Random Fact API", "USE_RANDOM_FACT_API", "Queries uselessfacts.jsph.pl for random reward facts (no API key needed).");
+    this.addToggle(apiSec, "Enable NASA Space Images", "NASA_ENABLED", "Downloads APOD space photography into contracts.");
+    this.addText(apiSec, "NASA Directory", "NASA_DIRECTORY", "Vault path for downloaded NASA imagery.");
+    this.addText(apiSec, "NASA API Key", "NASA_API_KEY", "Your free NASA Open API key (defaults to DEMO_KEY).");
+    this.addToggle(apiSec, "Enable PDF Book Quotes", "USE_BOOKS_QUOTES", "Lazy-loads unpdf to sample excerpts from local PDF files.");
+    this.addText(apiSec, "PDF Books Directory", "BOOKS_DIRECTORY", "Absolute OS filesystem path to folder containing PDF books.");
+    this.addToggle(apiSec, "Enable Spicetify Bridge", "ENABLE_SPICETIFY_BRIDGE", "Enables local HTTP loopback server (127.0.0.1) for Spicetify extensions.");
+    this.addText(apiSec, "Spicetify Bridge Port", "SPICETIFY_BRIDGE_PORT", "Port used by Spicetify extension.", (v2) => {
       const p2 = parseInt(v2, 10);
       return Number.isFinite(p2) && p2 >= 1024 && p2 <= 65535 ? p2 : void 0;
     });
-    this.addToggle(apiSec, "Debug Mode", "DEBUG_MODE");
+    this.addText(apiSec, "Spotify Playlist URI", "SPOTIFY_PLAYLIST_URI", "Spotify playlist URI or open.spotify.com link.");
+    this.addToggle(apiSec, "Spotify Startup Notice", "SPOTIFY_NOTICE_ENABLED", "Displays an Obsidian notice when music commands fire.");
+    this.addToggle(apiSec, "Debug Mode", "DEBUG_MODE", "Outputs detailed rendering and sync logs to the developer console.");
   }
 };
 module.exports = STAMP_STAMP_STAMP_PLUGIN;

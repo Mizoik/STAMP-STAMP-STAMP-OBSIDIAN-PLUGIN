@@ -1,7 +1,7 @@
 {
   "id": "stamp-stamp-stamp",
   "name": "STAMP STAMP STAMP",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.4.0",
   "description": "Turn Markdown checklists into printable order tickets and gamified completion receipts with generative art and synth audio.",
   "author": "Mizoik",

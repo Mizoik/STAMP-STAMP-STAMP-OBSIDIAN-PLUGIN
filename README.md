@@ -1,10 +1,10 @@
 # STAMP STAMP STAMP
 # Made by Mizoik
 
-Turn Obsidian Markdown checklists into printable thermal **Order Tickets** and gamified **Completion Receipts** with procedural canvas art, elemental DSP synth audio, and collectible rubber stamps.
+Turn Obsidian Markdown checklists into printable thermal **Contracts** with procedural canvas art, elemental DSP synth audio, and collectible rubber stamps.
 
-- **Low-Stimulation Mode (Default):** Soft pastels, matte/corporate layouts, smooth Balatro-style washes, gentle audio, and classic 2nd-grade reward stamps (Gold Stars, Smiley Stamps, Checkmark Seals).
-- **Hyper Vivid Mode (Toggleable):** Full high-stimulation VFX (31 procedural shaders, glitch/datamosh, moiré, 3D voxels), screen shake, and 1–100 multi-layer distressed stamps.
+- **Calm & Mixed Modes (Default):** Soft stationery, pastel mesh washes, smooth Balatro-style swirls, gentle audio, and clean reward stamps.
+- **Hyper Vivid Mode (Toggleable):** Full high-stimulation VFX (31 procedural shaders, glitch/datamosh, moiré, 3D voxels), screen shake, and multi-layer eroded stamps.
 
 > **Desktop Only:** Uses Node.js filesystem, HTTP, and Electron APIs (`isDesktopOnly: true`).
 > Inspired by this video - https://www.youtube.com/watch?v=xg45b8UXoZI&list=WL
@@ -23,143 +23,120 @@ Turn Obsidian Markdown checklists into printable thermal **Order Tickets** and g
 1. Download `main.js` and `manifest.json` from the latest [GitHub Release](../../releases) (or clone/download this repository).
 2. Place them in your vault at:
    `<YourVault>/.obsidian/plugins/stamp-stamp-stamp/`
-3. *(If `main.js` is not pre-bundled and you cloned the source directly)* Open a terminal in that folder and run:
-   ```
-   npm install
-   ```
+3. *(If `main.js` is not pre-bundled and you cloned the source directly)* Open a terminal in that folder and run: npm install
+
 4. Reload Obsidian and enable **STAMP STAMP STAMP** under **Settings → Community plugins**.
 
 ---
 
 ## 2. Quick Start & Commands
 
-1. On any checklist note, add the frontmatter property `OUTBOUND:` (configurable in settings).
-2. Wrap your checklist tasks between `---STAMPSTAMPSTAMP---` fence lines:
-   ```markdown
-   ---
-   OUTBOUND:
-   ---
-
-   ## Chores
-   ---STAMPSTAMPSTAMP---
-   Optional intro description before the first task.
-
-   - [ ] Fold the laundry
-   	- [ ] Sort socks
-   	- [ ] Hang shirts
-   	Optional indented subtask note
-   - [ ] Empty the dishwasher
-
-   Optional closing note after the tasks.
-   ---STAMPSTAMPSTAMP---
-   ```
-3. Open the Command Palette (`Ctrl/Cmd + P`) and run:
-   - **Print Next Ticket** — Picks an unchecked task, generates a Ticket note + `TICKET_PAPER.png`, and prints it in a persistent thermal window.
-   - **Slam & Stamp (Full Celebration)** — Interactive sealing ceremony for the active unstamped Ticket (or opens a Ticket picker):
-     1. **Smash:** Press `Space` / `Enter` or click the paper to charge.
-     2. **Hold (`3... 2... 1... GO!!`):** Wait for the tone, then hold `Space` / `Enter` / Mouse to build pressure and slam the stamp.
-     3. **Subtask Stamps:** Press `Space` or click to stamp each subtask and reveal rewards.
-   - **Quick Stamp (Silent Batch Close)** — Automatically seals and archives the active/selected Ticket with minimal delay.
-   - **... + Start Music** variants — Runs any of the three commands above while triggering Spotify/media playback.
+1. On any checklist note, simply ensure you have unchecked tasks (`- [ ] ...`). *(No frontmatter or fence tokens are required by default).*
+2. Open the Command Palette (`Ctrl/Cmd + P`) and run:
+- **Open / Print Contract** — Picks an unchecked task, generates a Contract note + `CONTRACT_PAPER.png` + `.wav`, and opens an interactive thermal window.
+- **Quick Print Contract** — Automatically seals and archives the Contract with minimal delay.
+- **... + Start Music** variants — Runs any of the commands above while triggering Spotify/media playback.
+- **Insert Checklist Template** — Inserts a sample checklist block into the active editor.
 
 ---
 
 ## 3. Settings Explained
 
-### Vault Settings (Folders, Templates & Properties)
+### 1. Workflow & Behavior
 | Setting | Default | Description |
 | :--- | :--- | :--- |
-| **Tickets Directory (Vault)** | `STAMP/Tickets` | Vault folder where Ticket notes and ticket PNGs are saved (organized by date and heading). |
-| **Ticket Selection Mode** | `RANDOM` | Choose `Random Unchecked Task` or `Top-to-Bottom`. |
-| **Receipts Directory (Vault)** | `STAMP/Receipts` | Vault folder where Receipt notes, exported videos/PNGs, and WAV audio files are saved. |
-| **Images Directory (Vault)** | `STAMP/Wallpapers` | Vault folder containing local images (`.jpg`, `.jpeg`, `.png`, `.webp`) to pair with receipts. |
-| **Enable Random Vault Note Sentences** | `true` | Extracts a random sentence from your vault's Markdown notes as a task completion reward. |
-| **Vault Quotes Directory** | `/` | Limits vault quote sampling to a specific subfolder (`/` scans the whole vault). |
-| **Ticket Template Path** | `""` | Optional path to an Obsidian/Templater template for Ticket notes. Uses `+++STAMPSTAMPSTAMP+++` as the body insertion token. |
-| **Receipt Template Path** | `""` | Optional path to an Obsidian/Templater template for Receipt notes. |
-| **Checklist Outbound Tickets Property** | `OUTBOUND` | Required frontmatter key on checklist notes; stores wikilinks to created Tickets. |
-| **Checklist Outbound Receipts Property** | `OUTBOUND` | Required frontmatter key on checklist notes; stores wikilinks to created Receipts. |
-| **Receipt Body Backlink to Ticket** | `true` | Adds `Ticket: [[...]]` in the body of saved Receipt notes. |
-| **Ticket Body Backlink to Receipt** | `true` | Adds `Receipt: [[...]]` in the body of completed Ticket notes. |
-| **Receipt Frontmatter Backlink (to Ticket)** | `TICKET` | Frontmatter property on Receipt notes pointing to the Ticket. |
-| **Ticket Frontmatter Link (to Receipt)** | `RECEIPT` | Frontmatter property on Ticket notes pointing to the Receipt. |
-| **Stamped Completion Property** | `STATUS` | Frontmatter property tracking whether a Ticket is `UNSTAMPED` or stamped. |
-| **Stamped Value** | `STAMPED` | Value written to the completion property once stamped. |
-| **Datetime Format** | `YYYY-MM-DD_HH-mm-ss` | Timestamp format used in generated note filenames and receipt metadata. |
+| **Contract Selection Mode** | `RANDOM` | Choose `Random Unchecked Task` or `Top-to-Bottom`. |
+| **Checklist Fence Token** | `""` | Optional markdown fence token (e.g. `---STAMPSTAMPSTAMP---`). Leave empty to scan all standard markdown checkboxes in the active note. |
+| **Require Outbound Property** | `false` | When disabled, any markdown note with checkboxes can be stamped immediately without requiring frontmatter. |
+| **Auto-Catch Checkbox Changes** | `true` | Automatically updates the Contract paper image and syncs task checkmarks when you tick boxes inside your markdown notes. |
+| **Enable Checkbox Sound** | `true` | Plays a melodic audio thud generated by the contract synthesizer when checking off subtasks. |
+| **Enable Printable Animation** | `true` | Displays typewriter printing animation when creating new Contracts. |
+| **Enable Countdown** | `true` | Plays the `3... 2... 1... GO!!` audio countdown before sealing. |
+| **Enable Jitter Effect** | `true` | Enables paper shake animation on stamp impacts and strikes. |
 
-### Visual & Audio Settings
+### 2. Folders, Templates & Frontmatter Links
 | Setting | Default | Description |
 | :--- | :--- | :--- |
-| **Visual & Sensory Intensity** | `MIXED` | **Mixed:** 50/50 blend pairing 1–2 Hyper VFX/stamp elements with Calm elements.<br>**Calm:** Soft pastels, Balatro swirls, gentle audio/pulse & 1 clean 2nd-grade stamp.<br>**Hyper Vivid:** Full chaotic VFX (31 shaders, glitches, moiré), screen shake & 1–100 eroded stamps. |
-| **Receipt Media Export** | `SINGLE_VIDEO` | Save a single `.mp4`/`.webm` video with embedded synth audio, or separate full-res `.png` + `.wav` files. |
+| **Contracts Directory (Vault)** | `STAMP/Contracts` | Vault folder where single unified Contract notes and their rendered paper PNGs are stored. |
+| **Contract Template Path** | `""` | Optional path to an Obsidian/Templater template for Contract notes. Uses `+++STAMPSTAMPSTAMP+++` as the body insertion token. |
+| **Outbound Contracts Property Name** | `""` | Optional frontmatter property name on checklist notes to store links to created contracts. Leave empty to disable. |
+| **Images Directory (Vault)** | `STAMP/Wallpapers` | Vault folder containing local images (`.jpg`, `.jpeg`, `.png`, `.webp`) to pair with contracts. |
+| **Stamped Completion Property** | `STATUS` | Frontmatter property on Contracts tracking completion status (`UNSTAMPED` or stamped). |
+| **Stamped Value** | `STAMPED` | Value written to the completion property once sealed. |
+| **Datetime Format** | `YYYY-MM-DD_HH-mm-ss` | Timestamp format used in generated note filenames and metadata. |
+
+### 3. Visuals, Stamps & Audio
+| Setting | Default | Description |
+| :--- | :--- | :--- |
+| **Visual & Sensory Intensity** | `MIXED` | **Calm:** Soft pastels, Balatro swirls, gentle audio & clean 2nd-grade stamps.<br>**Mixed:** Balanced 50/50 indie arcade styling.<br>**Hyper Vivid:** Full chaotic VFX (31 shaders, glitches, moiré), screen shake & eroded stamps. |
+| **Filter Profanity** | `true` | Excludes harsh swear words from stamp typography and phrase rolls. |
+| **Enable Stamps** | `true` | Applies rubber collectible seals on the Contract paper. |
+| **Max Stamps - Calm** | `3` | Maximum stamps rolled when visual intensity is set to Calm. |
+| **Max Stamps - Mixed** | `12` | Maximum stamps rolled when visual intensity is set to Mixed. |
+| **Max Stamps - Hyper Vivid** | `30` | Maximum stamps rolled when visual intensity is set to Hyper Vivid. |
+| **Contract Media Format** | `PNG_AND_WAV` | Save as separate full-res `.png` + `.wav` files (instant updating on checkbox ticks) or a single `.mp4`/`.webm` video file with embedded audio. |
 | **Sound Loudness** | `0.35` | Master audio volume (`0.0` to `1.0`). |
 | **Animation Speed Multiplier** | `1.0` | Speeds up or slows down typing, countdowns, and hold duration (`0.2` to `3.0`). |
 | **Printer Min Delay (ms)** | `150` | Minimum typewriter delay per printed line. |
 | **Printer Max Delay (ms)** | `300` | Maximum typewriter delay setting. |
-| **Smash Strikes Before Hold** | `4` | Number of `[Space]` / click hits before the `3-2-1-GO` hold countdown begins. |
-| **Hold Duration (ms)** | `1600` | How long to hold `[Space]` or mouse after `GO!!` to seal the contract. |
+| **Hold Duration (ms)** | `1600` | How long to hold `[Space]` or mouse to seal the contract. |
 
-### API & External Settings
+### 4. Rewards & External Integrations (All Disabled by Default)
 | Setting | Default | Description |
 | :--- | :--- | :--- |
-| **Enable NASA Space Images** | `false` | Downloads random NASA APOD space photography onto your receipts. |
+| **Enable Random Vault Quotes** | `false` | Samples clean sentences from your vault notes as completion rewards. |
+| **Vault Quotes Directory** | `/` | Limits vault quote sampling to a specific subfolder (`/` scans the whole vault). |
+| **Enable Random Fact API** | `false` | Fetches random trivia as reward quotes without needing an API key. |
+| **Enable NASA Space Images** | `false` | Downloads random NASA APOD space photography onto your contracts. |
 | **NASA Directory** | `STAMP/NASA` | Vault folder where downloaded NASA images are saved. |
-| **NASA API Key** | `DEMO_KEY` | Your free NASA Open API key (see Section 4). |
-| **Enable PDF Book Quotes** | `false` | Samples random passages from local `.pdf` files on your machine using `unpdf`. |
-| **PDF Books Directory** | `""` | Absolute OS folder path (e.g., `C:\Users\Name\Books`) containing `.pdf` files. |
-| **Enable Random Fact API** | `true` | Fetches random trivia as reward quotes (no API key required). |
-| **Spotify Startup Notice** | `true` | Shows an Obsidian notice when triggering a `+ Start Music` command. |
-| **Spotify Playlist URI** | `""` | Spotify playlist URL (`https://open.spotify.com/playlist/...`) or URI (`spotify:playlist:...`). |
-| **Spicetify Bridge Port** | `48912` | Local loopback port (`127.0.0.1`) used by an optional Spicetify extension to poll shuffle-play commands. |
-| **Debug Mode** | `false` | Prints extra diagnostic details (such as video codec fallback messages) to the DevTools console. |
+| **NASA API Key** | `DEMO_KEY` | Your free NASA Open API key. |
+| **Enable PDF Book Quotes** | `false` | Samples random passages from local `.pdf` files using `unpdf`. |
+| **PDF Books Directory** | `""` | Absolute OS folder path containing `.pdf` files. |
+| **Enable Spicetify Bridge** | `false` | Local loopback port (`127.0.0.1`) used by an optional Spicetify extension. |
+| **Spicetify Bridge Port** | `48912` | Port used by the Spicetify extension. |
+| **Spotify Playlist URI** | `""` | Spotify playlist URL or `spotify:playlist:...` URI. |
+| **Spotify Startup Notice** | `true` | Shows an Obsidian notice when triggering music playback. |
+| **Debug Mode** | `false` | Prints extra diagnostic details to the DevTools console. |
 
 ---
 
 ## 4. How to Connect APIs & External Sources
 
 ### 1. NASA Astronomy Picture of the Day (APOD)
-1. Get a free API key at [https://api.nasa.gov/](https://api.nasa.gov/) (the built-in `DEMO_KEY` also works for light testing, but has strict hourly rate limits).
-2. In plugin settings, open **API & External Settings**:
-   - Turn **Enable NASA Space Images** ON.
-   - Paste your key into **NASA API Key**.
-   - Set **NASA Directory** (default `STAMP/NASA`).
+1. Get a free API key at [https://api.nasa.gov/](https://api.nasa.gov/).
+2. In plugin settings, open **Rewards & External Integrations**:
+- Turn **Enable NASA Space Images** ON.
+- Paste your key into **NASA API Key**.
+- Set **NASA Directory** (default `STAMP/NASA`).
 
 ### 2. Random Fact API
-- Enabled by default (`Enable Random Fact API`).
-- Queries `https://uselessfacts.jsph.pl/api/v2/facts/random?language=en`—no account or API key needed. Turn it OFF if you want 100% offline usage.
+- Turn **Enable Random Fact API** ON.
+- Queries `https://uselessfacts.jsph.pl/api/v2/facts/random?language=en`—no account or API key needed.
 
 ### 3. Local PDF Books
 1. Turn **Enable PDF Book Quotes** ON.
 2. Paste an **absolute filesystem path** into **PDF Books Directory** (e.g., `D:\Library\Books` on Windows or `/Users/you/Documents/Books` on macOS/Linux).
-3. The plugin scans `.pdf` files recursively and extracts a clean excerpt from a random page when you stamp a task.
+3. The plugin scans `.pdf` files recursively and extracts clean excerpts when you stamp tasks.
 
 ### 4. Spotify / Spicetify Music Bridge
-- **Standard Spotify (No extra setup):** Paste a playlist URL or `spotify:playlist:...` URI into **Spotify Playlist URI**. Running any `+ Start Music` command opens the playlist in your Spotify desktop app (or sends a Windows Media Play/Pause keypress if no URI is set).
-- **Spicetify Shuffle+ Bridge (Optional):** The plugin runs a lightweight local HTTP server at `http://127.0.0.1:<SPICETIFY_BRIDGE_PORT>/poll` (default `48912`). A custom Spicetify client extension can poll `/poll` every few seconds; when a `+ Start Music` command fires, `/poll` returns:
-  ```json
-  {
-    "ACTION": "SHUFFLE_PLAY",
-    "PLAYLIST_URI": "spotify:playlist:...",
-    "TIMESTAMP": 1700000000000
-  }
-  ```
+- **Standard Spotify:** Paste a playlist URL or `spotify:playlist:...` URI into **Spotify Playlist URI**. Running a `+ Start Music` command opens the playlist in your Spotify desktop app (or sends a Windows Media Play/Pause keypress if no URI is set).
+- **Spicetify Bridge (Optional):** The plugin runs a lightweight local HTTP server at `http://127.0.0.1:<SPICETIFY_BRIDGE_PORT>/poll`.
 
 ---
 
 ## 5. How the Plugin Works Inside
 
 1. **Deterministic Seed Pipeline:**
-   Every Ticket hashes `filePath | heading | taskText | datetime | timestamp` using an FNV-1a hash (`computeSeedHash`) to produce a 32-bit `STAMP_SEED`, stored in the Ticket's YAML frontmatter. All themes, gradients, barcodes, stamps, and audio tracks for that Ticket are driven by a Mulberry32 PRNG (`createPrng`) seeded from that number.
+Every Contract hashes `filePath | heading | taskText | datetime | timestamp` using an FNV-1a hash (`computeSeedHash`) to produce a 32-bit `SEED_HASH`, stored in the Contract's YAML frontmatter. All themes, gradients, barcodes, stamps, and audio tracks are driven by a Mulberry32 PRNG seeded from that number.
 2. **Checklist Parsing (`SCAN_CHECKLIST`):**
-   Scans the active Markdown file for `---STAMPSTAMPSTAMP---` blocks, tracks the closest preceding heading, collects top-level unchecked tasks (`- [ ] ...`) along with their nested subtasks/notes, and captures text before/after tasks as description/commentary.
+Scans the active Markdown file for checklist tasks (either within fences or matching standard checklist items), tracks headings, collects top-level unchecked tasks along with their nested subtasks/notes, and captures descriptive commentary.
 3. **Procedural Visual Engine (`renderBackgroundArtwork` & `drawVfxStyleLayer`):**
-   - Computes 2D Perlin/FBM/Billow/Ridge/Worley/Curl scalar fields (`computeScalarFields`) and multi-stop gradients (`buildMultiStopGradient`).
-   - In **Calm Mode (`HYPER_VIVID: false`)**, routes artwork through `drawCalmStyleLayer` (solid stationery, pastel mesh washes, smooth Balatro-style swirls, minimal geometry, and softened versions of all 31 existing styles) and generates a single crisp 2nd-grade reward stamp (`buildCalmStampImages`).
-   - In **Hyper Vivid Mode (`HYPER_VIVID: true`)**, layers 1–7 procedural solvers (raytraced glass, Barnes-Hut gravity, 3D isometric voxels, L-trees, phyllotaxis, datamosh, op-art, halftone Unicode matrices, etc.) with optional B&W luminance-to-alpha masking and 1–100 noise-eroded stamps.
+- Computes 2D Perlin/FBM/Billow/Ridge/Worley/Curl scalar fields and multi-stop gradients.
+- In **Calm/Mixed/Hyper Vivid Modes**, layers up to 31 procedural solvers (raytraced glass, Barnes-Hut gravity, 3D isometric voxels, L-trees, phyllotaxis, datamosh, op-art, halftone Unicode matrices, etc.) with noise-eroded rubber stamps.
 4. **Modular DSP Audio Synthesizer (`buildModularAudioTrack`):**
-   Synthesizes a unique `44.1 kHz` mono track per receipt using 8 elemental stems (`EARTH`, `WATER`, `WIND`, `FIRE`, `METAL`, `WOOD`, `ELECTRICITY`, `COSMIC`)—combining Karplus-Strong plucked strings, state-variable filtered noise, FM metallic harmonics, Euclidean rhythm gates, and delay lines—exported as `.wav` or muxed directly into the video.
-5. **Video / Media Export & Cross-Linking (`recordReceiptVideo` & `SAVE_RECEIPT`):**
-   Pre-renders progressive subtask frames, draws the full contract onto an offscreen canvas with the synthesized WebAudio stream via `MediaRecorder` (`mp4` / `webm`, falling back to `.png` + `.wav` if unsupported), writes the Receipt note, checks off the tasks in the original checklist note, updates Ticket `STATUS` to `STAMPED`, and synchronizes Ticket ↔ Receipt ↔ Checklist frontmatter backlinks.
+Synthesizes a unique `44.1 kHz` mono track per contract using 8 elemental stems (`EARTH`, `WATER`, `WIND`, `FIRE`, `METAL`, `WOOD`, `ELECTRICITY`, `COSMIC`)—combining Karplus-Strong strings, filtered noise, FM metallic harmonics, and Euclidean rhythm gates.
+5. **Interactive Thermal Window & Two-Way Sync:**
+Provides an interactive terminal/paper overlay where clicking checklist items or holding the mouse on paper places collectible stamps, ticks off tasks, updates disk states, and synchronizes two-way with source markdown checklists.
 
 ---
 
